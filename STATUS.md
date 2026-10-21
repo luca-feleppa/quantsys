@@ -61,7 +61,7 @@ window, lag, comparators or parity tolerance.
 è passato da 75 a 95 righe (94 leg eseguite). ⚠ **Buco di pull locale:** l'ultimo pull era del
 19/09 e la routine usa una finestra di 7 giorni, quindi i giornalieri dal 18/09 al 13/10 (chain IV,
 L2, trade Deribit) non erano in locale. Il VPS li conservava ancora, e sono stati recuperati con
-`avvio_sessione.ps1 -Days 40` (merge idempotente). **Regola operativa:** dopo una pausa, lanciare la
+`avvio_sessione.ps1 -Days 40` (merge idempotente). **Esito misurato:** 80 giornalieri recuperati (chain, L2, trade dal 18/09 al 13/10); copertura L2 dal 61.6% all'**82.2%**, nessun buco negli ultimi 40 giorni, `n_eff` L2 a h=30 **74.5**/216; MFIV a 28911 righe, wedge mediano +3.49 vol pt. **Regola operativa:** dopo una pausa, lanciare la
 routine con `-Days` ≥ giorni trascorsi dall'ultimo pull.
 
 🇮🇹 **`04b` live, diagnostica esplorativa (non decisionale).** Sui 95 settlement 12/06→20/10 la regola
@@ -95,15 +95,23 @@ estese il 21/10 sera (`--candles-only`, verificato **sul parquet**: 68359 barre,
 stesso con `--arch itransformer` (braccio C), quindi scrivere il giudice D1 (encompassing + parità) e
 committarlo **prima** di leggerne i numeri. Riusare `ols_hac` di `encompassing_judge.py`.
 ⚠ Le due run del replay si sovrascrivono in `results/vol_paper/replay/`: rinominare l'output della
-prima prima di lanciare la seconda. (2) **Go-live di FT1** solo su istruzione esplicita dell'utente
-(chiesta il 21/10, non ancora data): dopo il settlement delle 08:00 UTC con ledger flat, sul VPS
+prima prima di lanciare la seconda. (2) **Go-live di FT1 — AUTORIZZATO dall'utente il 21/10 sera
+per il 22/10** (istruzione esplicita): dopo il settlement delle 08:00 UTC con ledger flat, sul VPS
 `04b --adaptive --adaptive-dvol-threshold 0.561 --adaptive-k 1.5 --execute`; poi aggiungere
-`ft1_execution_judge.py --count-only` alla routine. (3) Ramo successivo secondo la mappa di D1.
+`ft1_execution_judge.py --count-only` alla routine. ⚠ **Tre punti da chiudere PRIMA del go-live, accertati il 21/10:**
+(a) **il codice `--adaptive` è solo in locale**, e il VPS si aggiorna con `git pull` dal remoto: serve
+un **push** (repo pubblico; i commit del 21/10 non sono pushati) e poi il pull sul VPS; (b) **la
+finestra a ledger flat è di circa 5 s** (settlement 08:01:30, nuova entry 08:01:35): verificare **nel
+codice** cosa fa `04b` al riavvio con una posizione già scaduta in `position.json` (la regola resta
+quella del 13/08: verificare se i due eventi sono davvero due); se la gestisce, si ferma il servizio
+prima delle 08:00, si fa il deploy e si riavvia dopo il settlement; (c) l'`ExecStart` della unit
+systemd (`deploy/vps/quantsys-volpaper.service`) va aggiornata con i flag `--adaptive`, poi
+`daemon-reload`. Verifica a valle: `adaptive.jsonl` creato e prima struttura nel ledger. (3) Ramo successivo secondo la mappa di D1.
 ENC1-v2 non aperta, per scelta: ridefinire il controllo dopo aver visto val è goalpost-moving.
 
 **EN** **VPS.** All 4 collectors fresh; `trades.jsonl` 75→95 rows. ⚠ **Local pull gap:** the
 18/09→13/10 dailies were missing locally (7-day window after a month-long pause); the VPS still had
-them, and they were recovered with `-Days 40`. **Rule:** after a pause, run the routine with `-Days` ≥
+them, and they were recovered with `-Days 40`. Measured: 80 dailies recovered, L2 coverage 61.6% → **82.2%**, no gap in 40 days, L2 `n_eff` at h=30 **74.5**/216. **Rule:** after a pause, run the routine with `-Days` ≥
 days since the last pull. **`04b` live (exploratory):** v1 rule **−0.141 BTC** on 95 settlements, 81%
 long; the live forecast has a **+0.52** log level bias, correlation **0.30** vs **0.72** for 30h ATM,
 QLIKE 0.43 vs 0.35. **ENC1 — NO CONCLUSION:** on val, β_NN **+1.011** (HAC t **+12.95**), R²
@@ -116,8 +124,8 @@ stage not run; `THEORY.md` §12.3-bis. **Open question:** val 2025 (NN encompass
 (1) **D1** (pre-registration above): candles already extended on 10-21 (verified on the parquet: last open
 2026-10-21 18:00 UTC), run `vol_paper_replay.py --arch canonical_1h_vols --start 2026-06-17` (arm B) and the
 same with `--arch itransformer` (arm C, rename the first output before the second run), then write
-and commit the D1 judge **before** reading its numbers; (2) FT1 go-live only on the user's explicit
-instruction, after the 08:00 UTC settlement with a flat ledger; (3) next branch per D1's map. ENC1-v2
+and commit the D1 judge **before** reading its numbers; (2) FT1 go-live — **AUTHORIZED by the user on 10-21 evening
+for 10-22** — after the 08:00 UTC settlement with a flat ledger — first close three points found on 10-21: (a) `--adaptive` code is local-only, the VPS updates via `git pull` ⇒ push needed; (b) the flat window is ~5 s, so check in code how `04b` handles an already-expired `position.json` at restart; (c) update the systemd `ExecStart` and `daemon-reload`; (3) next branch per D1's map. ENC1-v2
 deliberately not opened.
 
 ---
