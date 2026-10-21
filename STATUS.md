@@ -5,6 +5,112 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — ENC1: il NN contiene informazione oltre la vol implicita? · 2026-10-21 · PRE-REGISTRATION — ENC1: does the NN carry information beyond implied vol?
+
+> Scritto PRIMA di girare (protocollo sperimentale, passo 1). Nessun numero di val/test calcolato.
+
+🇮🇹 **Domanda.** Test di *encompassing* (Mincer-Zarnowitz / Chong-Hendry) della previsione NN di
+log-RV a 30h contro la vol implicita: `y = c + β_IV·x_IV + β_NN·x_NN + ε`, con `y = log RV_fwd(30h)`
+(stesso target di `dev_vols_qlike.py`), `x_IV = log((DVOL/100)²·30/8760)`, `x_NN = log RV̂` del
+modello. E1 stadio 2 chiedeva se l'**edge** NN−IV ordina l'esito (NESSUNA CONCLUSIONE, `n = 40`);
+ENC1 chiede se il NN ha **coefficiente incrementale** una volta nota l'implicita, su un campione
+~5× più grande. Non è una seconda lettura di E1: statistica, campione e comparatore diversi.
+
+🇮🇹 **Motivazione (esplorativa, già vista, NON decisionale).** Sulla serie live di `04b` (2309 tick
+orari, 17/06→20/10/2026, ATM 30h come comparatore): bias di livello del NN **+0.52** in log contro
+la RV realizzata, correlazione **0.30** contro **0.72** dell'implicita, QLIKE **0.43** vs **0.35**,
+e **β_NN = −0.05** nella stessa regressione. Questi numeri servono solo come prior e per la
+potenza. Quel campione resta esplorativo e non entra nel gate.
+
+🇮🇹 **Prior onesto.** FAIL a val atteso (~65%): l'implicita incorpora già la persistenza della vol
+che il NN impara, e il dato live non mostra contenuto incrementale.
+
+🇮🇹 **Dati e causalità.** Modello `models/canonical_1h_vols` (l'unico con scaler coincidente
+con l'npz corrente; read-only, `QUANTSYS_MODELS_ROOT` mai puntato a produzione in scrittura).
+DVOL da `data/iv/dvol.parquet` (dal 2021-03; la candela oraria con open `τ` chiude a `τ+1h`): per
+la riga `t` del dataset si usa la candela con **open = t**, che chiude esattamente all'istante di
+decisione, lo stesso set informativo dell'input NN. Nessuna candela successiva. Comparatore DVOL
+(tenor 30 giorni) e non ATM 30h: l'ATM esiste solo da giugno 2026; il disallineamento di tenor è
+assorbito da `c` e `β_IV` liberi.
+
+🇮🇹 **Script/giudice:** `scripts/vol/encompassing_judge.py` (nuovo, sola lettura, CPU + forward del
+modello). Output `results/vols/encompassing_val.json`, poi `_test.json`.
+**Split:** val (`QUANTSYS_VOLS_SPLIT=val`, 6485 righe, 2025-01-23→2025-10-21); test (6486 righe,
+2025-10-21→2026-07-18) **una volta sola**, a val superato.
+**Leva sperimentale:** nessuna. Il giudice è read-only, nessun path di produzione toccato.
+⚠ **Riuso dichiarato del test split:** è già stato consumato dalla domanda NN-vs-HAR (VOL-S, C3,
+R1). ENC1 pone una domanda nuova; l'esito **non** può muovere la banda pubblicata contro HAR-C.
+
+🇮🇹 **Statistiche, inferenza e potenza.** OLS con errori HAC Newey-West, lag **30**: gli overlap a
+30h danno `n_eff ≈ 6485/30 ≈ 216`. Potenza ex-ante dalla dispersione del campione live
+esplorativo (sd residua di `y|x_IV` 0.693, sd di `x_NN ⟂ x_IV` 0.387): **MDE di β_NN = 0.30** a
+`n_eff = 216` (una coda, α 0.05, potenza 0.8). Sotto quella soglia un FAIL è un **limite superiore**
+misurato, non un'assenza dimostrata.
+**Famiglia:** 2 test (①, ③), correzione **Holm** (`m = 2`): il p minore contro 0.025, l'altro
+contro 0.05. ③ si calcola solo se ① è PASS.
+
+🇮🇹 **Condizioni — stadio VAL (tutte, AND):**
+1. **β_NN > 0**, test a una coda HAC, p sotto la soglia Holm.
+2. **Controllo positivo:** β_IV > 0 con t HAC ≥ 3 (potenza garantita: β_IV live 1.17). Se fallisce,
+   l'allineamento o il target sono rotti e **nulla si legge**.
+3. **n minimo:** ≥ 95% delle 6485 righe val con `y`, `x_IV` e `x_NN` finiti; sotto, NESSUNA
+   CONCLUSIONE.
+
+🇮🇹 **Condizioni — stadio TEST (one-shot, solo se VAL PASS):** coefficienti stimati **su val e
+congelati**. Previsione combinata `exp(ŷ + s²/2)`, con `s²` la varianza residua su val, contro la
+sola-IV costruita nello stesso modo.
+3. **QLIKE_comb ≤ 0.95·QLIKE_IV** (stessa soglia di materialità di VOL-S) **e** DM a una coda con p
+   sotto la soglia Holm (HAC lag 30).
+
+🇮🇹 **Letture dichiarate, non decisionali:** (a) la stessa regressione con HAR-C come terzo
+regressore; (b) β per terzile di DVOL.
+
+🇮🇹 **Criterio nelle due direzioni.** PASS = 1∧2∧3 (val) e poi 3 (test). FAIL = 2 vero e 1 falso
+(val), oppure 1 vero e 3 falso (test). NESSUNA CONCLUSIONE = 2 falso, oppure la condizione di n
+violata. ⚠ **Vietato** a numeri visti: cambiare comparatore (ATM/MFIV), lag HAC, finestra, o
+aggiungere regressori al test decisionale.
+
+🇮🇹 **Conseguenze pre-dichiarate.**
+- **PASS** → il NN ha informazione oltre l'implicita: la previsione combinata IV+NN diventa
+  candidata come forecaster per selezione e sizing del braccio short-vol (con una pre-reg live
+  dedicata), e un retrain su dati recenti diventa giustificato.
+- **FAIL** → a 30h il NN non porta informazione misurabile oltre la vol implicita: il retrain del NN
+  **per scopi di trading** viene deprioritizzato, e la direzione diventa un modello econometrico
+  HAR con l'implicita come regressore (HAR-IV), a stima rolling. VOL-S resta valido: è un'altra
+  domanda (NN contro HAR-C).
+- **NESSUNA CONCLUSIONE** → si documenta e non si ri-esegue senza una pre-reg nuova.
+
+**EN** **Question.** Encompassing test (Mincer-Zarnowitz / Chong-Hendry) of the NN's 30h log-RV
+forecast against implied vol: `y = c + β_IV·x_IV + β_NN·x_NN + ε`, where `y = log RV_fwd(30h)` (the
+same target as `dev_vols_qlike.py`), `x_IV = log((DVOL/100)²·30/8760)` and `x_NN = log RV̂` from the
+model. E1 stage 2 asked whether the NN−IV **edge** ranks the outcome (NO CONCLUSION, `n = 40`); ENC1
+asks whether the NN has an **incremental coefficient** once implied vol is known, on a sample about
+5× larger. It is not a second reading of E1: the statistic, sample and comparator are all different.
+**Motivation (exploratory, already seen, NOT decisional):** on the live `04b` series (2309 hourly
+ticks, 06-17→10-20-2026, 30h ATM as comparator), the NN's level bias is **+0.52** in log versus
+realized RV, its correlation is **0.30** versus **0.72** for implied, QLIKE is **0.43** vs **0.35**,
+and **β_NN = −0.05** in the same regression. These numbers serve only as the prior and for power.
+That sample stays exploratory and is not part of the gate. **Prior:** FAIL on val expected (~65%).
+**Data and causality:** model `models/canonical_1h_vols` (read-only); DVOL candle with **open = t**,
+which closes exactly at the decision instant. DVOL rather than 30h ATM because the ATM series only
+exists from June 2026; free `c`/`β_IV` absorb the tenor mismatch. **Judge:**
+`scripts/vol/encompassing_judge.py` (new, read-only). **Split:** val (6485 rows) first; test (6486)
+**once only**, after val passes. Reuse of the test split is declared: the outcome **cannot** move the
+published band against HAR-C. **Inference:** OLS, HAC Newey-West lag **30**, `n_eff ≈ 216`;
+**MDE β_NN = 0.30** (one-sided α 0.05, power 0.8), derived from the exploratory dispersion. **Family:**
+2 tests, **Holm** (`m = 2`). **VAL:** ① β_NN > 0 one-sided; ② positive control β_IV > 0 with HAC
+t ≥ 3; ③ at least 95% of val rows finite. **TEST (one-shot):** coefficients estimated on val and
+frozen; combined forecast `exp(ŷ + s²/2)` vs IV-only built the same way; **QLIKE_comb ≤ 0.95·QLIKE_IV**
+plus a one-sided DM below the Holm threshold. **Non-decisional readings:** with HAR-C added as a third
+regressor; β by DVOL tercile. **Forbidden after seeing numbers:** changing the comparator, the HAC
+lag, the window, or the regressors. **Consequences:** PASS → IV+NN combination becomes a forecaster
+candidate for short-vol selection and sizing (dedicated live pre-registration), and retraining is
+justified. FAIL → NN retraining for trading is deprioritized, and the direction becomes HAR-IV
+(implied as a regressor, rolling estimation); VOL-S is unaffected. NO CONCLUSION → documented, no
+re-run without a new pre-registration.
+
+---
+
 ## 🧭 Riparti da qui — 2026-09-19 (autore e date nei metadati, social preview caricata) · Resume here — 2026-09-19 (author and date metadata, social preview uploaded)
 
 🇮🇹 **Stato.** Ciclo di sola pubblicazione: **nessuna modifica** a training, inferenza, giudici o
