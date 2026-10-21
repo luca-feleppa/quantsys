@@ -5,6 +5,56 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — D1: da dove viene la divergenza val 2025 / live 2026? · 2026-10-21 · PRE-REGISTRATION — D1: where does the val-2025 / live-2026 divergence come from?
+
+> Scritto PRIMA di girare (protocollo sperimentale, passo 1). Nessun replay eseguito.
+
+🇮🇹 **Domanda.** ENC1 su val 2025 dà β_NN ≈ +1 contro il DVOL. Sul live 2026, invece, la previsione
+registrata da `04b` dà β_NN ≈ −0.05 contro l'ATM a 30h (esplorativo). D1 separa quattro cause:
+(i) modello live diverso, (ii) comparatore diverso, (iii) deriva di regime, (iv) pipeline live.
+
+🇮🇹 **Bracci.** **A** = `rv_pred` registrato live da `04b` (`models/itransformer`), già visto
+contro l'ATM. **B** = replay di `canonical_1h_vols` con `scripts/vol/vol_paper_replay.py --arch
+canonical_1h_vols`, mai calcolato. **C** = replay di `models/itransformer`, solo per la parità
+della pipeline. Uscite in `results/vol_paper/replay/` (sola analisi, mai nel campione di un gate).
+
+🇮🇹 **Campione.** Tick orari dal 2026-06-17 alla fine delle candele −30h, con `atm_30h`, DVOL
+(candela con open = t) e `y = log RV_fwd(30h)` finiti. `n_eff ≈ n/30 ≈ 95`; MDE di β ≈ **0.45**
+(dispersione esplorativa del 21/10). ⚠ Il braccio A contro l'ATM è già noto (β −0.05): è
+**descrittivo** e fuori dalla famiglia.
+
+🇮🇹 **Statistiche.** Encompassing `y = c + β_K·x_K + β_X·x_X`, OLS con HAC Newey-West lag 30, test
+a una coda β_X > 0. **Famiglia: 3 test** — B|ATM, B|DVOL, A|DVOL — con correzione **Holm**.
+**Controllo positivo, ortogonale all'ipotesi** (lezione di ENC1): per ciascun comparatore K, β_K
+nella regressione con il **solo** K, t HAC ≥ 3. Se fallisce, quel comparatore non si legge.
+**Parità (iv), descrittiva:** su tick sovrapposti, mediana |log rv_pred_C − log rv_pred_A| ≤
+**0.05**.
+
+🇮🇹 **Mappa delle conseguenze (dichiarata ora, nelle due direzioni):**
+- parità violata → **(iv) pipeline**: si corregge `04b` prima di qualunque altro passo;
+- B|ATM PASS → **(i) modello**: si propone la promozione di `canonical_1h_vols` sul live, non un
+  retrain;
+- B|ATM FAIL ma B|DVOL PASS → **(ii) comparatore**: il NN batte il DVOL e non l'ATM a 30h; resta
+  utilizzabile come filtro, non come segnale contro l'implicita;
+- B|DVOL FAIL → **(iii) regime**: il comportamento di val non persiste nel 2026, e si apre la
+  pre-reg retrain recente contro HAR-IV rolling;
+- un controllo fallito, o copertura < 95% → **NESSUNA CONCLUSIONE** su quel ramo.
+⚠ **Vietato** a numeri visti: cambiare la finestra, il lag, i comparatori o la soglia di parità.
+
+**EN** **Question:** why does the NN encompass DVOL on val 2025 (β ≈ +1) but show β ≈ −0.05 against
+30h ATM live in 2026? **Arms:** A = live-recorded `rv_pred` (`itransformer`, already seen vs ATM,
+descriptive only); B = replay of `canonical_1h_vols` (never computed); C = replay of `itransformer`
+for pipeline parity. **Sample:** hourly ticks 2026-06-17 → end of candles −30h; `n_eff ≈ 95`; MDE
+β ≈ 0.45. **Stats:** encompassing, HAC lag 30, one-sided β_X > 0; **family of 3** (B|ATM, B|DVOL,
+A|DVOL), **Holm**. **Positive control orthogonal to H1:** comparator-only regression, t ≥ 3.
+**Parity:** median |Δ log rv_pred| (C vs A) ≤ 0.05. **Map:** parity fails → pipeline; B|ATM PASS →
+model (propose promoting the canonical pair, no retrain); B|ATM FAIL & B|DVOL PASS → comparator;
+B|DVOL FAIL → regime (open the recent-retrain vs rolling HAR-IV pre-registration); control fail or
+coverage < 95% → NO CONCLUSION for that branch. **Forbidden after seeing numbers:** changing the
+window, lag, comparators or parity tolerance.
+
+---
+
 ## 🧭 Riparti da qui — 2026-10-21 (ENC1: NESSUNA CONCLUSIONE, VPS sano, buco di pull recuperato) · Resume here — 2026-10-21 (ENC1: NO CONCLUSION, VPS healthy, pull gap recovered)
 
 🇮🇹 **VPS.** I 4 collector sono freschi (IV 0.2h, L2 0.0h, trade 0.0h, `04b` 1.4h); `trades.jsonl`
@@ -38,13 +88,18 @@ training.
 🇮🇹 **Vincolo d'ordine sciolto:** la raccolta che bloccava il go-live di FT1 e la promozione del
 vintage macro è chiusa il 21/10. Restano l'istruzione esplicita e il settlement con ledger flat.
 
-🇮🇹 **Azione esatta da cui ripartire.** (1) **Separare (i) da (ii)**, read-only e senza GPU: rigiocare
-`canonical_1h_vols` sul periodo live con `scripts/vol/vol_paper_replay.py` e confrontarlo col
-`rv_pred` registrato, sia contro l'ATM a 30h sia contro il DVOL. Va pre-registrato prima di guardare,
-**con il controllo positivo sulla regressione con la sola implicita**. (2) Decidere ENC1-v2 solo dopo
-(1): la sua unica modifica sarebbe il controllo, e lo stadio test resta mai toccato. (3) Go-live di
-FT1 su istruzione esplicita. (4) Retrain o modello misto (HAR-IV rolling) **dopo** (1): se la causa
-è (i), il primo intervento è promuovere la coppia canonica sul live, non riaddestrare.
+🇮🇹 **Azione esatta da cui ripartire (22/10).** (1) **D1** (pre-reg qui sopra, committata): candele già
+estese il 21/10 sera (`--candles-only`, verificato **sul parquet**: 68359 barre, ultima open
+2026-10-21 18:00 UTC; ⚠ il refresh avanza lo staleness del regime B7, che non è richiesto da D1), poi lanciare dalla root
+`python scripts/vol/vol_paper_replay.py --arch canonical_1h_vols --start 2026-06-17` (braccio B) e lo
+stesso con `--arch itransformer` (braccio C), quindi scrivere il giudice D1 (encompassing + parità) e
+committarlo **prima** di leggerne i numeri. Riusare `ols_hac` di `encompassing_judge.py`.
+⚠ Le due run del replay si sovrascrivono in `results/vol_paper/replay/`: rinominare l'output della
+prima prima di lanciare la seconda. (2) **Go-live di FT1** solo su istruzione esplicita dell'utente
+(chiesta il 21/10, non ancora data): dopo il settlement delle 08:00 UTC con ledger flat, sul VPS
+`04b --adaptive --adaptive-dvol-threshold 0.561 --adaptive-k 1.5 --execute`; poi aggiungere
+`ft1_execution_judge.py --count-only` alla routine. (3) Ramo successivo secondo la mappa di D1.
+ENC1-v2 non aperta, per scelta: ridefinire il controllo dopo aver visto val è goalpost-moving.
 
 **EN** **VPS.** All 4 collectors fresh; `trades.jsonl` 75→95 rows. ⚠ **Local pull gap:** the
 18/09→13/10 dailies were missing locally (7-day window after a month-long pause); the VPS still had
@@ -57,10 +112,13 @@ because it was **coupled to the hypothesis**. IV alone gives t +9.20, so the app
 stage not run; `THEORY.md` §12.3-bis. **Open question:** val 2025 (NN encompasses DVOL) vs live 2026
 (β_NN ≈ −0.05 vs 30h ATM). Four candidate causes: model (live `itransformer`, scaler mismatch, vs
 `canonical_1h_vols`), comparator (30-day DVOL vs 30h ATM), regime drift, or the live pipeline.
-**Order constraint lifted** on 21/10 for the FT1 go-live and macro promotion. **Exact action:**
-(1) separate model from comparator via a pre-registered `vol_paper_replay.py` run of
-`canonical_1h_vols` over the live period, with the control on the IV-only regression; (2) ENC1-v2
-only after (1); (3) FT1 go-live on explicit instruction; (4) retrain / HAR-IV only after (1).
+**Order constraint lifted** on 21/10 for the FT1 go-live and macro promotion. **Exact action (10-22):**
+(1) **D1** (pre-registration above): candles already extended on 10-21 (verified on the parquet: last open
+2026-10-21 18:00 UTC), run `vol_paper_replay.py --arch canonical_1h_vols --start 2026-06-17` (arm B) and the
+same with `--arch itransformer` (arm C, rename the first output before the second run), then write
+and commit the D1 judge **before** reading its numbers; (2) FT1 go-live only on the user's explicit
+instruction, after the 08:00 UTC settlement with a flat ledger; (3) next branch per D1's map. ENC1-v2
+deliberately not opened.
 
 ---
 
