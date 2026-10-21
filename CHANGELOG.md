@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-10-21 — ENC1: the model encompasses implied vol on val, but the control was built wrong
+
+New read-only judge `scripts/vol/encompassing_judge.py` (pre-registration and code committed before any run). Encompassing regression of realized 30h log-RV on DVOL-implied variance and the forecast of `canonical_1h_vols`, HAC lag 30, val split: model coefficient **+1.011** (t **+12.95**), R² 0.253→0.504. Verdict **NO CONCLUSION**: the frozen positive control sat on the implied-vol coefficient **in the joint regression**, which shrinks exactly when the model encompasses implied vol, and it failed at t 2.48 (implied vol alone: t 9.20). Test stage not run. Third positive-control case in `THEORY.md` §12.3-bis; new `enc1` card on the site.
+
+---
+
 ## 2026-09-19 — The pages say who wrote them, and stop letting a scraper guess the date
 
 Run on the site before the first post, LinkedIn's Post Inspector reported `Author: no author found` and a publish date of **31/07/2026** for pages built on 18/09. That date was not read from metadata — there was none — but guessed from the body text: the `as of` labels on the experiment cards, where `2026-07-30` appears 8 times and `2026-07-31` 6. The three published pages now declare `author`, `article:published_time` (17/09, the site's first publication on Pages) and `article:modified_time` (the build timestamp, ISO 8601 next to the human-readable footer stamp), generated in `build_site.py` for the two index pages and written by hand in `architetture.html`, which is not generated. ⚠ The preview itself was already correct and needed no fix: the inspector returned the title, the description **with its denominator**, and the card image already fetched onto LinkedIn's own CDN — that fetch is what the inspector run was for, and it succeeded. Suite unchanged (561 passed, 1 skipped); no change to training, inference, judges or `04b`.

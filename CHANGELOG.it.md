@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-10-21 — ENC1: su val il modello ingloba la vol implicita, ma il controllo era costruito male
+
+Nuovo giudice in sola lettura `scripts/vol/encompassing_judge.py` (pre-registrazione e codice committati prima di qualunque esecuzione). Regressione di encompassing della log-RV realizzata a 30h sulla varianza implicita del DVOL e sulla previsione di `canonical_1h_vols`, HAC lag 30, split val: coefficiente del modello **+1.011** (t **+12.95**), R² da 0.253 a 0.504. Verdetto **NESSUNA CONCLUSIONE**: il controllo positivo congelato era posto sul coefficiente dell'implicita **nella regressione congiunta**, che si riduce proprio quando il modello ingloba l'implicita, ed è fallito a t 2.48 (implicita da sola: t 9.20). Stadio test non eseguito. Terzo caso di controllo positivo in `THEORY.it.md` §12.3-bis; nuova scheda `enc1` sul sito.
+
+---
+
 ## 2026-09-19 — Le pagine dichiarano chi le ha scritte, e smettono di far indovinare la data a uno scraper
 
 Passato sul sito prima del primo post, il Post Inspector di LinkedIn riportava `Author: no author found` e una data di pubblicazione **31/07/2026** per pagine costruite il 18/09. Quella data non era letta dai metadati — non ce n'erano — ma indovinata dal corpo del testo: le etichette `as of` delle schede degli esperimenti, dove `2026-07-30` compare 8 volte e `2026-07-31` 6. Le tre pagine pubblicate ora dichiarano `author`, `article:published_time` (17/09, prima pubblicazione del sito su Pages) e `article:modified_time` (il timestamp di build, ISO 8601 accanto allo stamp leggibile del footer), generati in `build_site.py` per le due pagine index e scritti a mano in `architetture.html`, che non è generata. ⚠ L'anteprima in sé era già corretta e non richiedeva alcun intervento: l'inspector restituiva il titolo, la descrizione **col suo denominatore**, e l'immagine della card già scaricata sulla CDN di LinkedIn — quel fetch è il motivo per cui l'inspector si lancia, ed è riuscito. Suite invariata (561 passed, 1 skipped); nessuna modifica a training, inferenza, giudici o `04b`.

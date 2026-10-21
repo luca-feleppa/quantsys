@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.236, HAR-C 0.346, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-09-19T15:01:45Z">
+<meta property="article:modified_time" content="2026-10-21T19:50:25Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats HAR-C by 31.65% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486). Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-09-19 15:01 UTC · commit e153f67
+  <p class="stamp">build 2026-10-21 19:50 UTC · commit eda96dd
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -229,24 +229,24 @@ care as the positive one. A documented failure is what stops you from trying the
 again in six months having forgotten why it was abandoned.</li>
 </ol>
 
-<p>Across 18 registered experiments — 18 closed and 0
+<p>Across 19 registered experiments — 19 closed and 0
 still open, spread over 4 research lines — the outcomes distribute like this:</p>
 
 <div class="grid">
   <div class="card">
     <h3>threshold passed</h3>
     <div class="big ok">5</div>
-    <p>of 18 closed experiments · outcome «PASS»</p>
+    <p>of 19 closed experiments · outcome «PASS»</p>
   </div>
   <div class="card">
     <h3>threshold missed</h3>
     <div class="big no">11</div>
-    <p>of 18 closed experiments · outcome «FAIL»</p>
+    <p>of 19 closed experiments · outcome «FAIL»</p>
   </div>
   <div class="card">
     <h3>measurement inconclusive</h3>
-    <div class="big mid">2</div>
-    <p>of 18 closed experiments · outcome «NO CONCLUSION»</p>
+    <div class="big mid">3</div>
+    <p>of 19 closed experiments · outcome «NO CONCLUSION»</p>
   </div>
 </div>
 
@@ -384,6 +384,13 @@ prior was falsified <i>in its direction</i>, that is said explicitly.</p>
   · <span class="verdict mid">NO CONCLUSION</span> · detail in THEORY.md §12.3-bis</p>
   <dl><dt>Question</dt><dd>The vol line beats an <b>econometric</b> baseline. Does it also beat the <b>market&#x27;s</b> forecast, i.e. the variance implied by option prices?</dd><dt>Declared prior</dt><dd>Unfavourable. The rule derived from this signal bought volatility in 26 of 31 cases, while the risk premium says the opposite. Implied variance embeds a premium, so a good variance forecaster is not automatically a good forecaster of its <b>sign</b> against implied.</dd><dt>Lever</dt><dd>none: an already-recorded signal is judged, nothing in the model changes</dd><dt>Threshold</dt><dd>sign agreement &gt; 0.5 (p &lt; 0.05) <b>and</b> rank correlation &gt; 0 with a CI excluding zero, <b>and</b> a positive control against persistence, n ≥ 40</dd><dt>Consequence</dt><dd>The positive control fails <b>on power, not on design</b>: the model beats persistence by 39% in QLIKE, but at an effective sample of 20 the difference is not significant — so the two primary statistics stay <b>uninterpretable</b>. It is B1&#x27;s mirror case: there the baseline lost, here it wins without being able to show it. The defect is in the pre-registration, which sized the power of the primary statistics and never that of the control. ⚠ The negative sign does not license inverting the rule.</dd><dt>On the data</dt><dd>Forecasts and implied variance recorded forward: not reconstructible afterwards.</dd></dl>
   <div class="nums"><span>expiries <b>40</b></span><span>sign agreement <b>0.35</b></span><span>rank correlation <b>-0.2644</b></span><span>model QLIKE (control) <b>0.5925</b></span><span>naive QLIKE (control) <b>0.9762</b></span><span>control DM p-value <b>0.251</b></span><div class="prov">read from the judges' report at this build</div></div>
+</div>
+<div class="exp mid">
+  <h3>ENC1 — does the model carry information beyond implied vol?</h3>
+  <p class="meta">1h volatility line · is there a signal? · pre-reg 2026-10-21 → closed 2026-10-21 · split val
+  · <span class="verdict mid">NO CONCLUSION</span> · detail in THEORY.md §12.3-bis</p>
+  <dl><dt>Question</dt><dd>Once implied vol (DVOL) is known, does the model&#x27;s forecast still carry a positive coefficient in predicting 30-hour realized variance?</dd><dt>Declared prior</dt><dd>Unfavourable: on the 2026 live series the model&#x27;s coefficient, given implied vol, was about zero.</dd><dt>Lever</dt><dd>none: read-only judge on an existing model</dd><dt>Threshold</dt><dd>model coefficient &gt; 0 (HAC, p ≤ 0.025 after Holm) <b>and</b> positive control: implied-vol coefficient &gt; 0 with t ≥ 3, coverage ≥ 95%</dd><dt>Consequence</dt><dd>The control was <b>coupled to the hypothesis</b>: it sat on the implied-vol coefficient <b>given the model</b>, which shrinks exactly when the model encompasses implied vol. The primary statistic is very strong (t 12.95), and that is why the control failed (t 2.48); on its own, implied vol is well aligned (t 9.20), so the apparatus works. Fidelity to the pre-registration: no conclusion, test stage not run. Lesson: a positive control must be able to pass whether the hypothesis is true or false.</dd></dl>
+  <div class="nums"><span>model coefficient <b>1.0113</b></span><span>model HAC t <b>12.9514</b></span><span>implied-vol coefficient (control) <b>0.3565</b></span><span>control HAC t <b>2.4781</b></span><span>implied-vol t, alone <b>9.2023</b></span><div class="prov">read from the judges' report at this build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — is the published band reproducible from an artifact?</h3>

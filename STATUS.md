@@ -5,6 +5,65 @@
 
 ---
 
+## 🧭 Riparti da qui — 2026-10-21 (ENC1: NESSUNA CONCLUSIONE, VPS sano, buco di pull recuperato) · Resume here — 2026-10-21 (ENC1: NO CONCLUSION, VPS healthy, pull gap recovered)
+
+🇮🇹 **VPS.** I 4 collector sono freschi (IV 0.2h, L2 0.0h, trade 0.0h, `04b` 1.4h); `trades.jsonl`
+è passato da 75 a 95 righe (94 leg eseguite). ⚠ **Buco di pull locale:** l'ultimo pull era del
+19/09 e la routine usa una finestra di 7 giorni, quindi i giornalieri dal 18/09 al 13/10 (chain IV,
+L2, trade Deribit) non erano in locale. Il VPS li conservava ancora, e sono stati recuperati con
+`avvio_sessione.ps1 -Days 40` (merge idempotente). **Regola operativa:** dopo una pausa, lanciare la
+routine con `-Days` ≥ giorni trascorsi dall'ultimo pull.
+
+🇮🇹 **`04b` live, diagnostica esplorativa (non decisionale).** Sui 95 settlement 12/06→20/10 la regola
+v1 realizza **−0.141 BTC** (81% long). Sulla serie oraria (2309 tick) la previsione live ha un bias
+di livello di **+0.52** in log contro la RV realizzata, una correlazione di **0.30** contro **0.72**
+dell'ATM a 30h, e una QLIKE di **0.43** contro **0.35**.
+
+🇮🇹 **ENC1 — NESSUNA CONCLUSIONE** (pre-reg `64ce834`, giudice `eda96dd`, report
+`results/vols/encompassing_val.json`). Su val, β_NN **+1.011** (t HAC **+12.95**) e R² da 0.253 a
+0.504. Il controllo positivo congelato (β_IV con t ≥ 3 **nella regressione congiunta**) è fallito,
+con t +2.48: era **accoppiato all'ipotesi**, perché il coefficiente condizionato dell'implicita va a
+zero proprio quando il modello la ingloba. Con la sola implicita, sulle stesse righe, t = +9.20,
+quindi l'apparato è sano. Stadio test **non eseguito**. Dettaglio e lezione in `THEORY.md` §12.3-bis
+(terzo caso); scheda `enc1` sul sito.
+
+🇮🇹 **La domanda aperta: val 2025 contro live 2026.** Su val il NN ingloba il DVOL (β_NN ≈ 1 in tutti
+i terzili); sul live 2026 β_NN ≈ −0.05 contro l'ATM a 30h. Quattro spiegazioni candidate, non
+ancora separate: (i) **modello diverso**: il live gira `models/itransformer`, il cui scaler non
+combacia con l'npz corrente, mentre ENC1 ha usato `canonical_1h_vols`; (ii) **comparatore diverso**:
+DVOL a 30 giorni contro ATM a 30h, e l'ATM a 30h è un previsore molto migliore a quell'orizzonte;
+(iii) **deriva di regime** nel 2026, con la vol ai minimi; (iv) **pipeline live** diversa da quella di
+training.
+
+🇮🇹 **Vincolo d'ordine sciolto:** la raccolta che bloccava il go-live di FT1 e la promozione del
+vintage macro è chiusa il 21/10. Restano l'istruzione esplicita e il settlement con ledger flat.
+
+🇮🇹 **Azione esatta da cui ripartire.** (1) **Separare (i) da (ii)**, read-only e senza GPU: rigiocare
+`canonical_1h_vols` sul periodo live con `scripts/vol/vol_paper_replay.py` e confrontarlo col
+`rv_pred` registrato, sia contro l'ATM a 30h sia contro il DVOL. Va pre-registrato prima di guardare,
+**con il controllo positivo sulla regressione con la sola implicita**. (2) Decidere ENC1-v2 solo dopo
+(1): la sua unica modifica sarebbe il controllo, e lo stadio test resta mai toccato. (3) Go-live di
+FT1 su istruzione esplicita. (4) Retrain o modello misto (HAR-IV rolling) **dopo** (1): se la causa
+è (i), il primo intervento è promuovere la coppia canonica sul live, non riaddestrare.
+
+**EN** **VPS.** All 4 collectors fresh; `trades.jsonl` 75→95 rows. ⚠ **Local pull gap:** the
+18/09→13/10 dailies were missing locally (7-day window after a month-long pause); the VPS still had
+them, and they were recovered with `-Days 40`. **Rule:** after a pause, run the routine with `-Days` ≥
+days since the last pull. **`04b` live (exploratory):** v1 rule **−0.141 BTC** on 95 settlements, 81%
+long; the live forecast has a **+0.52** log level bias, correlation **0.30** vs **0.72** for 30h ATM,
+QLIKE 0.43 vs 0.35. **ENC1 — NO CONCLUSION:** on val, β_NN **+1.011** (HAC t **+12.95**), R²
+0.253→0.504; the frozen positive control (β_IV t ≥ 3 **in the joint regression**) failed at t +2.48
+because it was **coupled to the hypothesis**. IV alone gives t +9.20, so the apparatus is sound. Test
+stage not run; `THEORY.md` §12.3-bis. **Open question:** val 2025 (NN encompasses DVOL) vs live 2026
+(β_NN ≈ −0.05 vs 30h ATM). Four candidate causes: model (live `itransformer`, scaler mismatch, vs
+`canonical_1h_vols`), comparator (30-day DVOL vs 30h ATM), regime drift, or the live pipeline.
+**Order constraint lifted** on 21/10 for the FT1 go-live and macro promotion. **Exact action:**
+(1) separate model from comparator via a pre-registered `vol_paper_replay.py` run of
+`canonical_1h_vols` over the live period, with the control on the IV-only regression; (2) ENC1-v2
+only after (1); (3) FT1 go-live on explicit instruction; (4) retrain / HAR-IV only after (1).
+
+---
+
 ## 🎯 PRE-REGISTRAZIONE GATE — ENC1: il NN contiene informazione oltre la vol implicita? · 2026-10-21 · PRE-REGISTRATION — ENC1: does the NN carry information beyond implied vol?
 
 > Scritto PRIMA di girare (protocollo sperimentale, passo 1). Nessun numero di val/test calcolato.

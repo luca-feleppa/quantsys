@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.346, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-09-19T15:01:45Z">
+<meta property="article:modified_time" content="2026-10-21T19:50:25Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte HAR-C del 31.65% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-09-19 15:01 UTC · commit e153f67
+  <p class="stamp">build 2026-10-21 19:50 UTC · commit eda96dd
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -234,7 +234,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 18 esperimenti registrati — 18 chiusi e 0 ancora
+<p>Su 19 esperimenti registrati — 19 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -242,17 +242,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">5</div>
-    <p>su 18 esperimenti chiusi · esito «PASS»</p>
+    <p>su 19 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
     <div class="big no">11</div>
-    <p>su 18 esperimenti chiusi · esito «FAIL»</p>
+    <p>su 19 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
-    <div class="big mid">2</div>
-    <p>su 18 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <div class="big mid">3</div>
+    <p>su 19 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -391,6 +391,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict mid">NESSUNA CONCLUSIONE</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>La linea vol batte una baseline <b>econometrica</b>. Batte anche la previsione <b>del mercato</b>, cioè la varianza implicita nei prezzi delle opzioni?</dd><dt>Prior dichiarato</dt><dd>Sfavorevole. La regola derivata da questo segnale ha comprato volatilità in 26 casi su 31, mentre il premio di rischio dice il contrario. La varianza implicita incorpora un premio, quindi un buon previsore della varianza non è automaticamente un buon previsore del suo <b>segno</b> rispetto all&#x27;implicita.</dd><dt>Leva</dt><dd>nessuna: si giudica un segnale già registrato, non si cambia nulla nel modello</dd><dt>Soglia</dt><dd>accordo di segno &gt; 0.5 (p &lt; 0.05) <b>e</b> correlazione di rango &gt; 0 con intervallo di confidenza che esclude lo zero, <b>e</b> un controllo positivo contro la persistenza, n ≥ 40</dd><dt>Conseguenza</dt><dd>Il controllo positivo fallisce <b>per potenza, non per disegno</b>: il modello batte la persistenza del 39% in QLIKE, ma a campione effettivo 20 la differenza non è significativa — quindi le due statistiche principali restano <b>ininterpretabili</b>. È il caso speculare di B1: lì la baseline perdeva, qui vince senza poterlo dimostrare. Il difetto è nella pre-registrazione, che dimensionò la potenza delle statistiche principali e mai quella del controllo. ⚠ Il segno negativo non autorizza a invertire la regola.</dd><dt>Sui dati</dt><dd>Previsioni e varianza implicita registrate in avanti: non ricostruibili a posteriori.</dd></dl>
   <div class="nums"><span>scadenze <b>40</b></span><span>accordo di segno <b>0.35</b></span><span>correlazione di rango <b>-0.2644</b></span><span>QLIKE modello (controllo) <b>0.5925</b></span><span>QLIKE persistenza (controllo) <b>0.9762</b></span><span>p DM del controllo <b>0.251</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp mid">
+  <h3>ENC1 — il modello contiene informazione oltre la vol implicita?</h3>
+  <p class="meta">Linea volatilità 1h · esiste un segnale? · pre-reg 2026-10-21 → chiuso 2026-10-21 · split val
+  · <span class="verdict mid">NESSUNA CONCLUSIONE</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Una volta nota la vol implicita (DVOL), la previsione del modello ha ancora un coefficiente positivo nel prevedere la varianza realizzata a 30 ore?</dd><dt>Prior dichiarato</dt><dd>Sfavorevole: sulla serie live del 2026 il coefficiente del modello, a implicita nota, era circa zero.</dd><dt>Leva</dt><dd>nessuna: giudice in sola lettura su un modello esistente</dd><dt>Soglia</dt><dd>coefficiente del modello &gt; 0 (HAC, p ≤ 0.025 dopo Holm) <b>e</b> controllo positivo: coefficiente dell&#x27;implicita &gt; 0 con t ≥ 3, copertura ≥ 95%</dd><dt>Conseguenza</dt><dd>Il controllo era <b>accoppiato all&#x27;ipotesi</b>: era posto sul coefficiente dell&#x27;implicita <b>a modello noto</b>, che si riduce proprio quando il modello ingloba l&#x27;implicita. La statistica principale è fortissima (t 12.95) e per questo il controllo è fallito (t 2.48); da sola l&#x27;implicita è ben allineata (t 9.20), quindi l&#x27;apparato funziona. Fedeltà alla pre-registrazione: nessuna conclusione, stadio test non eseguito. Lezione: un controllo positivo deve poter passare sia che l&#x27;ipotesi sia vera sia che sia falsa.</dd></dl>
+  <div class="nums"><span>coefficiente del modello <b>1.0113</b></span><span>t HAC del modello <b>12.9514</b></span><span>coefficiente dell&#x27;implicita (controllo) <b>0.3565</b></span><span>t HAC del controllo <b>2.4781</b></span><span>t dell&#x27;implicita da sola <b>9.2023</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — la banda pubblicata è riproducibile da un artefatto?</h3>

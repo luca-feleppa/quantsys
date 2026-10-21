@@ -503,6 +503,36 @@ experiments:
     data_note: {it: "Previsioni e varianza implicita registrate in avanti: non ricostruibili a posteriori.",
                 en: "Forecasts and implied variance recorded forward: not reconstructible afterwards."}
 
+  - id: enc1
+    name: {it: "ENC1 — il modello contiene informazione oltre la vol implicita?",
+           en: "ENC1 — does the model carry information beyond implied vol?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-10-21, closed: 2026-10-21}
+    question: {it: "Una volta nota la vol implicita (DVOL), la previsione del modello ha ancora un coefficiente positivo nel prevedere la varianza realizzata a 30 ore?",
+               en: "Once implied vol (DVOL) is known, does the model's forecast still carry a positive coefficient in predicting 30-hour realized variance?"}
+    prior: {it: "Sfavorevole: sulla serie live del 2026 il coefficiente del modello, a implicita nota, era circa zero.",
+            en: "Unfavourable: on the 2026 live series the model's coefficient, given implied vol, was about zero."}
+    lever: {it: "nessuna: giudice in sola lettura su un modello esistente",
+            en: "none: read-only judge on an existing model"}
+    threshold: {it: "coefficiente del modello > 0 (HAC, p ≤ 0.025 dopo Holm) **e** controllo positivo: coefficiente dell'implicita > 0 con t ≥ 3, copertura ≥ 95%",
+                en: "model coefficient > 0 (HAC, p ≤ 0.025 after Holm) **and** positive control: implied-vol coefficient > 0 with t ≥ 3, coverage ≥ 95%"}
+    split: val
+    verdict: NESSUNA CONCLUSIONE
+    numbers:
+      source: results/vols/encompassing_val.json
+      keys:
+        - {label: {it: "coefficiente del modello", en: "model coefficient"}, path: encompassing.b_nn.coef}
+        - {label: {it: "t HAC del modello", en: "model HAC t"}, path: encompassing.b_nn.t_hac}
+        - {label: {it: "coefficiente dell'implicita (controllo)", en: "implied-vol coefficient (control)"}, path: encompassing.b_iv.coef}
+        - {label: {it: "t HAC del controllo", en: "control HAC t"}, path: encompassing.b_iv.t_hac}
+        - {label: {it: "t dell'implicita da sola", en: "implied-vol t, alone"}, path: iv_only_frozen.b_iv.t_hac}
+    consequence: {it: "Il controllo era **accoppiato all'ipotesi**: era posto sul coefficiente dell'implicita **a modello noto**, che si riduce proprio quando il modello ingloba l'implicita. La statistica principale è fortissima (t 12.95) e per questo il controllo è fallito (t 2.48); da sola l'implicita è ben allineata (t 9.20), quindi l'apparato funziona. Fedeltà alla pre-registrazione: nessuna conclusione, stadio test non eseguito. Lezione: un controllo positivo deve poter passare sia che l'ipotesi sia vera sia che sia falsa.",
+                  en: "The control was **coupled to the hypothesis**: it sat on the implied-vol coefficient **given the model**, which shrinks exactly when the model encompasses implied vol. The primary statistic is very strong (t 12.95), and that is why the control failed (t 2.48); on its own, implied vol is well aligned (t 9.20), so the apparatus works. Fidelity to the pre-registration: no conclusion, test stage not run. Lesson: a positive control must be able to pass whether the hypothesis is true or false."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",
