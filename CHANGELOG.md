@@ -8,7 +8,7 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ## 2026-12-22 — FAM3 P1: the published baseline was too weak, the band shrinks
 
-**FAM3 P1:** HAR-C in levels, refitted every day by weighted least squares on the last 3 years, beats the frozen HAR-C by 5.7% on val+test (ratio 0.943, adoption threshold 0.97, p 0.053), all of it on test. It becomes the denominator of the claim: **−22.42% to −31.65% → −22.39% to −23.05%**. The model stays under 0.95 on both splits, so the superiority claim survives. README, `THEORY.md` §12.2, site, social cards and the README figure now read the new baseline from `results/vols/fam3_p1.json`.
+**FAM3 P1:** HAR-C in levels, refitted every day by weighted least squares on the last 3 years, beats the frozen HAR-C by 5.7% on val+test (ratio 0.943, adoption threshold 0.97, p 0.053), all of it on test. It becomes the denominator of the claim: **−22.42% to −31.65% → −22.39% to −23.05%**. The model stays under 0.95 on both splits, so the superiority claim survives. README, `THEORY.md` §12.2, site, social cards and the README figure now read the new baseline from `results/vols/fam3_p1.json`. **FAM3 P2:** averaging the model with zero-shot TTM r2 worsens val QLIKE by 6.6% (ratio 1.066 against 0.97): FAIL, test not read.
 
 ---
 

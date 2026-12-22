@@ -184,6 +184,31 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: fam3-p2
+    name: {it: "FAM3 P2 — la media con un modello fondazionale zero-shot migliora il nostro?",
+           en: "FAM3 P2 — does averaging with a zero-shot foundation model improve ours?"}
+    line: vol-1h
+    scope: leva
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "TTM r2 non è mai stato addestrato su questo target. Mediato in log col modello, a pesi fissi 0.5/0.5, riduce l'errore?",
+               en: "TTM r2 was never trained on this target. Averaged in log with the model at fixed 0.5/0.5 weights, does it reduce the error?"}
+    prior: {it: "Circa 10%: in letteratura il guadagno è 1.4-2.2%, non rilevabile qui.", en: "About 10%: the gain in the literature is 1.4-2.2%, not detectable here."}
+    lever: {it: "media a pesi fissi, nessun fine-tuning", en: "fixed-weight average, no fine-tuning"}
+    threshold: {it: "rapporto QLIKE ≤ 0.97 su val, poi ≤ 0.95 su test", en: "QLIKE ratio ≤ 0.97 on val, then ≤ 0.95 on test"}
+    split: val
+    verdict: FAIL
+    numbers:
+      source: results/vols/fam3_p2-val.json
+      keys:
+        - {label: {it: "media / solo modello", en: "average / model alone"}, path: main.ratio}
+        - {label: {it: "TTM da solo / modello", en: "TTM alone / model"}, path: readings.ttm_vs_nn.ratio}
+        - {label: {it: "t HAC di TTM sul target", en: "HAC t of TTM on the target"}, path: control_ttm_alone.t_hac}
+    consequence: {it: "La media **peggiora** del 6.6%: fermato su val, test non letto. TTM contiene informazione ma prevede peggio anche di HAR-C. Idea chiusa.",
+                  en: "The average is 6.6% **worse**: stopped on val, test not read. TTM carries information but forecasts worse than HAR-C too. Idea closed."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: c1-smearing
     name: {it: "C1 — l'estimando ottimizzato non è quello giudicato: la correzione lo risolve?",
            en: "C1 — the optimized estimand is not the judged one: does the correction fix it?"}

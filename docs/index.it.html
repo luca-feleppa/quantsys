@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T20:08:00Z">
+<meta property="article:modified_time" content="2026-12-22T20:09:23Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 23.05% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-22 20:08 UTC · commit d8a79cf
+  <p class="stamp">build 2026-12-22 20:09 UTC · commit cb1288a
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -235,7 +235,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 26 esperimenti registrati — 26 chiusi e 0 ancora
+<p>Su 27 esperimenti registrati — 27 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -243,17 +243,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">7</div>
-    <p>su 26 esperimenti chiusi · esito «PASS»</p>
+    <p>su 27 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">15</div>
-    <p>su 26 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">16</div>
+    <p>su 27 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 26 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 27 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -315,6 +315,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.2</p>
   <dl><dt>Domanda</dt><dd>HAR-C usava coefficienti congelati sul training. Lo stesso HAR-C nei livelli, ristimato ogni giorno su 3 anni con pesi 1/f², prevede meglio?</dd><dt>Prior dichiarato</dt><dd>Circa 35% che la nuova baseline venga adottata.</dd><dt>Leva</dt><dd>una sola specificazione nuova, fissata prima</dd><dt>Soglia</dt><dd>adottata se il rapporto QLIKE contro la vecchia è ≤ 0.97 su val+test; claim ritirato se il modello supera 0.95 della nuova</dd><dt>Conseguenza</dt><dd>Adottata: è la baseline di riferimento. La banda scende da −22.42%÷−31.65% a <b>−22.39%÷−23.05%</b>: quasi nove punti del vantaggio su test venivano da una baseline non aggiornata. Il claim di superiorità resta.</dd></dl>
   <div class="nums"><span>nuova baseline / vecchia <b>0.9432</b></span><span>p a una coda <b>0.0532</b></span><span>modello / nuova baseline, val <b>0.7761</b></span><span>modello / nuova baseline, test <b>0.7695</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>FAM3 P2 — la media con un modello fondazionale zero-shot migliora il nostro?</h3>
+  <p class="meta">Linea volatilità 1h · questa modifica migliora il modello? · pre-reg 2026-12-22 → chiuso 2026-12-22 · split val
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.2</p>
+  <dl><dt>Domanda</dt><dd>TTM r2 non è mai stato addestrato su questo target. Mediato in log col modello, a pesi fissi 0.5/0.5, riduce l&#x27;errore?</dd><dt>Prior dichiarato</dt><dd>Circa 10%: in letteratura il guadagno è 1.4-2.2%, non rilevabile qui.</dd><dt>Leva</dt><dd>media a pesi fissi, nessun fine-tuning</dd><dt>Soglia</dt><dd>rapporto QLIKE ≤ 0.97 su val, poi ≤ 0.95 su test</dd><dt>Conseguenza</dt><dd>La media <b>peggiora</b> del 6.6%: fermato su val, test non letto. TTM contiene informazione ma prevede peggio anche di HAR-C. Idea chiusa.</dd></dl>
+  <div class="nums"><span>media / solo modello <b>1.0659</b></span><span>TTM da solo / modello <b>1.6192</b></span><span>t HAC di TTM sul target <b>9.5542</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">
   <h3>C1 — l&#x27;estimando ottimizzato non è quello giudicato: la correzione lo risolve?</h3>
