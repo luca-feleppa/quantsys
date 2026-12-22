@@ -32,6 +32,52 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — DIR1: direzione a 15/30/60 min con VWAP ancorato, denoising causale, regime intraday e filtro sulla vol · 2026-12-22 · PRE-REGISTRATION
+
+> Scritto PRIMA di ogni esito · Written BEFORE any outcome. Codice/code: `scripts/research/dir1_*.py`, costanti bloccate da un test e committate prima del primo run / constants locked by a test and committed before the first run.
+
+🇮🇹 **Perché si riapre un filone chiuso.** Il direzionale a 1m era morto sui costi, a 1h sull'assenza di skill. Le ipotesi nuove, mai provate qui: VWAP con bande sulla varianza realizzata, ancorato al giorno italiano; denoising causale; HMM ristimato ogni giorno; la previsione di volatilità a 15/30/60 min come filtro d'ingresso; dati dal 2020 invece che da 12 mesi.
+
+**Premessa verificata sul solo training, prima di fissare le soglie.** Il rumore di quotazione a 1m è quasi nullo: il guadagno di Kalman ottimo è 0.93-1.00, quindi il «filtro» ottimo è il prezzo stesso. La varianza a 60 min per unità di tempo è però lo 0.85 di quella a 1 min: circa il 15% del movimento a 1m è transitorio e rientra. Il denoising qui è quindi una scommessa di reversione, e si giudica come tale. ⚠ PCA, SSA, wavelet ed EMD applicate all'intera serie usano barre future e gonfiano i risultati: qui ogni filtro è a una sola coda e **il target è sempre il prezzo grezzo**.
+
+**Dati.** Perpetual BTCUSDT a 1m (archivio pubblico), ETH, SOL e XRP come contesto. Training 01/07/2020→31/12/2023, **val 2024**, **test 01/01/2025→21/10/2026** (riaddestramento una volta su training+val, epoche fissate dalla val). Embargo 1 giorno. ⚠ Il periodo 05/2025→06/2026 è già stato letto sul mercato spot da test con altri input: un PASS indica un candidato, non una promozione. Il campione dal 22/10/2026 non si tocca.
+
+**Decisione** ogni 15 min con barre chiuse; ingresso un minuto dopo; uscita dopo h = 15, 30, 60 min. Target `r_h/σ̂_h`.
+
+**Ingressi (~70, macro da 90 a 3).** (G0) rendimenti su 1…1440 min, segni degli ultimi 12 quarti d'ora, sbilancio taker, volume relativo. (G1) VWAP ancorato alle 00:00 Europe/Rome (con ora legale) e VWAP mobile a 24 h: `z = ln(P/VWAP)/√RV` con RV dalla stessa ancora, indicatori di superamento a ±1σ e ±2σ, pendenza; esclusi i primi 60 min. (G2) denoising: PCA scalata (3 fattori) sui 60 ritardi, residuo di BTC rispetto al primo fattore PCA fra 4 monete (finestra 1 giorno), Haar à trous causale a 6 scale. (G3) HMM gaussiano a 3 stati su barre da 15 min (log-RV senza stagionalità, |r|, volume), **ristimato ogni giorno alle 00:00 di Roma sui 180 giorni precedenti**, solo probabilità filtrate, stati ordinati per varianza. (G4) `σ̂_h`: HAR a 15/30/60 min con stagionalità intraday, ristimato ogni mese. (G5) ora, sessione USA, fine settimana; VIX, S&P 500 e dollaro, col ritardo di un giorno.
+
+**Famiglia: 5 regole × 3 orizzonti = 15, Holm m = 15 fisso.** M1 boosting ad alberi; M2 FilterBank-GRU: 240 minuti, 8 medie esponenziali causali con emivita **imparata** come filtro d'ingresso, GRU, modulazione da vol e regime, testa congiunta rendimento+varianza; M3 LSTM con selezione delle variabili che impara direttamente la posizione, loss −Sharpe al netto dei costi; V1 e V2, regole pure sulle bande VWAP a 1σ e 2σ, col **segno** (inversione o continuazione) scelto sul training. 5 seed mediati per le reti. Fuori famiglia: ridge sui ritardi grezzi, come riferimento.
+
+**Regola di trade, uguale per tutti.** M1-M3: si entra quando |μ̂_h|·σ̂_h supera il 95° percentile stimato sullo split precedente: la vol prevista decide così se il movimento atteso è grande abbastanza. V1-V2: oltre la banda, e σ̂_h sopra la mediana. Costo 10 bps andata e ritorno (taker). Capitale diviso per h/15 posizioni sovrapposte.
+
+**Gate val, entrambe:** IC > 0 con t ≥ 2 (serie giornaliera, Newey-West 5) **e** guadagno lordo per trade ≥ 4 bps. Chi non passa non legge il test ed entra in Holm con p = 1. **PASS sul test, tutte:** P&L giornaliero netto a 10 bps > 0 con p a una coda significativo dopo Holm; IC > 0; almeno 200 trade. «Prevedibile ma non negoziabile» (IC significativo, netto ≤ 0) è un FAIL dichiarato in anticipo. A 4 bps (maker) si riporta come lettura: senza dati di coda il riempimento non è verificabile.
+
+**Controlli.** (a) Positivo: un segnale artificiale con IC 0.03 aggiunto al target deve essere ritrovato da M1 e M2 con t ≥ 2. (b) Placebo: con segni casuali del target |t| < 3. (c) Ogni ingresso ricalcolato su dati troncati a t deve coincidere. Se (a) o (b) falliscono: nessuna conclusione. **Letture secondarie, solo val:** denoising contro ritardi grezzi nel ridge (Holm su 9); HMM contro HAR stagionale nel prevedere la varianza per fasce di 4 ore di Roma (00-04, … 20-24), QLIKE; contributo di ogni gruppo.
+
+**Potenza e prior.** Su 1.8 anni di test l'errore standard dell'IC a 60 min è ~0.008: si rileva un IC di ~0.03. Per guadagnare 10 bps sul 5% di segnali più forti servono IC di 0.13 / 0.10 / 0.07 a 15/30/60 min; in letteratura si trovano 0.02-0.05. **Prior: IC significativo ~60%, PASS netto ~4%.** **Vietato dopo i numeri:** altre soglie, orizzonti, bande, finestre o architetture in questa famiglia. **FAIL →** chiuso e scritto comunque.
+
+**EN** **Why a closed line is reopened.** 1m direction died on costs, 1h on absence of skill. New hypotheses, never tried here: VWAP with realized-variance bands, anchored to the Italian day; causal denoising; an HMM refitted every day; the 15/30/60 min volatility forecast as an entry filter; data from 2020 instead of 12 months.
+
+**Premise checked on training data only, before fixing thresholds.** Quote noise at 1m is almost nil: the optimal Kalman gain is 0.93-1.00, so the optimal "filter" is the price itself. Variance at 60 min per unit of time is however 0.85 of that at 1 min: about 15% of the 1m move is transitory and reverts. Denoising is therefore a reversion bet here, and is judged as one. ⚠ PCA, SSA, wavelets and EMD applied to the whole series use future bars and inflate results: every filter here is one-sided and **the target is always the raw price**.
+
+**Data.** BTCUSDT perpetual at 1m (public archive), ETH, SOL and XRP as context. Training 2020-07-01→2023-12-31, **val 2024**, **test 2025-01-01→2026-10-21** (one refit on training+val, epochs fixed by val). 1-day embargo. ⚠ 2025-05→2026-06 has already been read on the spot market by tests with other inputs: a PASS names a candidate, not a promotion. The sample from 2026-10-22 is not touched.
+
+**Decision** every 15 min on closed bars; entry one minute later; exit after h = 15, 30, 60 min. Target `r_h/σ̂_h`.
+
+**Inputs (~70, macro from 90 to 3).** (G0) returns over 1…1440 min, signs of the last 12 quarter-hours, taker imbalance, relative volume. (G1) VWAP anchored at 00:00 Europe/Rome (DST-aware) and rolling 24 h VWAP: `z = ln(P/VWAP)/√RV` with RV from the same anchor, ±1σ and ±2σ crossing flags, slope; first 60 min excluded. (G2) denoising: scaled PCA (3 factors) on 60 lags, BTC residual against the first PCA factor of 4 coins (1-day window), causal Haar à trous at 6 scales. (G3) 3-state Gaussian HMM on 15-min bars (deseasonalized log-RV, |r|, volume), **refitted every day at 00:00 Rome on the previous 180 days**, filtered probabilities only, states ordered by variance. (G4) `σ̂_h`: HAR at 15/30/60 min with intraday seasonality, refitted monthly. (G5) hour, US session, weekend; VIX, S&P 500 and dollar, lagged one day.
+
+**Family: 5 rules × 3 horizons = 15, Holm m = 15 fixed.** M1 boosted trees; M2 FilterBank-GRU: 240 minutes, 8 causal exponential averages with **learned** half-life as the input filter, GRU, modulation by vol and regime, joint return+variance head; M3 LSTM with variable selection that learns the position directly, loss −Sharpe net of costs; V1 and V2, pure rules on the 1σ and 2σ VWAP bands, with the **sign** (reversal or continuation) chosen on training. 5 averaged seeds for the networks. Outside the family: ridge on raw lags, as a reference.
+
+**Trading rule, the same for all.** M1-M3: enter when |μ̂_h|·σ̂_h exceeds the 95th percentile estimated on the preceding split, so the forecast vol decides whether the expected move is large enough. V1-V2: beyond the band, and σ̂_h above its median. Cost 10 bps round trip (taker). Capital divided by h/15 overlapping positions.
+
+**Val gate, both:** IC > 0 with t ≥ 2 (daily series, Newey-West 5) **and** gross gain per trade ≥ 4 bps. Whoever fails does not read the test and enters Holm with p = 1. **Test PASS, all:** daily net P&L at 10 bps > 0 with a one-sided p significant after Holm; IC > 0; at least 200 trades. "Predictable but not tradable" (significant IC, net ≤ 0) is a FAIL declared in advance. The 4 bps (maker) figure is a reading: without queue data fills cannot be verified.
+
+**Controls.** (a) Positive: an artificial signal with IC 0.03 added to the target must be recovered by M1 and M2 with t ≥ 2. (b) Placebo: with random target signs |t| < 3. (c) Every input recomputed on data cut at t must be identical. If (a) or (b) fail: no conclusion. **Secondary readings, val only:** denoising against raw lags in the ridge (Holm over 9); HMM against seasonal HAR in forecasting variance per 4-hour Rome slot (00-04, … 20-24), QLIKE; contribution of each group.
+
+**Power and prior.** On 1.8 years of test the standard error of the 60-min IC is ~0.008: an IC of ~0.03 is detectable. Earning 10 bps on the strongest 5% of signals takes an IC of 0.13 / 0.10 / 0.07 at 15/30/60 min; the literature finds 0.02-0.05. **Prior: significant IC ~60%, net PASS ~4%.** **Forbidden after the numbers:** other thresholds, horizons, bands, windows or architectures in this family. **FAIL →** closed and recorded anyway.
+
+---
+
 ## 🎯 PRE-REGISTRAZIONE GATE — FAM3: baseline HAR più forte, media con TTM, QLIKE come loss · 2026-12-22 · PRE-REGISTRATION · **P1 CHIUSO: baseline adottata** (0.943), banda −22.39% ÷ −23.05%, poi **−21.30% ÷ −21.60%** con l'errata macro · **P2 CHIUSO: FAIL su val** (1.066), test non letto
 
 > Scritto PRIMA di ogni esito · Written BEFORE any outcome. Giudice/judge: `scripts/vol/fam3_judge.py`, da scrivere con le costanti bloccate da un test prima del primo run / to be written, constants locked by a test, before the first run.
