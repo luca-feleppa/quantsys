@@ -1,0 +1,57 @@
+# The live window must be the one training would label with the next bar.
+# Until 2026-12-22 build() dropped the last `forecast_horizon` rows (no target yet)
+# in inference too: every live forecast read a window 30h old, and live-replay parity
+# passed because both sides shared the defect. These tests compare against
+# create_windows, i.e. against what the model was trained on.
+import numpy as np
+import pandas as pd
+import pytest
+
+from quantsys.features import FeatureBuilder, create_windows
+from quantsys.model.vol_forecaster import assert_window_is_current
+
+H, W = 30, 48
+COLS = ["log_ret", "vol_std_20", "body_ratio"]
+
+
+def _candles(n=1500):
+    rng = np.random.default_rng(0)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, .005, n)))
+    o = np.r_[c[0], c[:-1]]
+    v = rng.uniform(1, 2, n)
+    t = pd.date_range("2025-01-01", periods=n, freq="1h", tz="UTC")
+    return pd.DataFrame({"open_time": t, "close_time": t + pd.Timedelta("59min"), "open": o,
+                         "high": np.maximum(o, c) * 1.001, "low": np.minimum(o, c) * .999, "close": c,
+                         "volume": v, "quote_vol": v * c, "trades": 10, "taker_buy_vol": v / 2,
+                         "taker_buy_quote_vol": v * c / 2})
+
+
+def _builder():
+    return FeatureBuilder(windows=[5, 10, 20, 60], forecast_horizon=H, interval_minutes=60)
+
+
+def test_inference_window_equals_the_training_window_labelled_next_bar():
+    raw = _candles()
+    full = _builder().build(raw, normalize=False, fit=False)
+    X, _, t = create_windows(full, COLS, window_size=W)
+    cut = 1200                                       # last closed bar in the live view
+    live = _builder().build(raw.iloc[:cut + 1], normalize=False, fit=False, keep_unlabeled=True)
+    assert live["open_time"].iloc[-1] == raw["open_time"].iloc[cut]
+    i = pd.DatetimeIndex(pd.to_datetime(t, utc=True)).get_loc(raw["open_time"].iloc[cut + 1])
+    np.testing.assert_allclose(live[COLS].tail(W).to_numpy(np.float32), X[i], rtol=1e-5, atol=1e-7)
+
+
+def test_training_path_is_unchanged_by_default():
+    raw = _candles()
+    a = _builder().build(raw, normalize=False, fit=False)
+    b = _builder().build(raw, normalize=False, fit=False, keep_unlabeled=True)
+    assert len(b) - len(a) == H and a["target_ret"].notna().all()
+    pd.testing.assert_frame_equal(a, b.iloc[:len(a)])
+
+
+def test_stale_holed_or_short_window_is_refused():
+    t = pd.Series(pd.date_range("2025-01-01", periods=100, freq="1h", tz="UTC"))
+    assert_window_is_current(t, t.iloc[-1], W, 60)
+    for bad in (t.iloc[:-H], t.drop(index=80), t.tail(W - 1), t.iloc[:0]):
+        with pytest.raises(RuntimeError, match="refused"):
+            assert_window_is_current(bad, t.iloc[-1], W, 60)

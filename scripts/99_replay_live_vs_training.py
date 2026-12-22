@@ -100,7 +100,7 @@ def main(n_candles: int = 50000, data_dir: Path = ROOT / "data") -> int:
             ot = ot.dt.tz_convert("UTC").dt.tz_localize(None)
         fd["open_time"] = ot
 
-    feat_df = fb.build(df, normalize=True, fit=False, funding_df=fd)
+    feat_df = fb.build(df, normalize=True, fit=False, funding_df=fd, keep_unlabeled=True)
     missing = set(canonical) - set(feat_df.columns)
     if missing:
         print(f"\n[FAIL] FeatureBuilder.build NON ha prodotto: {sorted(missing)[:10]}")

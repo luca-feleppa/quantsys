@@ -64,6 +64,17 @@ def macro_snapshot(df_macro: pd.DataFrame, macro_cols: list,
     return xm_np, info
 
 
+# The model window must be the last `window` bars, contiguous, ending on `last_bar`.
+def assert_window_is_current(feat_times: pd.Series, last_bar: pd.Timestamp,
+                             window: int, interval_minutes: int) -> None:
+    t = pd.to_datetime(feat_times.tail(window))
+    lag = (pd.Timestamp(last_bar) - t.iloc[-1]).total_seconds() if len(t) else float("nan")
+    steps = t.diff().dropna().dt.total_seconds()
+    if len(t) < window or lag != 0 or not (steps == 60.0 * interval_minutes).all():
+        raise RuntimeError(f"stale or holed feature window: {len(t)}/{window} rows, "
+                           f"{lag:.0f}s behind the last candle, forecast refused")
+
+
 class VolForecaster:
     # replica of the parity-blessed FeatureAssembler wiring (04_live_signals):
     # FeatureBuilder configured from config + interval/scaler/columns INJECTED
@@ -240,7 +251,7 @@ class VolForecaster:
             log.warning(f"refresh funding fallito/failed — uso serie precedente / "
                         f"keeping previous series: {type(e).__name__}: {e}")
         feat = self.fb.build(self.candles, fit=False, normalize=True,
-                             funding_df=self.funding)
+                             funding_df=self.funding, keep_unlabeled=True)
         if self._canonical is None:
             # shared canonical derivation (C2 2ter: same function as
             # 01_download/replay — the "drifting duplicated list" class is dead).
@@ -251,7 +262,13 @@ class VolForecaster:
                                    f"n_features={self.n_feat_expected} del modello")
             self._canonical = cols
             log.info(f"lista canonica derivata e validata: {len(cols)} feature")
+        times = feat["open_time"]
         feat = feat[self._canonical].dropna()
+        # SAFETY NET (2026-12-22): build() used to drop the unlabeled tail, so every
+        # live forecast read a window ending 30h before the last candle. The candle
+        # contiguity check above cannot see that: check the feature clock itself.
+        assert_window_is_current(times.loc[feat.index], self.candles["open_time"].iloc[-1],
+                                 self.window_size, self.ps.interval_minutes)
         if len(feat) < self.window_size:
             raise RuntimeError(f"righe valide {len(feat)} < window {self.window_size}")
         window = feat.tail(self.window_size).values.astype(np.float32)

@@ -112,7 +112,7 @@ def parity_windows(env):
             ot = ot.dt.tz_convert("UTC").dt.tz_localize(None)
         fd["open_time"] = ot
 
-    feat_df = fb.build(df, normalize=True, fit=False, funding_df=fd)
+    feat_df = fb.build(df, normalize=True, fit=False, funding_df=fd, keep_unlabeled=True)
     canonical = get_canonical_feature_names()
     feat_df = feat_df[list(canonical)].dropna()
     win_b = feat_df.iloc[-120:].values.astype(np.float32)

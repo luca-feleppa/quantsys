@@ -198,23 +198,23 @@ def main() -> int:
     # features ONCE over full history (causal builder, batch↔buffer
     # equivalence parity-blessed by 99_replay) + 04b's canonical filter.
     log.info("build feature su storia completa / building features over full history...")
-    feat = fc.fb.build(candles, fit=False, normalize=True, funding_df=fc.funding)
+    feat = fc.fb.build(candles, fit=False, normalize=True, funding_df=fc.funding,
+                       keep_unlabeled=True)
     # shared canonical derivation (C2 2ter) — identical to 04b by construction.
     cols = canonical_feature_columns(fc.fb.feature_cols, feat)
     if len(cols) != fc.n_feat_expected:
         raise RuntimeError(f"canonico: {len(cols)} feature vs {fc.n_feat_expected} attese/expected")
-    # TAIL-based feature↔candle alignment (live contract: feat.tail(T) = the
-    # last T candles). The builder drops leading warmup ONLY and resets the
-    # index → .loc[feat.index] would be off by that warmup (bug caught in
-    # the first smoke: 30h-stale windows). NO global dropna: historical
-    # sporadic NaN (allowed by the ≤50% filter) would break the alignment;
-    # NaN validation happens per-window at tick time (like live, which only
-    # consumes the tail).
+    # One feature row per candle (keep_unlabeled): alignment is by position and is
+    # checked on the clock. Until 2026-12-22 the unlabeled tail was dropped and the
+    # missing 30 rows were taken for leading warmup, so replay windows were 30h stale
+    # exactly like the live ones, and live-replay parity could not see it.
+    # NO global dropna: sporadic historical NaN would break the alignment; NaN
+    # validation happens per window at tick time.
     fm = feat[cols].reset_index(drop=True)
-    warmup_dropped = len(candles) - len(fm)
-    assert 0 <= warmup_dropped <= 500, \
-        f"drop del builder anomalo/anomalous builder drop: {warmup_dropped} righe/rows"
-    ot = candles["open_time"].iloc[len(candles) - len(fm):].reset_index(drop=True)
+    ot = candles["open_time"].reset_index(drop=True)
+    f_ot = pd.to_datetime(feat["open_time"], utc=True).reset_index(drop=True)
+    if len(fm) != len(ot) or not (f_ot == pd.to_datetime(ot, utc=True)).all():
+        raise RuntimeError("feature rows are not aligned one-to-one with the candles")
 
     iv_df = pd.read_parquet(IV_PATH).sort_values("timestamp").reset_index(drop=True)
     iv_df["timestamp"] = pd.to_datetime(iv_df["timestamp"], utc=True)

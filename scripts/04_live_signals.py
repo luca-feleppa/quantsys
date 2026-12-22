@@ -323,7 +323,8 @@ class FeatureAssembler:
             elif isinstance(funding_df.index, pd.DatetimeIndex) and funding_df.index.tz is not None:
                 funding_df.index = funding_df.index.tz_convert("UTC").tz_localize(None)
 
-        feat_df = self.fb.build(df, normalize=True, fit=False, funding_df=funding_df)
+        feat_df = self.fb.build(df, normalize=True, fit=False, funding_df=funding_df,
+                                keep_unlabeled=True)
 
         # Hard-fail check that all 104 canonical features are present.
         missing = set(self.canonical_names) - set(feat_df.columns)

@@ -969,7 +969,8 @@ class FeatureBuilder:
     # ── PUBLIC ────────────────────────────────────────────────────────────────
     # Orchestrator: runs all steps, dual-stream split and normalization.
     def build(self, df: pd.DataFrame, normalize: bool = True, fit: bool = True,
-              funding_df: "Optional[pd.DataFrame]" = None) -> pd.DataFrame:
+              funding_df: "Optional[pd.DataFrame]" = None,
+              keep_unlabeled: bool = False) -> pd.DataFrame:
         df = df.copy()
         steps = [
             ("log-returns",   lambda d: self._returns(d, self.forecast_horizon)),
@@ -1064,6 +1065,10 @@ class FeatureBuilder:
         if normalize:
             df = self._normalize(df, fit=fit)
 
+        # The last `forecast_horizon` bars have no target yet. Training drops them;
+        # inference must keep them, or its window ends h bars before the last candle.
+        if keep_unlabeled:
+            return df.reset_index(drop=True)
         n_before = len(df)
         df = df.dropna(subset=["target_ret"]).reset_index(drop=True)
         log.info(f"Rimosse {n_before - len(df)} righe NaN — {len(df)} valide")
