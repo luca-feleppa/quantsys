@@ -2,7 +2,8 @@
 
   docs/assets/qlike_comparison.png  <- results/vols/qlike_report_{interval}_test_{arch}.json
       (written by scripts/vol/dev_vols_qlike.py): naive, HAR-RV, HAR-C, NN test QLIKE;
-      HAR-C refitted daily by WLS comes from results/vols/fam3_p1.json.
+      NN on causal inputs and
+      HAR-C refitted daily by WLS come from results/vols/macro_lag_audit.json.
   docs/assets/rv_pred_vs_actual.png <- results/vols/vols_predictions_{interval}_test_{arch}.parquet
       (written by scripts/vol/export_vols_predictions.py): realized vs predicted RV with the
       q10-q90 band, on the last `--window` bars of the test split (fixed rule, not a chosen window).
@@ -57,7 +58,7 @@ def plot_qlike(report: dict, wls: dict, n_members: int, out: Path):
         ("HAR-C, fixed fit", report["har_cj"]["har_c"]["qlike_har_c"], False),
         ("HAR-C, refitted daily", wls["qlike_b"], False),
         (f"NN (iTransformer, {n_members} members)" if n_members else "NN (iTransformer)",
-         report["metrics"]["nn"]["qlike"], True),
+         wls["qlike_a"], True),
     ]
     # Worst (highest) on top, best at the bottom.
     rows.sort(key=lambda r: r[1])
@@ -142,10 +143,10 @@ def main():
     n_members = len(list(model_dir.glob("best_model_[0-9]*.pt"))) if model_dir.is_dir() else 0
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    wls = json.loads(Path("results/vols/fam3_p1.json").read_text(encoding="utf-8"))["band"]["test"]["nn_vs_wls"]
-    if abs(wls["qlike_a"] - report["metrics"]["nn"]["qlike"]) > 1e-5:
-        sys.exit("fam3_p1.json: not the model of the canonical report")
-    plot_qlike(report, wls, n_members, OUT_DIR / "qlike_comparison.png")
+    audit = json.loads(Path("results/vols/macro_lag_audit.json").read_text(encoding="utf-8"))["band"]["test"]
+    if abs(audit["nn_unlagged_qlike"] - report["metrics"]["nn"]["qlike"]) > 1e-5:
+        sys.exit("macro_lag_audit.json: not the model of the canonical report")
+    plot_qlike(report, audit["nn_vs_wls"], n_members, OUT_DIR / "qlike_comparison.png")
     plot_rv(pd.read_parquet(preds_path), args.window, horizon, OUT_DIR / "rv_pred_vs_actual.png")
     print(f"written {OUT_DIR / 'qlike_comparison.png'} and {OUT_DIR / 'rv_pred_vs_actual.png'}")
 

@@ -65,8 +65,9 @@ VERDICT_LABEL = {"it": {"PASS": "PASS", "FAIL": "FAIL", "NESSUNA CONCLUSIONE": "
 HERO_GATE_REPORT = "results/vols/qlike_report_1h_test.json"
 HERO_CLAIM_REPORTS = {"val": "results/vols/qlike_report_1h_val_canonical_1h_vols.json",
                       "test": "results/vols/qlike_report_1h_test_canonical_1h_vols.json"}
-# FAM3 P1: HAR-C refitted every day by WLS, the claim's denominator since 2026-12-22.
-HERO_BASELINE_REPORT = "results/vols/fam3_p1.json"
+# The claim since 2026-12-22: the canonical model on market series lagged one day, against
+# HAR-C refitted every day by WLS (FAM3 P1).
+HERO_BASELINE_REPORT = "results/vols/macro_lag_audit.json"
 OPEN_STATES = {"aperto", "in-attesa-campione"}
 VERDICT_CLASS = {"PASS": "ok", "FAIL": "no", "NESSUNA CONCLUSIONE": "mid"}
 
@@ -372,8 +373,8 @@ def md(s: str) -> str:
 def hero_facts(reports: dict) -> dict:
     # headline numbers, all read from the judges' reports: the June gate record (against
     # HAR-RV, the pre-registered denominator) and the current claim (against the HAR-C
-    # refitted daily by WLS, on both splits). The claim band is 1 − NN/baseline. The model's
-    # QLIKE must be the same in the canonical report and in the baseline's report.
+    # refitted daily by WLS, on both splits). The claim band is 1 − NN/baseline. The audit
+    # must have started from the canonical report's model.
     g = reports[HERO_GATE_REPORT]["gate"]
     out = {"gate_verdict": g["verdict"], "gate_edge_pct": (1.0 - g["nn_vs_har_ratio"]) * 100.0,
            "gate_n": g["n_obs"]}
@@ -381,9 +382,9 @@ def hero_facts(reports: dict) -> dict:
         r = reports[rel]
         if r.get("provenance", {}).get("matches") is not True:
             raise RegistrySchemaError(f"{rel}: provenance.matches non e' true, il claim non e' verificabile")
-        band = reports[HERO_BASELINE_REPORT]["band"][split]["nn_vs_wls"]
-        nn, harc = r["metrics"]["nn"]["qlike"], band["qlike_b"]
-        if abs(band["qlike_a"] - nn) > 1e-5:
+        band = reports[HERO_BASELINE_REPORT]["band"][split]
+        nn, harc = band["nn_vs_wls"]["qlike_a"], band["nn_vs_wls"]["qlike_b"]
+        if abs(band["nn_unlagged_qlike"] - r["metrics"]["nn"]["qlike"]) > 1e-5:
             raise RegistrySchemaError(f"{HERO_BASELINE_REPORT}: il modello non e' quello di {rel}")
         out[f"{split}_edge_pct"] = (1.0 - nn / harc) * 100.0
         out[f"{split}_nn"], out[f"{split}_harc"] = nn, harc

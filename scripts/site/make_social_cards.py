@@ -6,7 +6,7 @@
 
 No number is hardcoded: QLIKE values, the claim percentage and n come from the judge's report
 `results/vols/qlike_report_{interval}_{split}_{arch}.json` (written by scripts/vol/dev_vols_qlike.py)
-and, for the HAR-C baseline, from `results/vols/fam3_p1.json` (scripts/vol/fam3_judge.py),
+and, for the claim itself, from `results/vols/macro_lag_audit.json` (scripts/vol/macro_lag_audit.py),
 the same artifact the README figures and the project site read. A card is a public claim, so the
 same rule applies: a machine-derivable number must be DERIVED.
 
@@ -39,7 +39,7 @@ ACCENT = "#8a5a2b"
 HIGHLIGHT = "#2a78d6"   # the model, same blue as the README figures
 NEUTRAL = "#b4b3ad"     # baselines
 OUT_DIR = Path("docs/assets")
-BASELINE_REPORT = Path("results/vols/fam3_p1.json")
+BASELINE_REPORT = Path("results/vols/macro_lag_audit.json")
 REPO_URL = "github.com/luca-feleppa/quantsys"
 
 # Per-language card copy. English is canonical, as for every doc in the repo.
@@ -68,14 +68,14 @@ COPY = {
 def read_numbers(report: dict, band: dict) -> dict:
     # The claim denominator is HAR-C refitted daily by WLS (FAM3 P1), not HAR-RV: the
     # pre-registered gate used HAR-RV. The card states the claim.
-    nn = report["metrics"]["nn"]["qlike"]
-    if abs(band["qlike_a"] - nn) > 1e-5:
+    # The model is read on causal inputs (market series lagged one day).
+    if abs(band["nn_unlagged_qlike"] - report["metrics"]["nn"]["qlike"]) > 1e-5:
         sys.exit(f"{BASELINE_REPORT}: not the model of the canonical report")
     return {
-        "nn": nn,
-        "har_c": band["qlike_b"],
+        "nn": band["nn_vs_wls"]["qlike_a"],
+        "har_c": band["nn_vs_wls"]["qlike_b"],
         "naive": report["metrics"]["naive"]["qlike"],
-        "delta_pct": (nn / band["qlike_b"] - 1.0) * 100.0,
+        "delta_pct": (band["nn_vs_wls"]["ratio"] - 1.0) * 100.0,
         "n": int(report["gate"]["n_obs"]),
     }
 
@@ -161,7 +161,7 @@ def main() -> int:
     model_dir = Path(report["provenance"].get("model_dir", ""))
     n_members = len(list(model_dir.glob("best_model_[0-9]*.pt"))) if model_dir.is_dir() else 0
 
-    band = json.loads(BASELINE_REPORT.read_text(encoding="utf-8"))["band"][args.split]["nn_vs_wls"]
+    band = json.loads(BASELINE_REPORT.read_text(encoding="utf-8"))["band"][args.split]
     nums = read_numbers(report, band)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # 1200x630 is the Open Graph reference size (LinkedIn/Reddit/X); GitHub serves its social

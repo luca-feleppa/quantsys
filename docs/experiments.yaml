@@ -179,8 +179,8 @@ experiments:
         - {label: {it: "p a una coda", en: "one-sided p"}, path: main.p_one_sided}
         - {label: {it: "modello / nuova baseline, val", en: "model / new baseline, val"}, path: band.val.nn_vs_wls.ratio}
         - {label: {it: "modello / nuova baseline, test", en: "model / new baseline, test"}, path: band.test.nn_vs_wls.ratio}
-    consequence: {it: "Adottata: è la baseline di riferimento. La banda scende da −22.42%÷−31.65% a **−22.39%÷−23.05%**: quasi nove punti del vantaggio su test venivano da una baseline non aggiornata. Il claim di superiorità resta.",
-                  en: "Adopted: it is the reference baseline. The band shrinks from −22.42%/−31.65% to **−22.39%/−23.05%**: nearly nine points of the test edge came from a baseline that was not updated. The superiority claim survives."}
+    consequence: {it: "Adottata: è la baseline di riferimento. La banda scende da −22.42%÷−31.65% a **−22.39%÷−23.05%**: quasi nove punti del vantaggio su test venivano da una baseline non aggiornata. Il claim di superiorità resta. Dopo l'errata sulle serie di mercato in anticipo di un giorno la banda è −21.30%÷−21.60%.",
+                  en: "Adopted: it is the reference baseline. The band shrinks from −22.42%/−31.65% to **−22.39%/−23.05%**: nearly nine points of the test edge came from a baseline that was not updated. The superiority claim survives. After the erratum on market series one day early the band is −21.30%/−21.60%."}
     teoria: "12.2"
     data_state: report-su-disco
 

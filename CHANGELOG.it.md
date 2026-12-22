@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — Errata: le serie giornaliere di mercato erano in anticipo di un giorno
+
+`fetch_yfinance` dava la chiusura del giorno D a tutte le barre di D. Corretto: ora è indicizzata per data di disponibilità, come FRED (`tests/test_macro_yfinance_lag.py`). Rivalutata su input causali a pesi invariati (`scripts/vol/macro_lag_audit.py`), la banda contro l'HAR-C ristimato ogni giorno passa da −22.39%/−23.05% a **−21.30%/−21.60%**; ENC2 mantiene i suoi verdetti. Il dataset su disco conserva le colonne in anticipo fino al prossimo `01b_download_macro.py`. Dettagli in `THEORY.it.md` §12.2.
+
+---
+
 ## 2026-12-22 — FAM3 P1: la baseline pubblicata era troppo debole, la banda si restringe
 
 **FAM3 P1:** HAR-C nei livelli, ristimato ogni giorno ai minimi quadrati pesati sugli ultimi 3 anni, batte l'HAR-C congelato del 5.7% su val+test (rapporto 0.943, soglia di adozione 0.97, p 0.053), tutto su test. Diventa il denominatore del claim: **−22.42% ÷ −31.65% → −22.39% ÷ −23.05%**. Il modello resta sotto 0.95 su entrambi gli split, quindi il claim di superiorità resta. README, `THEORY.it.md` §12.2, sito, card social e figura del README leggono la nuova baseline da `results/vols/fam3_p1.json`. **FAM3 P2:** mediare il modello con TTM r2 zero-shot peggiora la QLIKE su val del 6.6% (rapporto 1.066 contro 0.97): FAIL, test non letto.

@@ -24,7 +24,15 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — FAM3: baseline HAR più forte, media con TTM, QLIKE come loss · 2026-12-22 · PRE-REGISTRATION · **P1 CHIUSO: baseline adottata** (0.943), banda −22.39% ÷ −23.05% · **P2 CHIUSO: FAIL su val** (1.066), test non letto
+## 🔴 ERRATA — serie di mercato giornaliere in anticipo di un giorno · 2026-12-22 · ERRATUM — daily market series one day early
+
+🇮🇹 21 colonne macro su 90 (VIX, dollaro, oro, petrolio, S&P 500, ETH) davano a ogni barra la chiusura dello stesso giorno, non ancora avvenuta. Corretto in `fetch_yfinance`. Effetto misurato a pesi invariati: QLIKE +1.4% su val e +1.9% su test. **Banda pubblicata: −21.30% ÷ −21.60%.** ENC2: stessi verdetti. **Aperto:** il dataset su disco e i pesi canonici sono ancora quelli con le colonne in anticipo; anche i due bracci di FAM3 P3 lo condividono. Secondo difetto, solo sul filone direzionale chiuso: `03_backtest.py` unisce a 1m i regimi orari senza lo spostamento di un'ora (fino a 59 minuti di anticipo); non corretto, i verdetti erano già FAIL.
+
+**EN** 21 of 90 macro columns gave every bar the close of the same day, which had not happened yet. Fixed in `fetch_yfinance`. Effect at unchanged weights: QLIKE +1.4% on val, +1.9% on test. **Published band: −21.30% to −21.60%.** ENC2: same verdicts. **Open:** the dataset on disk and the canonical weights still carry the early columns, and so do both arms of FAM3 P3. Second defect, only on the closed directional line: `03_backtest.py` joins hourly regimes to 1m bars without the one-hour shift (up to 59 minutes early); not fixed, the verdicts were already FAIL.
+
+---
+
+## 🎯 PRE-REGISTRAZIONE GATE — FAM3: baseline HAR più forte, media con TTM, QLIKE come loss · 2026-12-22 · PRE-REGISTRATION · **P1 CHIUSO: baseline adottata** (0.943), banda −22.39% ÷ −23.05%, poi **−21.30% ÷ −21.60%** con l'errata macro · **P2 CHIUSO: FAIL su val** (1.066), test non letto
 
 > Scritto PRIMA di ogni esito · Written BEFORE any outcome. Giudice/judge: `scripts/vol/fam3_judge.py`, da scrivere con le costanti bloccate da un test prima del primo run / to be written, constants locked by a test, before the first run.
 
