@@ -13,6 +13,16 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — RT1: un riaddestramento recente batte il modello congelato? · 2026-12-22 · PRE-REGISTRATION
+
+> Scritto PRIMA del training · Written BEFORE training. Giudice/judge: `scripts/vol/retrain_judge.py`.
+
+🇮🇹 **Ipotesi.** Il modello congelato ha visto dati fino al 01/2025; sul test, 9-17 mesi dopo, il guadagno sopra la vol implicita si riduce. Riaddestrare con 6 mesi in più potrebbe recuperarlo. **Disegno.** Stesse finestre, scaler, ricetta e 5 seed: cambia solo la fine del training (20/07/2025), embargo 150 h, val 27/07→19/10/2025 per l'early stopping. Sandbox `data/sandbox_rt1`, produzione intoccata. **PASS (entrambe):** rapporto QLIKE nuovo/congelato ≤ 0.95 e DM a una coda p ≤ 0.05 sul test 21/10/2025→16/06/2026, copertura ≥ 95%. Una lettura sola. **Fuori gate:** combinazione con la IV a 30h. **Prior:** FAIL ~70%, perché 6 mesi sono il 10% in più di dati. ⚠ Il test è già stato letto da ENC2 per un'altra statistica: un PASS autorizza un candidato da confermare sul campione riservato, non una promozione. **FAIL →** il ritardo di addestramento non è il vincolo a questa scala: niente retrain periodico come leva.
+
+**EN** **Hypothesis.** The frozen model saw data up to 2025-01; on the test, 9-17 months later, its gain over implied vol shrinks. Six more months of training may recover it. **Design.** Same windows, scaler, recipe and 5 seeds; only the training end moves (2025-07-20), 150 h embargo, val 2025-07-27→10-19 for early stopping. Sandbox `data/sandbox_rt1`, production untouched. **PASS (both):** QLIKE ratio new/frozen ≤ 0.95 and one-sided DM p ≤ 0.05 on the test 2025-10-21→2026-06-16, coverage ≥ 95%. Read once. **Off gate:** combination with 30h IV. **Prior:** FAIL ~70%, since 6 months are 10% more data. ⚠ ENC2 already read this test for another statistic: a PASS licenses a candidate to confirm on the reserved sample, not a promotion. **FAIL →** training age is not the constraint at this scale: no periodic retrain as a lever.
+
+---
+
 ## 🎯 PRE-REGISTRAZIONE GATE — ENC2, D1-bis, STRAT1 · 2026-12-22 · PRE-REGISTRATION
 
 > Scritto PRIMA di calcolare qualunque esito · Written BEFORE any outcome. Giudice/judge: `scripts/vol/enc2_strat1_judge.py`; costanti bloccate da / constants locked by `tests/test_enc2_strat1_judge.py`.

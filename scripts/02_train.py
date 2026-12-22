@@ -142,6 +142,25 @@ class CosineWarmup(torch.optim.lr_scheduler.LambdaLR):
 
 
 # one training epoch (asymmetric loss + CRPS + distill + mixup + grad accum)
+# Batches gathered on the GPU from tensors that live there (QUANTSYS_GPU_DATA=1).
+# On Windows the DataLoader runs with 0 workers and assembles every batch row by row
+# in Python: 20.3 -> 14.5 ms per step measured on the RTX 2070. Same samples per epoch,
+# but a different shuffle stream, so runs are not bit-identical to the DataLoader path.
+class DeviceBatches:
+    def __init__(self, tensors, batch_size, shuffle, device):
+        self.t = [x.to(device) for x in tensors]
+        self.bs, self.shuffle, self.device = batch_size, shuffle, device
+        self.n = len(self.t[0])
+
+    def __len__(self):
+        return math.ceil(self.n / self.bs)
+
+    def __iter__(self):
+        idx = torch.randperm(self.n) if self.shuffle else torch.arange(self.n)
+        for i in idx.to(self.device).split(self.bs):
+            yield [x[i] for x in self.t]
+
+
 def run_train(model, loader, opt, scaler, sched, device, use_amp, has_macro,
               asym_alpha: float = 2.0, asym_threshold: float = 0.002,
               crps_weight: float = 0.0, grad_accum_steps: int = 1,
@@ -772,6 +791,14 @@ def main():
         train_dl = DataLoader(TensorDataset(*_tr_tensors), _bs_train, shuffle=True,  **kw)
         val_dl   = DataLoader(TensorDataset(X_vl, y_vl, *_g_vl), _bs_eval,  shuffle=False, **kw)
         test_dl  = DataLoader(TensorDataset(X_te, y_te, *_g_te), _bs_eval,  shuffle=False, **kw)
+
+    # opt-in: whole dataset resident on the GPU (about 3.3 GB at 1h, T=120).
+    if os.environ.get("QUANTSYS_GPU_DATA") == "1" and device.type == "cuda" and not use_distillation:
+        _ev = lambda x, xm, y, g: [x, *([xm] if has_macro else []), y, *g]  # noqa: E731
+        train_dl = DeviceBatches(_tr_tensors, _bs_train, True, device)
+        val_dl   = DeviceBatches(_ev(X_vl, Xm_vl if has_macro else None, y_vl, _g_vl), _bs_eval, False, device)
+        test_dl  = DeviceBatches(_ev(X_te, Xm_te if has_macro else None, y_te, _g_te), _bs_eval, False, device)
+        log.info("QUANTSYS_GPU_DATA=1: dataset resident on the GPU")
 
     _arch = mcfg.get("architecture", "lstm")
     if _arch == "itransformer":
@@ -1410,6 +1437,11 @@ def main():
     # update PipelineState with the trained model's config (Fix 6)
     _ps_path = out_dir / "pipeline_state.pkl"
     # fallback — look for pipeline_state.pkl in other archs (scalers are shared)
+    if not _ps_path.exists() and os.environ.get("QUANTSYS_MODELS_ROOT"):
+        # A sandbox has its own dataset: borrowing the production scaler would pass the
+        # interval check below and silently corrupt every denormalized forecast.
+        raise RuntimeError(f"{_ps_path} missing: a sandbox run needs the pipeline_state of "
+                           f"its own dataset, the production one is not a substitute")
     if not _ps_path.exists():
         _legacy_ps = Path("models/pipeline_state.pkl")
         _root_ps = _legacy_ps if _legacy_ps.exists() else None
