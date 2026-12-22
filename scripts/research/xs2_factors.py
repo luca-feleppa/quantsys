@@ -55,10 +55,16 @@ def weights(c, q, f):
     return {k: v[sunday].reindex(c.index).ffill().shift(1).fillna(0).where(c.notna(), 0) for k, v in w.items()}, m
 
 
+# Fixed weights through the week mean a daily rebalance: the drift it undoes is paid too.
+def turnover(v, r):
+    grown = v * (1 + r)
+    return (v - grown.div(1 + (v * r).sum(axis=1), axis=0).shift(1).fillna(0)).abs().sum(axis=1)
+
+
 def returns(c, q, f):
     r = c.pct_change(fill_method=None).fillna(0)
     w, m = weights(c, q, f)
-    out = pd.DataFrame({k: (v * (r - f.fillna(0))).sum(axis=1) - COST * v.diff().abs().sum(axis=1) for k, v in w.items()})
+    out = pd.DataFrame({k: (v * (r - f.fillna(0))).sum(axis=1) - COST * turnover(v, r) for k, v in w.items()})
     out["X5_blend"] = out[RULES[:4]].mean(axis=1)
     out["mkt"] = r.where(m.shift(1, fill_value=False)).mean(axis=1)
     return out

@@ -73,3 +73,11 @@ def test_delisted_coin_keeps_its_last_loss_then_leaves():
     c.loc[day + pd.Timedelta(days=1):, coin] = np.nan
     w, _ = X.weights(c, q, f)
     assert w["X3_trend"].loc[day, coin] != 0 and (w["X3_trend"].loc[day + pd.Timedelta(days=1):, coin] == 0).all()
+
+
+def test_turnover_counts_the_drift_undone_by_fixed_weights():
+    v = pd.DataFrame({"a": [.5, .5, .5], "b": [-.5, -.5, -.5]})
+    r = pd.DataFrame({"a": [.1, 0., 0.], "b": [0., 0., 0.]})
+    t = X.turnover(v, r)
+    assert t.iloc[0] == pytest.approx(1.0) and t.iloc[2] == pytest.approx(0)
+    assert t.iloc[1] == pytest.approx(abs(.5 - .55 / 1.05) + abs(-.5 + .5 / 1.05))
