@@ -2,11 +2,11 @@
 
 # ROADMAP — Vol Book: stato e residui
 
-**Riconciliata il 2026-09-10.** Coda corrente e preregistrazioni vincolanti: [STATUS.md](../STATUS.md), sezioni in testa. Questo file conserva gli ID e i residui utili; non autorizza training, modifiche live o nuove letture dei gate. Gli esiti completi restano in [THEORY.it.md](../THEORY.it.md) §12 e nello storico di stato.
+**Riconciliata il 2026-12-22.** Coda corrente e preregistrazioni vincolanti: [STATUS.md](../STATUS.md), sezioni in testa. Questo file conserva gli ID e i residui utili; non autorizza training, modifiche live o nuove letture dei gate. Gli esiti completi restano in [THEORY.it.md](../THEORY.it.md) §12 e nello storico di stato.
 
 ## Priorità correnti
 
-E1 stadio 2 è **CHIUSO, NESSUNA CONCLUSIONE** (10/09): niente seconde letture né inversione del segnale senza nuova preregistrazione. FT1 è implementato-inerte e **non avviato**: audit di potenza fatto il 15/09, con emendamento 1 adottato (① declassata a controllo pre-calcolato, claim di ②a col suo limite, conteggio degli esiti dell'esecutore, momento di lettura, ②b/③b misurabili) — il giudice FT1 è in codice con test sentinella dal 17/09 (`scripts/vol/ft1_execution_judge.py`); vintage macro deciso il 17/09: nessuna promozione (FT1 non legge i forecast); go-live solo su istruzione esplicita e con ledger flat dopo settlement. Il contatore E1 della routine è stato ritirato il 17/09.
+E1 stadio 2 è **CHIUSO, NESSUNA CONCLUSIONE** (10/09): niente seconde letture né inversione del segnale senza nuova preregistrazione. FT1 è implementato-inerte e **non avviato**: audit di potenza fatto il 15/09, con emendamento 1 adottato (① declassata a controllo pre-calcolato, claim di ②a col suo limite, conteggio degli esiti dell'esecutore, momento di lettura, ②b/③b misurabili) — il giudice FT1 è in codice con test sentinella dal 17/09 (`scripts/vol/ft1_execution_judge.py`); vintage macro deciso il 17/09: nessuna promozione (FT1 non legge i forecast); go-live solo su istruzione esplicita e con ledger flat dopo settlement. Il contatore E1 della routine è stato ritirato il 17/09. ENC1 è chiuso con NESSUNA CONCLUSIONE (21/10) e D1 è chiuso su **regime** (22/12): il passo successivo dichiarato è una nuova preregistrazione, retrain recente contro HAR-IV rolling. FT1 resta bloccato su due punti: una gamba rifiutata lascia senza compensazione le gambe precedenti, e il DVOL è sopra la soglia 0.561, quindi la farfalla che il gate misura non si aprirebbe.
 
 ## Residui conservati
 

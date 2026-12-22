@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — D1 closed (regime) and forward test unblocked after 72 days
+
+**D1:** on the 2026 live ticks the model adds nothing to 30h ATM (β −0.047, p 0.68) and does not clear Holm against DVOL (β +0.302, p 0.029 > 0.0167); live-replay parity 0.0082. Pipeline, model and comparator are excluded, regime remains by elimination (`THEORY.md` §12.3-bis, card `d1`, judge `scripts/vol/divergence_judge.py`). **Forward test:** the Deribit testnet never published the 2026-10-11 delivery price, and `04b` waited on that expired position from 10-11 to 12-22 without opening others, while fresh forecasts kept the health check green. Now delivery prices are paged, a proven skip settles on the mainnet price (declared as `delivery_source`), and both the health check and the merge heartbeat flag a position expired for more than 30h. Deployed on the VPS on 12-22. **FT1 (not started):** DVOL age is measured from the poll instead of the candle open, which would have voided 16 Fridays out of 22.
+
+---
+
 ## 2026-10-21 — ENC1: the model encompasses implied vol on val, but the control was built wrong
 
 New read-only judge `scripts/vol/encompassing_judge.py` (pre-registration and code committed before any run). Encompassing regression of realized 30h log-RV on DVOL-implied variance and the forecast of `canonical_1h_vols`, HAC lag 30, val split: model coefficient **+1.011** (t **+12.95**), R² 0.253→0.504. Verdict **NO CONCLUSION**: the frozen positive control sat on the implied-vol coefficient **in the joint regression**, which shrinks exactly when the model encompasses implied vol, and it failed at t 2.48 (implied vol alone: t 9.20). Test stage not run. Third positive-control case in `THEORY.md` §12.3-bis; new `enc1` card on the site.

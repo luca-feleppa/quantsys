@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.346, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-10-21T19:50:25Z">
+<meta property="article:modified_time" content="2026-12-22T18:35:46Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte HAR-C del 31.65% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-10-21 19:50 UTC · commit eda96dd
+  <p class="stamp">build 2026-12-22 18:35 UTC · commit a1eeb4a
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -234,7 +234,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 19 esperimenti registrati — 19 chiusi e 0 ancora
+<p>Su 20 esperimenti registrati — 20 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -242,17 +242,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">5</div>
-    <p>su 19 esperimenti chiusi · esito «PASS»</p>
+    <p>su 20 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">11</div>
-    <p>su 19 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">12</div>
+    <p>su 20 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">3</div>
-    <p>su 19 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 20 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -398,6 +398,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict mid">NESSUNA CONCLUSIONE</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Una volta nota la vol implicita (DVOL), la previsione del modello ha ancora un coefficiente positivo nel prevedere la varianza realizzata a 30 ore?</dd><dt>Prior dichiarato</dt><dd>Sfavorevole: sulla serie live del 2026 il coefficiente del modello, a implicita nota, era circa zero.</dd><dt>Leva</dt><dd>nessuna: giudice in sola lettura su un modello esistente</dd><dt>Soglia</dt><dd>coefficiente del modello &gt; 0 (HAC, p ≤ 0.025 dopo Holm) <b>e</b> controllo positivo: coefficiente dell&#x27;implicita &gt; 0 con t ≥ 3, copertura ≥ 95%</dd><dt>Conseguenza</dt><dd>Il controllo era <b>accoppiato all&#x27;ipotesi</b>: era posto sul coefficiente dell&#x27;implicita <b>a modello noto</b>, che si riduce proprio quando il modello ingloba l&#x27;implicita. La statistica principale è fortissima (t 12.95) e per questo il controllo è fallito (t 2.48); da sola l&#x27;implicita è ben allineata (t 9.20), quindi l&#x27;apparato funziona. Fedeltà alla pre-registrazione: nessuna conclusione, stadio test non eseguito. Lezione: un controllo positivo deve poter passare sia che l&#x27;ipotesi sia vera sia che sia falsa.</dd></dl>
   <div class="nums"><span>coefficiente del modello <b>1.0113</b></span><span>t HAC del modello <b>12.9514</b></span><span>coefficiente dell&#x27;implicita (controllo) <b>0.3565</b></span><span>t HAC del controllo <b>2.4781</b></span><span>t dell&#x27;implicita da sola <b>9.2023</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>D1 — perché il modello batteva la vol implicita nel 2025 e non nel 2026?</h3>
+  <p class="meta">Linea volatilità 1h · esiste un segnale? · pre-reg 2026-10-21 → chiuso 2026-12-22 · split forward
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Sul 2025 il modello ingloba la vol implicita (ENC1), sul live 2026 no. La causa è il modello in produzione, il termine di confronto, il regime di mercato o la pipeline live?</dd><dt>Prior dichiarato</dt><dd>Nessuna direzione dichiarata: quattro spiegazioni candidate, con una conseguenza scritta in anticipo per ciascuna.</dd><dt>Leva</dt><dd>nessuna: previsioni registrate live e replay in sola lettura di due modelli esistenti</dd><dt>Soglia</dt><dd>coefficiente del modello &gt; 0 a comparatore noto (HAC, Holm su 3 test) <b>e</b> controllo positivo sul solo comparatore, t ≥ 3; parità live-replay entro 0.05 in log</dd><dt>Conseguenza</dt><dd>Pipeline, modello e comparatore sono esclusi dalla regola pre-registrata: resta il <b>regime</b>, per eliminazione. Il comportamento del 2025 non persiste nel 2026. ⚠ Contro il DVOL un contributo di circa 0.3 non è né dimostrato né escluso a questo campione; contro l&#x27;ATM a 30 ore l&#x27;assenza è misurata. Il passo successivo dichiarato è una nuova pre-registrazione: riaddestramento recente contro una baseline mobile che contiene l&#x27;implicita.</dd><dt>Sui dati</dt><dd>Previsioni e varianza implicita registrate in avanti: non ricostruibili a posteriori.</dd></dl>
+  <div class="nums"><span>coefficiente contro ATM 30h <b>-0.0469</b></span><span>coefficiente contro DVOL <b>0.3025</b></span><span>p contro DVOL (soglia 0.0167) <b>0.0292</b></span><span>t del controllo ATM <b>12.333</b></span><span>t del controllo DVOL <b>4.8352</b></span><span>scarto mediano live-replay (log) <b>0.0082</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — la banda pubblicata è riproducibile da un artefatto?</h3>

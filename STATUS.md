@@ -5,7 +5,70 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — D1: da dove viene la divergenza val 2025 / live 2026? · 2026-10-21 · PRE-REGISTRATION — D1: where does the val-2025 / live-2026 divergence come from?
+## 🧭 Riparti da qui — 2026-12-22 (forward test sbloccato, D1 chiuso su regime, FT1 NO-GO) · Resume here — 2026-12-22 (forward test unblocked, D1 closed on regime, FT1 NO-GO)
+
+🇮🇹 **VPS: servizi sani, forward test fermo da 72 giorni, ora sbloccato.** Il testnet Deribit non ha mai
+pubblicato il delivery price dell'**11/10** (né del **29/11**; mainnet li ha entrambi). `04b` ha atteso
+sulla posizione scaduta dall'11/10 al 22/12 senza aprirne altre: **buco non recuperabile** nel campione
+v1 (nessun gate aperto lo consumava). L'health check restava PASS perché guardava solo i forecast.
+Fix `a05880e`: scansione paginata, settlement al prezzo mainnet **solo** se il salto è dimostrato (data
+assente, successiva pubblicata) e dichiarato in `delivery_source`; allarme oltre 30h in health check e
+merge. **Pushato e deployato il 22/12 alle 18:32 UTC** (HEAD VPS `a1eeb4a`): posizione regolata a
+**−0.00260 BTC**, nuovo short straddle 24DEC 45000 aperto dalla regola v1 (edge −0.253). Backup dei file
+di stato sul VPS in `/root/bak_20261222`.
+
+🇮🇹 **Dati.** Pull di 65 giorni completo (192 file): nessun buco L2 in 65 giorni, copertura **88.0%**,
+`n_eff` L2 a h=30 **124.1**/216; MFIV a 46584 righe, wedge mediano +4.03 vol pt. BTC da ~82k a ~45k,
+DVOL da 37 a **64**.
+
+🇮🇹 **D1 — CHIUSO: REGIME** (giudice `0e7e28a`, committato prima degli esiti; report
+`results/vols/divergence_d1.json`). n 2491, `n_eff` ≈ 83 (la pre-reg stimava 95: ATM quasi assente
+prima del VPS). Controlli ATM t +12.33 e DVOL t +4.84: superati. Parità live-replay 0.0082 (tolleranza
+0.05). B|ATM β −0.047 (p 0.68); B|DVOL β +0.302 (p 0.029, Holm 0.0167); A|DVOL +0.291 (p 0.044): nessuno
+supera Holm. ⚠ MDE ≈ 0.48: contro il DVOL un contributo di ~0.3 non è né dimostrato né escluso; il +1.011 di
+val invece sì (4.4 SE). Scelte operative fissate nel giudice prima degli esiti: finestra congelata alle candele del
+21/10, copertura calcolata sui tick con ATM, DVOL e y finiti, Holm a `m = 3` fisso. Dettaglio: `THEORY.md` §12.3-bis.
+
+🇮🇹 **FT1 — NON avviato, NO-GO.** L'autorizzazione del 21/10 valeva per il 22/10 e non è stata usata.
+(1) **Corretto** (`a31c670`): l'età del DVOL era misurata dall'apertura della candela; alle 08:01:35 dava
+`ADAPT_NO_DVOL` in 105 giorni su 156 e **16 venerdì su 22**. La pre-reg dice «ultimo punto del poller»:
+è il codice che la contraddiceva, soglia invariata. (2) **APERTO, bloccante:** una gamba rifiutata dal
+venue solleva un'eccezione, diventa `ambiguous` e **salta la compensazione** (in banda daily può restare
+una short call nuda), mentre l'emendamento P3 la classifica `verified_flat`. (3) **Decisione:** DVOL
+sopra 0.561 dal 3/12, quindi FT1 aprirebbe straddle daily e non le farfalle che il gate conta: rischio di
+bruciare le 16 settimane. ⚠ `git pull` non aggiorna la unit in `/etc/systemd`; la prima riga di
+`adaptive.jsonl` fissa la data di go-live, quindi nessuna prova `--adaptive` nella directory di produzione.
+
+🇮🇹 **Azione esatta da cui ripartire.** (1) Push dei commit di chiusura D1, se non ancora fatto.
+(2) **Contratto VPS** (6 mesi dal 14/07): decidere rinnovo o disdetta entro dicembre; riavvio del sistema
+pendente (`reboot-required`). (3) Correggere il blocker (2) di FT1 con test, poi go-live solo con nuova
+istruzione esplicita e preferibilmente con DVOL < 56.1. (4) Ramo dichiarato da D1: **pre-registrare**
+retrain recente contro HAR-IV rolling, prima di qualunque numero. (5) Il replay `vol_paper_replay.py`
+pagina i delivery solo per 100 giorni e per le expiry più vecchie ritenta 10 richieste a ogni tick:
+lento, non errato. **Non fatto:** candele di produzione non estese. Il refresh incrementale del regime B7,
+avviato dalla routine, è completato (+1006 righe, fino al 21/10 18:00 UTC).
+
+**EN** **VPS:** services healthy, but the forward test had been stuck for 72 days: the Deribit testnet never
+published the **10-11** delivery price (nor **11-29**), and `04b` waited on the expired position from 10-11 to
+12-22. Unrecoverable hole in the v1 sample (no open gate consumed it). Fix `a05880e`: paged lookup, mainnet
+settlement **only** on a proven skip and declared in `delivery_source`, alarm beyond 30h. **Pushed and deployed on
+12-22 18:32 UTC** (VPS HEAD `a1eeb4a`): settled at **−0.00260 BTC**, new v1 short straddle 24DEC 45000 opened.
+State backup on the VPS in `/root/bak_20261222`. **Data:** 65-day pull complete, no L2 gap in 65 days, coverage 88.0%,
+L2 `n_eff` 124.1/216; BTC ~82k → ~45k, DVOL 37 → **64**. **D1 — CLOSED: REGIME** (n 2491, `n_eff` ≈ 83 instead of the
+estimated 95): controls passed, parity 0.0082, B|ATM β −0.047 (p 0.68), B|DVOL +0.302 (p 0.029 > 0.0167), A|DVOL
++0.291 (p 0.044). ⚠ MDE ≈ 0.48: ~0.3 against DVOL is neither shown nor excluded; val's +1.011 is excluded (4.4 SE).
+**FT1 — NOT started, NO-GO:** the 10-21 authorization was for 10-22 and went unused. (1) Fixed (`a31c670`): DVOL age is
+now measured from the poll (16 Fridays out of 22 would have been voided). (2) **OPEN blocker:** a venue-rejected leg becomes
+`ambiguous` and skips compensation, possibly leaving a naked short call. (3) DVOL above 0.561 since 12-03: it would open
+daily straddles, not the butterflies the gate counts. **Exact action:** (1) push the D1 closing commits if not done;
+(2) VPS contract, renew or cancel by end of December, and pending system reboot; (3) fix FT1 blocker (2) with tests, go live only
+on a new explicit instruction; (4) **pre-register** recent retrain vs rolling HAR-IV before any number; (5) `vol_paper_replay.py`
+retries 10 requests per tick on expiries older than 100 days: slow, not wrong. **Not done:** production candles not extended.
+The routine's B7 regime refresh completed (+1006 rows, up to 10-21 18:00 UTC).
+
+---
+
+## 🎯 PRE-REGISTRAZIONE GATE — D1: da dove viene la divergenza val 2025 / live 2026? · 2026-10-21 · **CHIUSO 2026-12-22 — REGIME** (esito in testa; testo sotto non modificato) · PRE-REGISTRATION — D1: where does the val-2025 / live-2026 divergence come from?
 
 > Scritto PRIMA di girare (protocollo sperimentale, passo 1). Nessun replay eseguito.
 

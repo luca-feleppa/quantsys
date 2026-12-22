@@ -2,11 +2,11 @@
 
 # ROADMAP — Vol Book: Status and remaining work
 
-**Reconciled on 2026-09-10.** Current queue and binding preregistrations: [STATUS.md](../STATUS.md), opening sections. This file retains useful IDs and remaining work; it authorizes no training, live changes or new gate readings. Full outcomes remain in [THEORY.md](../THEORY.md) §12 and the status history.
+**Reconciled on 2026-12-22.** Current queue and binding preregistrations: [STATUS.md](../STATUS.md), opening sections. This file retains useful IDs and remaining work; it authorizes no training, live changes or new gate readings. Full outcomes remain in [THEORY.md](../THEORY.md) §12 and the status history.
 
 ## Current priorities
 
-E1 stage 2 is **CLOSED, NO CONCLUSION** (09-10): no second readings or signal inversion without a new preregistration. FT1 is implemented-inert and **not started**: power audit done on 09-15, with amendment 1 adopted (① downgraded to a pre-computed control, ②a's claim with its bound, executor-outcome counting, reading time, measurable ②b/③b) — the FT1 judge is in code with sentinel tests since 09-17 (`scripts/vol/ft1_execution_judge.py`); macro vintage decided on 09-17: no promotion (FT1 does not read the forecasts); go live only on explicit instruction and with a flat ledger after settlement. The routine's E1 counter was retired on 09-17.
+E1 stage 2 is **CLOSED, NO CONCLUSION** (09-10): no second readings or signal inversion without a new preregistration. FT1 is implemented-inert and **not started**: power audit done on 09-15, with amendment 1 adopted (① downgraded to a pre-computed control, ②a's claim with its bound, executor-outcome counting, reading time, measurable ②b/③b) — the FT1 judge is in code with sentinel tests since 09-17 (`scripts/vol/ft1_execution_judge.py`); macro vintage decided on 09-17: no promotion (FT1 does not read the forecasts); go live only on explicit instruction and with a flat ledger after settlement. The routine's E1 counter was retired on 09-17. ENC1 closed with NO CONCLUSION (10-21) and D1 closed on **regime** (12-22): the declared next step is a new preregistration, recent retrain vs rolling HAR-IV. FT1 stays blocked on two points: a rejected leg leaves the earlier legs uncompensated, and DVOL is above the 0.561 threshold, so the butterfly the gate measures would not open.
 
 ## Retained work
 

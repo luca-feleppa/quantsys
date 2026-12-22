@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — D1 chiuso (regime) e forward test sbloccato dopo 72 giorni
+
+**D1:** sui tick live del 2026 il modello non aggiunge nulla all'ATM a 30h (β −0.047, p 0.68) e non supera Holm contro il DVOL (β +0.302, p 0.029 > 0.0167); parità live-replay 0.0082. Pipeline, modello e comparatore sono esclusi, resta il regime per eliminazione (`THEORY.it.md` §12.3-bis, scheda `d1`, giudice `scripts/vol/divergence_judge.py`). **Forward test:** il testnet Deribit non ha mai pubblicato il delivery price dell'11/10/2026, e `04b` ha atteso su quella posizione scaduta dall'11/10 al 22/12 senza aprirne altre, mentre i forecast freschi tenevano verde l'health check. Ora i delivery price sono paginati, un salto dimostrato si regola al prezzo mainnet (dichiarato come `delivery_source`), e sia l'health check sia l'heartbeat del merge segnalano una posizione scaduta da più di 30h. Deployato sul VPS il 22/12. **FT1 (non avviato):** l'età del DVOL si misura dal poll e non dall'apertura della candela, che avrebbe annullato 16 venerdì su 22.
+
+---
+
 ## 2026-10-21 — ENC1: su val il modello ingloba la vol implicita, ma il controllo era costruito male
 
 Nuovo giudice in sola lettura `scripts/vol/encompassing_judge.py` (pre-registrazione e codice committati prima di qualunque esecuzione). Regressione di encompassing della log-RV realizzata a 30h sulla varianza implicita del DVOL e sulla previsione di `canonical_1h_vols`, HAC lag 30, split val: coefficiente del modello **+1.011** (t **+12.95**), R² da 0.253 a 0.504. Verdetto **NESSUNA CONCLUSIONE**: il controllo positivo congelato era posto sul coefficiente dell'implicita **nella regressione congiunta**, che si riduce proprio quando il modello ingloba l'implicita, ed è fallito a t 2.48 (implicita da sola: t 9.20). Stadio test non eseguito. Terzo caso di controllo positivo in `THEORY.it.md` §12.3-bis; nuova scheda `enc1` sul sito.

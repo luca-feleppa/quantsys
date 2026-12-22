@@ -533,6 +533,39 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: d1
+    name: {it: "D1 — perché il modello batteva la vol implicita nel 2025 e non nel 2026?",
+           en: "D1 — why did the model beat implied vol in 2025 and not in 2026?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-10-21, closed: 2026-12-22}
+    question: {it: "Sul 2025 il modello ingloba la vol implicita (ENC1), sul live 2026 no. La causa è il modello in produzione, il termine di confronto, il regime di mercato o la pipeline live?",
+               en: "On 2025 the model encompasses implied vol (ENC1); on 2026 live it does not. Is the cause the production model, the comparator, the market regime or the live pipeline?"}
+    prior: {it: "Nessuna direzione dichiarata: quattro spiegazioni candidate, con una conseguenza scritta in anticipo per ciascuna.",
+            en: "No declared direction: four candidate explanations, each with a consequence written in advance."}
+    lever: {it: "nessuna: previsioni registrate live e replay in sola lettura di due modelli esistenti",
+            en: "none: live-recorded forecasts and read-only replays of two existing models"}
+    threshold: {it: "coefficiente del modello > 0 a comparatore noto (HAC, Holm su 3 test) **e** controllo positivo sul solo comparatore, t ≥ 3; parità live-replay entro 0.05 in log",
+                en: "model coefficient > 0 given the comparator (HAC, Holm over 3 tests) **and** a comparator-only positive control, t ≥ 3; live-replay parity within 0.05 in log"}
+    split: forward
+    verdict: FAIL
+    numbers:
+      source: results/vols/divergence_d1.json
+      keys:
+        - {label: {it: "coefficiente contro ATM 30h", en: "coefficient vs 30h ATM"}, path: fits.B|atm.b_x.coef}
+        - {label: {it: "coefficiente contro DVOL", en: "coefficient vs DVOL"}, path: fits.B|dvol.b_x.coef}
+        - {label: {it: "p contro DVOL (soglia 0.0167)", en: "p vs DVOL (threshold 0.0167)"}, path: fits.B|dvol.b_x.p_one_sided_gt0}
+        - {label: {it: "t del controllo ATM", en: "ATM control t"}, path: controls.atm.atm.t_hac}
+        - {label: {it: "t del controllo DVOL", en: "DVOL control t"}, path: controls.dvol.dvol.t_hac}
+        - {label: {it: "scarto mediano live-replay (log)", en: "median live-replay gap (log)"}, path: parity.median_abs_dlog}
+    consequence: {it: "Pipeline, modello e comparatore sono esclusi dalla regola pre-registrata: resta il **regime**, per eliminazione. Il comportamento del 2025 non persiste nel 2026. ⚠ Contro il DVOL un contributo di circa 0.3 non è né dimostrato né escluso a questo campione; contro l'ATM a 30 ore l'assenza è misurata. Il passo successivo dichiarato è una nuova pre-registrazione: riaddestramento recente contro una baseline mobile che contiene l'implicita.",
+                  en: "The pre-registered rule excludes pipeline, model and comparator: **regime** remains, by elimination. The 2025 behaviour does not persist in 2026. ⚠ Against DVOL a contribution of about 0.3 is neither shown nor excluded at this sample; against 30-hour ATM the absence is measured. The declared next step is a new pre-registration: a recent retrain against a rolling baseline that contains implied vol."}
+    teoria: "12.3-bis"
+    data_state: non-rigenerabile
+    data_note: {it: "Previsioni e varianza implicita registrate in avanti: non ricostruibili a posteriori.",
+                en: "Forecasts and implied variance recorded forward: not reconstructible afterwards."}
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",
