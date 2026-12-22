@@ -309,7 +309,7 @@ quantsys_project/
 │   ├── 01_download_data.py       Binance → 104 features → npz dataset  ·  01_update_data.py (delta; --candles-only = OHLCV only)
 │   ├── 01b_download_macro.py     FRED + yFinance → RegimeMarkovBTC (full / --regime-incremental)
 │   ├── 01c/01d/01e_*.py          24/7 forward collectors: Deribit IV · Binance L2 order book · options trades
-│   ├── 02_train.py               training with --arch / --distill / ensemble  ·  02b walk-forward  ·  02c optuna  ·  02d CAFN
+│   ├── 02_train.py               training (arch via QUANTSYS_ARCH) / --distill / ensemble  ·  02b walk-forward  ·  02c optuna  ·  02d CAFN
 │   ├── 03_backtest.py            directional backtest + stress test + bootstrap CI
 │   ├── 04_live_signals.py        live WebSocket feed + paper trading (directional, legacy)
 │   ├── 04b_vol_paper.py          vol forward test: RV_pred vs IV → Deribit testnet straddle (+ delta-hedge)

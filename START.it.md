@@ -368,7 +368,7 @@ Quattro servizi **systemd** su un VPS EU always-on (deployato 2026-07-14): `quan
 ```powershell
 .\avvio_sessione.ps1              # tutto-in-uno di sessione: pull+merge + check B7 + monitoraggio vol (§5.3)
 .\scripts\vps\pull_vps_data.ps1   # solo sync: host da secrets.yaml → scp → data/vps_staging/ + merge + heartbeat
-.\scripts\vps\check_vps.ps1       # health-check on-demand via ssh: servizi / freschezza / disco / geo (-UpdateRepo = git pull remoto)
+.\scripts\vps\check_vps.ps1       # health-check on-demand via ssh: servizi / freschezza / posizione scaduta / disco / geo (-UpdateRepo = git pull remoto)
 ```
 
 Il merge (`scripts/vps/merge_vps_data.py`) deduplica i tick doppi e avvisa se l'ultimo tick VPS è stale (default 3h → collector remoto giù). La copia canonica dei dati resta a casa (`data/iv/`, `data/orderbook/`, `data/deribit_trades/`); il VPS garantisce continuità H24 dell'asset IV. ⚠ Il PC di casa non riavvia collector locali (§5.3).

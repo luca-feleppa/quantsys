@@ -368,7 +368,7 @@ Four **systemd** services on an always-on EU VPS (deployed 2026-07-14): `quantsy
 ```powershell
 .\avvio_sessione.ps1              # tutto-in-uno di sessione: pull+merge + check B7 + monitoraggio vol (§5.3)
 .\scripts\vps\pull_vps_data.ps1   # solo sync: host da secrets.yaml → scp → data/vps_staging/ + merge + heartbeat
-.\scripts\vps\check_vps.ps1       # health-check on-demand via ssh: servizi / freschezza / disco / geo (-UpdateRepo = git pull remoto)
+.\scripts\vps\check_vps.ps1       # health-check on-demand via ssh: services / freshness / expired position / disk / geo (-UpdateRepo = git pull remoto)
 ```
 
 The merge (`scripts/vps/merge_vps_data.py`) dedups double ticks and warns when the latest VPS tick is stale (default 3h → remote collector down). The canonical data copy stays home (`data/iv/`, `data/orderbook/`, `data/deribit_trades/`); the VPS guarantees 24/7 continuity of the IV asset. ⚠ The home PC starts no local collector (§5.3).
