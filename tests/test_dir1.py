@@ -18,7 +18,7 @@ import dir1_models as DM  # noqa: E402
 def test_preregistered_constants():
     assert DF.HORIZONS == (15, 30, 60) and (DF.TICK, DF.HMM_DAYS, DF.HMM_K, DF.ANCHOR_SKIP) == (15, 180, 3, 60)
     assert (J.COST, J.MAKER, J.TOP_Q, J.GATE_T, J.GATE_GROSS_BPS) == (10e-4, 4e-4, 0.95, 2.0, 4.0)
-    assert (J.M_FAMILY, J.ALPHA, J.MIN_TRADES, J.NW_LAG, J.PLANT_IC) == (21, 0.05, 200, 5, 0.03)
+    assert (J.M_FAMILY, J.ALPHA, J.MIN_TRADES, J.NW_LAG, J.PLANT_IC, J.PLANT_SEED) == (21, 0.05, 200, 5, (0.13, 0.10, 0.07), 1)
     assert (J.VOL_TRAIN, J.VOL_TRADE, J.H_MIN) == (40e-4, 83e-4, 30)
     assert len(J.EVERY) == len(set(J.EVERY)) == J.M_FAMILY and DM.COST == J.COST and len(DM.SEEDS) == 5
     assert J.SPLIT["val"][2:] == ("2024-01-01", "2025-01-01") and J.SPLIT["test"][2:] == ("2025-01-01", "2026-10-22")
@@ -119,6 +119,11 @@ def test_specialist_trades_always_and_only_in_high_volatility():
     assert np.array_equal(pos[on], -np.sign(z[p.out][on]))
 
 
+def test_a_failed_control_blocks_only_the_rules_of_that_model():
+    out = [k for k in J.EVERY if not J.usable(k, ["M1"])]
+    assert out == ["M2_15", "M2_30", "M2_60", "M3_15", "M3_30", "M3_60", "H2_30", "H2_60"]
+
+
 def test_stage_order(tmp_path, monkeypatch):
     monkeypatch.setattr(J, "OUT", tmp_path)
 
@@ -127,9 +132,7 @@ def test_stage_order(tmp_path, monkeypatch):
         J.main()
     with pytest.raises(SystemExit, match="run controls first"):
         run("val")
-    J.report("controls").write_text(json.dumps({"verdict": "NO_CONCLUSION"}))
-    with pytest.raises(SystemExit, match="no conclusion"):
-        run("val")
+    J.report("controls").write_text(json.dumps({"verdict": "PARTIAL", "sound": ["M1"]}))
     J.report("val").write_text(json.dumps({"verdict": "FAIL", "advanced": []}))
     with pytest.raises(SystemExit, match="test is not read"):
         run("test")

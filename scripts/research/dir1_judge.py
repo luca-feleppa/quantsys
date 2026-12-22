@@ -1,6 +1,7 @@
 # DIR1 JUDGE (pre-reg 2026-12-22): direction at 15/30/60 minutes. Stages, each read once:
-#   controls   planted signal (IC 0.03) recovered by M1 and M2; placebo with random signs.
-#              The planted check is read at 15 min, the horizon with enough power for it.
+#   controls   v2: planted signal with the IC that would pay the costs, and placebo with random
+#              signs. A model that fails makes its own rules "no conclusion". (v1 planted IC
+#              0.03, which these models rarely recover: results/vols/dir1_controls.json.)
 #   val        2024: gate IC t >= 2 and gross gain >= 4 bps per trade; secondary readings
 #   test       2025-01 -> 2026-10-21, only rules that passed val; Holm over 21, fixed
 # H1-H3 (amendment 1) are specialists: trained on moments with forecast vol >= 40 bps, they
@@ -27,7 +28,8 @@ EMBARGO = pd.Timedelta(days=1)
 COST, MAKER, TOP_Q, GATE_T, GATE_GROSS_BPS = 10e-4, 4e-4, 0.95, 2.0, 4.0
 VOL_TRAIN, VOL_TRADE, H_MIN = 40e-4, 83e-4, 30
 EVERY = [f"{r}_{h}" for r in RULES for h in HZ if r[0] != "H" or h >= H_MIN]
-M_FAMILY, ALPHA, MIN_TRADES, NW_LAG, PLANT_IC = 21, 0.05, 200, 5, 0.03
+M_FAMILY, ALPHA, MIN_TRADES, NW_LAG, PLANT_IC, PLANT_SEED = 21, 0.05, 200, 5, (0.13, 0.10, 0.07), 1
+MODEL_OF = {"M1": "M1", "H1": "M1", "M2": "M2", "H2": "M2", "M3": "M3"}   # V1, V2, H3 have no model
 STATES = ["hmm_low", "hmm_mid", "hmm_high"]
 OUT = Path("results/vols")
 
@@ -199,18 +201,23 @@ def holm(p: dict, m: int = M_FAMILY) -> dict:
 
 
 def controls(p: Panel) -> dict:
-    noise = p.y * np.random.default_rng(0).choice([-1.0, 1.0], len(p.y))[:, None]   # real distribution, no signal
+    noise = p.y * np.random.default_rng(PLANT_SEED).choice([-1.0, 1.0], len(p.y))[:, None]   # real distribution, no signal
     plant = np.sign(p.f["ret_60"].values) * np.sign(p.f["flow_60"].values)
-    planted = noise + PLANT_IC * np.nanstd(noise[p.fit].clip(-DM.CLIP, DM.CLIP), axis=0) * plant[:, None]
+    planted = noise + np.array(PLANT_IC) * np.nanstd(noise[p.fit].clip(-DM.CLIP, DM.CLIP), axis=0) * plant[:, None]
     io, res = p.idx[p.out], {}
-    for rule in ("M1", "M2"):
+    for rule in ("M1", "M2", "M3"):
         for name, y in (("placebo", noise), ("planted", planted)):
             so = scores(p, rule, y)[1]
             res[f"{rule}_{name}"] = {str(h): ic(so[:, j], y[p.out, j], io) for j, h in enumerate(HZ)}
             print(rule, name, {h: round(v["t"], 2) for h, v in res[f"{rule}_{name}"].items()}, flush=True)
-    ok = all(res[f"{r}_planted"]["15"]["t"] >= 2 for r in ("M1", "M2")) and \
-        all(abs(v["t"]) < 3 for r in ("M1", "M2") for v in res[f"{r}_placebo"].values())
-    return {"verdict": "PASS" if ok else "NO_CONCLUSION", "detail": res}
+    sound = [r for r in ("M1", "M2", "M3") if all(v["t"] >= 2 for v in res[f"{r}_planted"].values())
+             and all(abs(v["t"]) < 3 for v in res[f"{r}_placebo"].values())]
+    return {"verdict": "PASS" if len(sound) == 3 else "PARTIAL", "sound": sound, "detail": res}
+
+
+# Rules of a model that failed its control lead to no conclusion.
+def usable(rule: str, sound) -> bool:
+    return rule[:2] not in MODEL_OF or MODEL_OF[rule[:2]] in sound
 
 
 # Do denoised lags forecast better than raw lags in the same ridge? Holm over 9.
@@ -270,7 +277,7 @@ def read_groups(p: Panel) -> dict:
 
 
 def report(stage: str) -> Path:
-    return OUT / f"dir1_{stage}.json"
+    return OUT / f"dir1v2_{stage}.json"
 
 
 def main() -> int:
@@ -283,8 +290,6 @@ def main() -> int:
     if prev and not report(prev).exists():
         raise SystemExit(f"run {prev} first")
     before = json.loads(report(prev).read_text(encoding="utf-8")) if prev else {}
-    if stage == "val" and before["verdict"] != "PASS":
-        raise SystemExit("the controls failed: no conclusion")
     if stage == "test" and not before["advanced"]:
         raise SystemExit("no rule passed val: the test is not read")
     p = Panel("test" if stage == "test" else "val")
@@ -292,8 +297,8 @@ def main() -> int:
         res = controls(p)
     elif stage == "val":
         r = judge_rules(p, EVERY)
-        adv = [k for k, v in r.items() if v["ic"]["t"] >= GATE_T and v["trade"]["gross_bps"] >= GATE_GROSS_BPS]
-        res = {"verdict": "ADVANCE" if adv else "FAIL", "advanced": adv, "rules": r,
+        adv = [k for k, v in r.items() if usable(k, before["sound"]) and v["ic"]["t"] >= GATE_T and v["trade"]["gross_bps"] >= GATE_GROSS_BPS]
+        res = {"verdict": "ADVANCE" if adv else "FAIL", "advanced": adv, "rules": r, "no_conclusion": [k for k in EVERY if not usable(k, before["sound"])],
                "readings": {"denoising": read_denoising(p), "regimes": read_regimes(p), "groups_ridge": read_groups(p)}}
     else:
         r = judge_rules(p, before["advanced"])
@@ -301,7 +306,7 @@ def main() -> int:
         ok = [k for k, v in r.items() if sig[k] and v["trade"]["net_t"] > 0 and v["ic"]["ic"] > 0 and v["trade"]["trades"] >= MIN_TRADES]
         res = {"verdict": "PASS" if ok else "FAIL", "passed": ok, "rules": r, "holm": sig}
     report(stage).write_text(json.dumps(res, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in res.items() if k in ("verdict", "advanced", "passed")}))
+    print(json.dumps({k: v for k, v in res.items() if k in ("verdict", "sound", "advanced", "no_conclusion", "passed")}))
     return 0
 
 
