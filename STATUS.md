@@ -5,6 +5,47 @@
 
 ---
 
+## 🔴 ERRATA — la finestra live era vecchia di 30 ore; esito D1 ritirato · 2026-12-22 · ERRATUM — the live window was 30 hours stale; D1 outcome withdrawn
+
+🇮🇹 `FeatureBuilder.build()` scarta le righe senza target. In inferenza sono le ultime 30 barre: dall'avvio del forward test ogni previsione di `04b` e di ogni replay ha usato una finestra che finiva 30 ore prima dell'ultima candela. Prova: su candele troncate a T la finestra live coincide (differenza massima 0.0) con quella di training di 29 etichette prima. La parità live-replay non lo vedeva perché i due lati avevano lo stesso difetto. **Contaminati:** v1 (entry), E1 stadio 2, MFIV v2, v2 hedged (stesse entry), D1. **Non toccati:** VOL-S, ENC1 e i giudici che leggono il dataset. **La conclusione «REGIME» di D1 è ritirata:** i suoi numeri descrivono previsioni vecchie di 30 ore. Corretto in `7cdceb4`; una finestra non aggiornata ora ferma la previsione.
+
+**EN** `FeatureBuilder.build()` drops the rows without a target. At inference those are the last 30 bars: since the forward test began, every `04b` forecast and every replay used a window ending 30 hours before the last candle. Proof: on candles cut at T the live window equals (max difference 0.0) the training window labelled 29 bars earlier. Live-replay parity could not see it because both sides shared the defect. **Contaminated:** v1 (entries), E1 stage 2, MFIV v2, hedged v2 (same entries), D1. **Not affected:** VOL-S, ENC1 and the judges that read the dataset. **D1's "REGIME" conclusion is withdrawn:** its numbers describe forecasts 30 hours old. Fixed in `7cdceb4`; a stale window now stops the forecast.
+
+---
+
+## 🎯 PRE-REGISTRAZIONE GATE — ENC2, D1-bis, STRAT1 · 2026-12-22 · PRE-REGISTRATION
+
+> Scritto PRIMA di calcolare qualunque esito · Written BEFORE any outcome. Giudice/judge: `scripts/vol/enc2_strat1_judge.py`; costanti bloccate da / constants locked by `tests/test_enc2_strat1_judge.py`.
+
+🇮🇹 **Dati.** IV ATM a 30h ricostruita dai trade dell'archivio pubblico Deribit (dal 21/11/2024). Stimatore scelto solo sulla qualità del proxy contro il poller: copertura 98.9%, bias +0.2%, correlazione 0.983. Val 23/01→21/10/2025, test 21/10/2025→16/06/2026 (`n_eff` ≈ 216 e 190, contro 83 di D1). **Dal 20/10/2026 in poi nessun dato entra in una statistica:** campione riservato alla conferma dei finalisti.
+
+**ENC2 — il NN aggiunge informazione alla IV a 30h e ad HAR-C?** Modello `canonical_1h_vols`.
+1. Val: `y = c + b_IV·IV + b_HAR·HAR-C + b_NN·NN`, HAC 30. PASS se b_NN > 0 con p ≤ 0.05 a una coda. Controllo positivo indipendente dall'ipotesi: sola IV con t ≥ 3. Copertura ≥ 95%. MDE su b_NN ≈ 0.15-0.25.
+2. Test, una volta sola e solo dopo PASS su val: previsione expanding (refit giornaliero, solo target già realizzati) HAR-IV+NN contro HAR-IV. PASS se rapporto QLIKE ≤ 0.95 **e** DM p ≤ 0.05. Sequenza fissa: nessuna altra correzione.
+
+**D1-bis.** Stesso disegno, finestra e soglie di D1, con previsioni ricalcolate sulla finestra corretta. Due test (contro ATM e contro DVOL), Holm m = 2. PASS contro ATM → la divergenza era un difetto della pipeline. FAIL contro ATM a controlli superati → il NN non aggiunge nulla alla IV a 30h nel 2026, e questa volta la misura è valida.
+
+**STRAT1 — cinque strategie, una famiglia, Holm m = 5 fisso.** Costi: 7.0% del premio di slippage da taker (mediana di 98 giorni di chain) più fee venue.
+- S1: straddle ATM 30h venduto ogni giorno alle 02:00 UTC.
+- S2: come S1, ma vende o compra solo se la previsione HAR-IV+NN dista dalla IV più di 0.23 in log-varianza, cioè il costo.
+- S3: come S2 senza NN.
+- S4: carry spot-perp, dentro se il funding medio a 7 giorni supera il 5% annuo e fuori sotto 0; 30 bps a giro, capitale 1.2×, rendimento in eccesso sul tasso Fed.
+- S5: trend settimanale a 28 giorni, solo long, esposizione min(1, 40%/vol), 10 bps di turnover; statistica = alpha contro BTC.
+
+Sviluppo: S1-S3 su val, S4-S5 2019-10→2024. Avanza al test chi ha media netta > 0 e t ≥ 1. Test, una volta: S1-S3 sul test, S4-S5 2025-01→2026-07. PASS = Holm a una coda e almeno 100 (S1) o 40 (S2, S3) operazioni.
+
+**Prior onesto.** ENC2 val ~50%. S1 FAIL: il costo (~11%) è circa pari al premio lordo atteso. S4 e S5 sono strategie note, quindi lo sviluppo è già contaminato dalla conoscenza storica: conta solo il test. S5 ha poca potenza (Sharpe minimo rilevabile ~2 in 18 mesi). **Limiti:** S1-S3 prezzano con IV da trade e non con quote; S4 non modella il PnL di base né il rischio di controparte.
+
+**Conseguenze.** ENC2 PASS su entrambi → previsore HAR-IV+NN, poi retrain rolling. ENC2 FAIL → NN fuori da ogni uso con opzioni, previsore HAR-IV. Strategia PASS → conferma sul campione riservato, poi eventuale forward. Nessun PASS → si scrive e non si allarga la famiglia.
+
+**EN** **Data.** 30h ATM IV rebuilt from the public Deribit trade archive (from 2024-11-21); estimator chosen on proxy quality only (coverage 98.9%, bias +0.2%, correlation 0.983 against the poller). Val 2025-01-23→10-21, test 2025-10-21→2026-06-16 (`n_eff` ≈ 216 and 190 versus D1's 83). **Nothing from 2026-10-20 on enters any statistic:** reserved to confirm finalists.
+**ENC2 — does the NN add to 30h IV and HAR-C?** (1) Val: `y = c + b_IV·IV + b_HAR·HAR-C + b_NN·NN`, HAC 30; PASS if b_NN > 0 at one-sided p ≤ 0.05; positive control independent of the hypothesis: IV alone t ≥ 3; coverage ≥ 95%; MDE ≈ 0.15-0.25. (2) Test, once and only after a val PASS: expanding forecasts (daily refit, realized targets only) HAR-IV+NN vs HAR-IV; PASS if QLIKE ratio ≤ 0.95 **and** DM p ≤ 0.05. Fixed sequence, no further correction.
+**D1-bis.** D1's design, window and thresholds with forecasts recomputed on the corrected window; two tests (vs ATM, vs DVOL), Holm m = 2. PASS vs ATM → the divergence was a pipeline defect. FAIL vs ATM with controls passed → the NN adds nothing to 30h IV in 2026, this time validly measured.
+**STRAT1 — five strategies, one family, Holm m = 5 fixed.** Costs: 7.0% of premium taker slippage (median of 98 chain days) plus venue fees. S1: 30h ATM straddle sold daily at 02:00 UTC. S2: same, selling or buying only if the HAR-IV+NN forecast is more than 0.23 log-variance (the cost) away from IV. S3: S2 without the NN. S4: spot-perp carry, in above 5% annual 7-day mean funding, out below 0, 30 bps round trip, 1.2× capital, return over the Fed funds rate. S5: weekly 28-day trend, long only, exposure min(1, 40%/vol), 10 bps turnover, statistic = alpha vs BTC. Development: S1-S3 on val, S4-S5 2019-10→2024; advance with net mean > 0 and t ≥ 1. Test, once: S1-S3 on test, S4-S5 2025-01→2026-07; PASS = one-sided Holm and at least 100 (S1) or 40 (S2, S3) trades.
+**Honest prior.** ENC2 val ~50%. S1 FAIL: its cost (~11%) is about the expected gross premium. S4 and S5 are known strategies, so development is contaminated by hindsight and only the test counts; S5 has low power (minimum detectable Sharpe ~2 over 18 months). **Limits:** S1-S3 are priced on trade IV, not quotes; S4 models neither basis PnL nor counterparty risk. **Consequences.** ENC2 PASS on both → HAR-IV+NN forecaster, then rolling retrain. ENC2 FAIL → NN out of every option use, HAR-IV forecaster. Strategy PASS → confirmation on the reserved sample, then a possible forward. No PASS → it is written down and the family is not widened.
+
+---
+
 ## 🧭 Riparti da qui — 2026-12-22 (forward test sbloccato, D1 chiuso su regime, FT1 NO-GO) · Resume here — 2026-12-22 (forward test unblocked, D1 closed on regime, FT1 NO-GO)
 
 🇮🇹 **VPS: servizi sani, forward test fermo da 72 giorni, ora sbloccato.** Il testnet Deribit non ha mai
