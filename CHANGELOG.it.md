@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — Stima dei regimi compilata, opzionale: 3 ore diventano circa 3 minuti
+
+Nuova dipendenza `numba` e nuova opzione `macro.regime_fit_backend` (default invariato). Stesso regime del file attuale nel 99.1% delle ore; l'unico blocco che differisce è uno in cui il file attuale aveva uno stato collassato. Gli stati sono ordinati per varianza, mentre nel file attuale un'etichetta cambia significato fra una ristima e l'altra. `THEORY.it.md` §4, `tests/test_markov_nb.py`.
+
+---
+
 ## 2026-12-22 — FAM3 chiusa: né la media con TTM né la loss QLIKE aiutano
 
 **P2:** la media del modello con un modello fondazionale zero-shot (TTM r2) è peggiore del 6.6% su val. **P3:** addestrare la mediana sulla QLIKE peggiora del 35% su val, perché il livello imparato è troppo alto per il periodo. Nessuna delle due ha letto il test. La leva `model.median_loss` resta nel codice, inerte (default `pinball`). `THEORY.it.md` §12.2, schede `fam3-p2` e `fam3-p3`.

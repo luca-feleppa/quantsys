@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — Compiled regime fit, optional: 3 hours become about 3 minutes
+
+New dependency `numba` and new option `macro.regime_fit_backend` (default unchanged). Same regime as the stored file in 99.1% of hours; the only block that differs is one where the stored file had a collapsed state. States are ordered by variance, whereas in the stored file a label changes meaning between refits. `THEORY.md` §4, `tests/test_markov_nb.py`.
+
+---
+
 ## 2026-12-22 — FAM3 closed: neither the average with TTM nor the QLIKE loss helps
 
 **P2:** averaging the model with a zero-shot foundation model (TTM r2) is 6.6% worse on val. **P3:** training the median on QLIKE is 35% worse on val, because the level it learns is too high for the period. Neither read the test. Lever `model.median_loss` stays in the code, inert (default `pinball`). `THEORY.md` §12.2, cards `fam3-p2` and `fam3-p3`.

@@ -368,6 +368,9 @@ class RegimeMarkovSwitching:
       instead of refitting the model.
     """
 
+    # "statsmodels" (default) or "numba" (compiled EM). The two must not feed the same regime file.
+    fit_backend = "statsmodels"
+
     # Sets regime/PCA/restart counts; scaler, PCA and param cache are populated at fit time.
     # `max_fit_failure_ratio`: walk-forward abort threshold (see the guard in
     # fit_predict_walkforward). 1.0 = no ratio-based abort, but the abort on ZERO
@@ -434,6 +437,8 @@ class RegimeMarkovSwitching:
         Fit MarkovRegression on PC1 with switching mean + variance.
         Tries n_restarts starting values for robustness.
         """
+        if self.fit_backend == "numba":
+            return self._fit_single_numba(pc1)
         from statsmodels.tsa.regime_switching.markov_regression import MarkovRegression
 
         endog = pd.Series(pc1, name='pc1')
@@ -472,6 +477,20 @@ class RegimeMarkovSwitching:
             log.debug(f"  MarkovRegression fit: llf={best_llf:.1f}")
 
         return best_result
+
+    # Compiled EM, returned with the statsmodels fields read by the callers.
+    def _fit_single_numba(self, pc1: np.ndarray):
+        from types import SimpleNamespace
+
+        from quantsys.macro.markov_nb import fit
+        k = self.n_regimes
+        r = fit(pc1, k, restarts=self.n_restarts, seed=self.random_state)
+        if not np.isfinite(r["llf"]):
+            return None
+        names = [f"const[{i}]" for i in range(k)] + [f"sigma2[{i}]" for i in range(k)]
+        return SimpleNamespace(
+            llf=r["llf"], regime_transition=r["trans"], filtered_marginal_probabilities=r["filtered"],
+            params=np.concatenate([r["means"], r["variances"]]), model=SimpleNamespace(param_names=names))
 
     # Extracts transitions, means and variances from the statsmodels result for the manual Hamilton filter.
     def _extract_params(self, result) -> dict:
@@ -1537,6 +1556,7 @@ class RegimeMarkovBTC:
             "n_iter":         eng.n_iter,
             "n_restarts":     eng.n_restarts,
             "random_state":   eng.random_state,
+            "fit_backend":    eng.fit_backend,
             "last_timestamp": last_timestamp,
         }
 
@@ -1582,6 +1602,7 @@ class RegimeMarkovBTC:
         eng.n_iter       = ckpt["n_iter"]
         eng.n_restarts   = ckpt["n_restarts"]
         eng.random_state = ckpt["random_state"]
+        eng.fit_backend  = ckpt.get("fit_backend", "statsmodels")   # a chain never changes engine
 
         df_btc = self._build_btc_hourly_df()
         n_old  = int(ckpt["chain"]["n_bars"])

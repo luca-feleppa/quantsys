@@ -40,6 +40,7 @@ def run_regime_detection(mcfg: dict, out: Path, df_macro=None) -> pd.DataFrame:
     n_regimes = mcfg.get("n_regimes", 3)
     log.info("Regime detector: Markov-Switching su realized vol BTC oraria ...")
     regime_model = RegimeMarkovBTC(n_regimes=n_regimes)
+    regime_model._engine.fit_backend = mcfg.get("regime_fit_backend", "statsmodels")
     try:
         # walk-forward cadence from config (hmm_burn_in_days/hmm_retrain_days):
         # on multi-year histories the expanding refit is O(t) — see comment in default.yaml.

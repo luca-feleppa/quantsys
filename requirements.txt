@@ -33,6 +33,7 @@ scipy>=1.12.0,<2.0
 yfinance>=0.2.36,<1.0    # DXY, VIX, Gold, Oil, SPY
 hmmlearn>=0.3.2,<1.0     # Hidden Markov Model per regime detection (legacy)
 statsmodels>=0.14.0,<1.0 # Markov-Switching Regression (Hamilton 1989)
+numba>=0.61,<1.0         # Compiled regime fit (macro.regime_fit_backend: numba)
 # fredapi>=0.5.1         # Opzionale: client ufficiale FRED
 #                          Senza key funziona comunque via requests
 

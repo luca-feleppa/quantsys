@@ -133,7 +133,7 @@ La pipeline scarica e prepara i dati prima del training. Per il primo avvio lasc
 | `scripts/01_download_data.py` | download completo candele Binance + funding, rebuild dataset npz |
 | `scripts/01_update_data.py` | aggiornamento incrementale delle candele a oggi, poi **rebuild** di feature + npz con **re-fit dello scaler** e riscrittura del `PipelineState` |
 | `scripts/01_update_data.py --candles-only` | estende **solo** `data/raw_candles.parquet` e si ferma: nessuno scaler, nessun npz, nessuno state. Da usare quando i modelli a valle sono **congelati** e serve solo la storia OHLCV fresca |
-| `scripts/01b_download_macro.py` | macro FRED/yFinance + walk-forward regime `RegimeMarkovBTC` (clock orario; **~3h su 7 anni**) |
+| `scripts/01b_download_macro.py` | macro FRED/yFinance + walk-forward regime `RegimeMarkovBTC` (clock orario; **~3h su 7 anni**, circa 3 minuti con `macro.regime_fit_backend: "numba"`: `THEORY.it.md` §4) |
 
 **Modalità di `01b_download_macro.py`** (mutuamente esclusive; senza flag = pipeline completa):
 
