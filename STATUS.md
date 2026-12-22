@@ -32,6 +32,32 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — CM1: il modello canonico riaddestrato su macro causali, con 20 semi · 2026-12-22 · PRE-REGISTRATION
+
+> Scritto PRIMA del training · Written BEFORE training. Giudice/judge: `scripts/vol/cm1_judge.py`; costanti bloccate da / constants locked by `tests/test_cm1_judge.py`.
+
+🇮🇹 **Perché.** Due difetti nella banda pubblicata. (1) I pesi canonici sono stati addestrati con le chiusure di mercato in anticipo di un giorno e con uno scaler macro stimato su tutta la serie, val e test compresi. (2) La banda viene da un solo sorteggio di 5 semi: in FAM3 l'errore da seme della media di 5 membri era 0.0125 su 0.272 (4.6%), più grande di molte differenze che discutiamo.
+
+**Disegno.** Stesso npz, stessa ricetta, 20 semi (42-61) per braccio, in sandbox `data/sandbox_cm1`. Braccio `causal`: colonne di mercato ritardate di un giorno, scaler macro stimato solo sui giorni di training. Braccio `none`: blocco macro a zero. **Controllo:** a ritardo zero e scaler originale il costruttore deve riprodurre l'npz bit per bit, e l'HAR-C deve riprodurre 0.336979 (val) e 0.345843 (test).
+
+**Parte 1, la banda (nessuna selezione).** Rapporto QLIKE contro l'HAR-C WLS giornaliero su val e test, per i quattro ensemble disgiunti da 5 semi. **Si pubblicano media, minimo e massimo dei quattro, qualunque sia il segno**; accanto, l'ensemble da 20. Se la media supera 0.95 su uno dei due split il claim di superiorità si ritira. **Prior:** la media è peggiore della banda attuale (−21.30 ÷ −21.60%), circa −16 ÷ −20%, perché la coppia pubblicata sembra un sorteggio fortunato: il claim resta con probabilità ~90%.
+
+**Parte 2, le macro servono?** Ensemble da 20: `causal` contro `none`. Val: rapporto ≤ 0.97, altrimenti stop. Test: rapporto < 1 con p a una coda ≤ 0.05, errore standard che somma varianza DM (HAC 30) e varianza da seme dei due bracci. **Se non passa:** «le 90 macro non sono dimostrate utili», e il prossimo dataset si costruisce senza; nulla cambia oggi in produzione. **Prior:** non dimostrate ~75%.
+
+⚠ Il test è già stato letto da più gate: qui serve a riesprimere una misura, non a scegliere un modello. **Vietato dopo i numeri:** altri semi, altri ritardi, altri raggruppamenti. Il VPS non si tocca. **Costo:** circa 2 ore di GPU.
+
+**EN** **Why.** Two defects in the published band. (1) The canonical weights were trained with market closes one day early and a macro scaler fitted on the whole series, val and test included. (2) The band comes from a single draw of 5 seeds: in FAM3 the seed error of a 5-member mean was 0.0125 on 0.272 (4.6%), larger than many differences we discuss.
+
+**Design.** Same npz, same recipe, 20 seeds (42-61) per arm, in sandbox `data/sandbox_cm1`. Arm `causal`: market columns lagged one day, macro scaler fitted on training days only. Arm `none`: macro block set to zero. **Control:** at zero lag and with the original scaler the builder must reproduce the npz bit for bit, and HAR-C must reproduce 0.336979 (val) and 0.345843 (test).
+
+**Part 1, the band (no selection).** QLIKE ratio to the daily WLS HAR-C on val and test, for the four disjoint 5-seed ensembles. **Mean, minimum and maximum of the four are published whatever the sign**, next to the 20-seed ensemble. If the mean exceeds 0.95 on either split the superiority claim is withdrawn. **Prior:** the mean is worse than the current band (−21.30 to −21.60%), about −16 to −20%, because the published pair looks like a lucky draw; the claim stands with probability ~90%.
+
+**Part 2, does macro earn its place?** 20-seed ensembles: `causal` vs `none`. Val: ratio ≤ 0.97, otherwise stop. Test: ratio < 1 with one-sided p ≤ 0.05, standard error adding DM variance (HAC 30) and the seed variance of both arms. **If it does not pass:** "the 90 macro inputs are not shown to help", and the next dataset is built without them; nothing changes in production today. **Prior:** not shown ~75%.
+
+⚠ The test has been read by several gates: here it re-expresses a measurement, it does not pick a model. **Forbidden after the numbers:** other seeds, other lags, other groupings. The VPS is not touched. **Cost:** about 2 hours of GPU.
+
+---
+
 ## 🎯 PRE-REGISTRAZIONE GATE — DIR1: direzione a 15/30/60 min con VWAP ancorato, denoising causale, regime intraday e filtro sulla vol · 2026-12-22 · PRE-REGISTRATION · **CHIUSO: FAIL sul test** (IC 0.043, t 2.25; lordo 4.15 bps contro 10 di costo)
 
 > Scritto PRIMA di ogni esito · Written BEFORE any outcome. Codice/code: `scripts/research/dir1_*.py`, costanti bloccate da un test e committate prima del primo run / constants locked by a test and committed before the first run.
