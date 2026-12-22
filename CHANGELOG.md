@@ -6,6 +6,14 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-23 — CM1: the claim stands; TAB1: PASS
+
+- **CM1:** canonical recipe retrained on macro at publication dates, 20 seeds. Against the daily HAR-C the mean is −21.0% on test (from −18.8% to −24.5%) and −18.8% on val. The 90 macro inputs are not shown to help (0.978, p 0.37).
+- **TAB1:** trees on a CPU match the network (0.972 on test); the average of the two beats it (0.934, p 0.0162, threshold 0.0167). Candidate for the reserved sample, no promotion.
+- Site, figures and previews now read the band from `results/vols/cm1_band.json`.
+
+---
+
 ## 2026-12-22 — FRED macro series are used from their publication date
 
 - **Defect:** the delay was counted from the first day of the period, so 34 of 90 macro columns were visible before release (up to ~3 months). The published band still contains this defect: CM1 re-expresses it.

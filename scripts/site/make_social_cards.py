@@ -6,7 +6,7 @@
 
 No number is hardcoded: QLIKE values, the claim percentage and n come from the judge's report
 `results/vols/qlike_report_{interval}_{split}_{arch}.json` (written by scripts/vol/dev_vols_qlike.py)
-and, for the claim itself, from `results/vols/macro_lag_audit.json` (scripts/vol/macro_lag_audit.py),
+and, for the claim itself, from `results/vols/cm1_band.json` (scripts/vol/cm1_judge.py band),
 the same artifact the README figures and the project site read. A card is a public claim, so the
 same rule applies: a machine-derivable number must be DERIVED.
 
@@ -39,7 +39,7 @@ ACCENT = "#8a5a2b"
 HIGHLIGHT = "#2a78d6"   # the model, same blue as the README figures
 NEUTRAL = "#b4b3ad"     # baselines
 OUT_DIR = Path("docs/assets")
-BASELINE_REPORT = Path("results/vols/macro_lag_audit.json")
+BASELINE_REPORT = Path("results/vols/cm1_band.json")
 REPO_URL = "github.com/luca-feleppa/quantsys"
 
 # Per-language card copy. English is canonical, as for every doc in the repo.
@@ -68,14 +68,12 @@ COPY = {
 def read_numbers(report: dict, band: dict) -> dict:
     # The claim denominator is HAR-C refitted daily by WLS (FAM3 P1), not HAR-RV: the
     # pre-registered gate used HAR-RV. The card states the claim.
-    # The model is read on causal inputs (market series lagged one day).
-    if abs(band["nn_unlagged_qlike"] - report["metrics"]["nn"]["qlike"]) > 1e-5:
-        sys.exit(f"{BASELINE_REPORT}: not the model of the canonical report")
+    # Mean over the four disjoint 5-seed ensembles of CM1, macro at publication dates.
     return {
-        "nn": band["nn_vs_wls"]["qlike_a"],
-        "har_c": band["nn_vs_wls"]["qlike_b"],
+        "nn": sum(g["qlike_a"] for g in band["groups"]) / len(band["groups"]),
+        "har_c": band["groups"][0]["qlike_b"],
         "naive": report["metrics"]["naive"]["qlike"],
-        "delta_pct": (band["nn_vs_wls"]["ratio"] - 1.0) * 100.0,
+        "delta_pct": (band["ratio_mean"] - 1.0) * 100.0,
         "n": int(report["gate"]["n_obs"]),
     }
 
@@ -118,7 +116,7 @@ def draw_card(nums: dict, lang: str, size_px: tuple, n_members: int, out: Path) 
 
     # Right half: the headline number, with its qualifier attached rather than in a footnote.
     # U+2212 (minus sign) instead of the hyphen a format spec emits: it reads as a number, not a dash.
-    headline = f"{nums['delta_pct']:+.2f}%".replace("-", "−")
+    headline = f"{nums['delta_pct']:+.1f}%".replace("-", "−")
     fig.text(0.62, 0.50, headline, color=HIGHLIGHT, fontsize=56, fontweight="bold",
              va="center", ha="left")
     fig.text(0.62, 0.385, c["claim_label"], color=INK, fontsize=18, va="top", linespacing=1.35)

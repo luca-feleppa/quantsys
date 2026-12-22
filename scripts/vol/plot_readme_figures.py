@@ -2,8 +2,8 @@
 
   docs/assets/qlike_comparison.png  <- results/vols/qlike_report_{interval}_test_{arch}.json
       (written by scripts/vol/dev_vols_qlike.py): naive, HAR-RV, HAR-C, NN test QLIKE;
-      NN on causal inputs and
-      HAR-C refitted daily by WLS come from results/vols/macro_lag_audit.json.
+      NN (mean of the four 5-seed ensembles, macro at publication dates) and
+      HAR-C refitted daily by WLS come from results/vols/cm1_band.json.
   docs/assets/rv_pred_vs_actual.png <- results/vols/vols_predictions_{interval}_test_{arch}.parquet
       (written by scripts/vol/export_vols_predictions.py): realized vs predicted RV with the
       q10-q90 band, on the last `--window` bars of the test split (fixed rule, not a chosen window).
@@ -143,10 +143,8 @@ def main():
     n_members = len(list(model_dir.glob("best_model_[0-9]*.pt"))) if model_dir.is_dir() else 0
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    audit = json.loads(Path("results/vols/macro_lag_audit.json").read_text(encoding="utf-8"))["band"]["test"]
-    if abs(audit["nn_unlagged_qlike"] - report["metrics"]["nn"]["qlike"]) > 1e-5:
-        sys.exit("macro_lag_audit.json: not the model of the canonical report")
-    plot_qlike(report, audit["nn_vs_wls"], n_members, OUT_DIR / "qlike_comparison.png")
+    g = json.loads(Path("results/vols/cm1_band.json").read_text(encoding="utf-8"))["band"]["test"]["groups"]
+    plot_qlike(report, {"qlike_a": sum(x["qlike_a"] for x in g) / len(g), "qlike_b": g[0]["qlike_b"]}, n_members, OUT_DIR / "qlike_comparison.png")
     plot_rv(pd.read_parquet(preds_path), args.window, horizon, OUT_DIR / "rv_pred_vs_actual.png")
     print(f"written {OUT_DIR / 'qlike_comparison.png'} and {OUT_DIR / 'rv_pred_vs_actual.png'}")
 

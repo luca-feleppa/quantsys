@@ -65,9 +65,9 @@ VERDICT_LABEL = {"it": {"PASS": "PASS", "FAIL": "FAIL", "NESSUNA CONCLUSIONE": "
 HERO_GATE_REPORT = "results/vols/qlike_report_1h_test.json"
 HERO_CLAIM_REPORTS = {"val": "results/vols/qlike_report_1h_val_canonical_1h_vols.json",
                       "test": "results/vols/qlike_report_1h_test_canonical_1h_vols.json"}
-# The claim since 2026-12-22: the canonical model on market series lagged one day, against
-# HAR-C refitted every day by WLS (FAM3 P1).
-HERO_BASELINE_REPORT = "results/vols/macro_lag_audit.json"
+# The claim since 2026-12-23 (gate CM1): the recipe retrained on macro at publication dates, mean over
+# four disjoint 5-seed ensembles, against HAR-C refitted every day by WLS (FAM3 P1).
+HERO_BASELINE_REPORT = "results/vols/cm1_band.json"
 OPEN_STATES = {"aperto", "in-attesa-campione"}
 VERDICT_CLASS = {"PASS": "ok", "FAIL": "no", "NESSUNA CONCLUSIONE": "mid"}
 
@@ -373,8 +373,7 @@ def md(s: str) -> str:
 def hero_facts(reports: dict) -> dict:
     # headline numbers, all read from the judges' reports: the June gate record (against
     # HAR-RV, the pre-registered denominator) and the current claim (against the HAR-C
-    # refitted daily by WLS, on both splits). The claim band is 1 − NN/baseline. The audit
-    # must have started from the canonical report's model.
+    # refitted daily by WLS, on both splits): 1 − mean ratio over the four 5-seed ensembles.
     g = reports[HERO_GATE_REPORT]["gate"]
     out = {"gate_verdict": g["verdict"], "gate_edge_pct": (1.0 - g["nn_vs_har_ratio"]) * 100.0,
            "gate_n": g["n_obs"]}
@@ -383,11 +382,10 @@ def hero_facts(reports: dict) -> dict:
         if r.get("provenance", {}).get("matches") is not True:
             raise RegistrySchemaError(f"{rel}: provenance.matches non e' true, il claim non e' verificabile")
         band = reports[HERO_BASELINE_REPORT]["band"][split]
-        nn, harc = band["nn_vs_wls"]["qlike_a"], band["nn_vs_wls"]["qlike_b"]
-        if abs(band["nn_unlagged_qlike"] - r["metrics"]["nn"]["qlike"]) > 1e-5:
-            raise RegistrySchemaError(f"{HERO_BASELINE_REPORT}: il modello non e' quello di {rel}")
-        out[f"{split}_edge_pct"] = (1.0 - nn / harc) * 100.0
-        out[f"{split}_nn"], out[f"{split}_harc"] = nn, harc
+        out[f"{split}_edge_pct"] = (1.0 - band["ratio_mean"]) * 100.0
+        out[f"{split}_lo"], out[f"{split}_hi"] = (1.0 - band["ratio_max"]) * 100.0, (1.0 - band["ratio_min"]) * 100.0
+        out[f"{split}_nn"] = sum(g["qlike_a"] for g in band["groups"]) / len(band["groups"])
+        out[f"{split}_harc"] = band["groups"][0]["qlike_b"]
         out[f"{split}_naive"] = r["metrics"]["naive"]["qlike"]
         out[f"{split}_n"] = r["gate"]["n_obs"]
     return out
@@ -414,11 +412,13 @@ without a positive answer.
   </div>
   <div class="card">
     <h3>Current claim, against a daily-refitted HAR-C</h3>
-    <div class="big">−{h["test_edge_pct"]:.2f}%</div>
+    <div class="big">−{h["test_edge_pct"]:.1f}%</div>
     <p>QLIKE against the <b>strongest</b> baseline tested, a jump-robust HAR refitted every day by
-    weighted least squares: −{h["val_edge_pct"]:.2f}% on val, −{h["test_edge_pct"]:.2f}% on test.
+    weighted least squares. Mean over four independent 5-seed trainings:
+    −{h["test_edge_pct"]:.1f}% on test (from −{h["test_lo"]:.1f}% to −{h["test_hi"]:.1f}%), −{h["val_edge_pct"]:.1f}% on val
+    (from −{h["val_lo"]:.1f}% to −{h["val_hi"]:.1f}%).
     Test split: model <b>{h["test_nn"]:.3f}</b>, HAR-C <b>{h["test_harc"]:.3f}</b>, naive persistence <b>{h["test_naive"]:.3f}</b>. Lower is better.
-    Read from a reproducible model/dataset pair.</p>
+    Macro inputs enter only after their publication.</p>
   </div>
   <div class="card">
     <h3>Directional line</h3>
@@ -429,10 +429,10 @@ without a positive answer.
   </div>
 </div>
 
-<p>This project's thesis is not the positive result: it is the <b>method</b>. A single PASS
+<p>This project's thesis is not the positive result: it is the <b>method</b>. Two PASSes
 on a variance target, surrounded by an extensive corpus of failures <i>pre-registered before
-running</i>, says far more than an isolated PASS — because the threshold existed before the
-number, and the negative results are written up with the same care as the positive one.</p>
+running</i>, say far more than an isolated PASS — because the threshold existed before the
+number, and the negative results are written up with the same care as the positive ones.</p>
 """.strip()
     return f"""
 <div class="warn">
@@ -452,12 +452,13 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
   </div>
   <div class="card">
     <h3>Claim attuale, contro HAR-C ristimato ogni giorno</h3>
-    <div class="big">−{h["test_edge_pct"]:.2f}%</div>
+    <div class="big">−{h["test_edge_pct"]:.1f}%</div>
     <p>QLIKE contro la baseline <b>più forte</b> fra quelle provate, un HAR jump-robust ristimato
-    ogni giorno ai minimi quadrati pesati: −{h["val_edge_pct"]:.2f}% su val,
-    −{h["test_edge_pct"]:.2f}% su test. Split di test: modello <b>{h["test_nn"]:.3f}</b>,
+    ogni giorno ai minimi quadrati pesati. Media di quattro addestramenti indipendenti da 5 semi:
+    −{h["test_edge_pct"]:.1f}% su test (da −{h["test_lo"]:.1f}% a −{h["test_hi"]:.1f}%), −{h["val_edge_pct"]:.1f}% su val
+    (da −{h["val_lo"]:.1f}% a −{h["val_hi"]:.1f}%). Split di test: modello <b>{h["test_nn"]:.3f}</b>,
     HAR-C <b>{h["test_harc"]:.3f}</b>, persistenza ingenua <b>{h["test_naive"]:.3f}</b>. Più basso è
-    meglio. Letto da una coppia modello/dataset riproducibile.</p>
+    meglio. Gli ingressi macro entrano solo dopo la pubblicazione.</p>
   </div>
   <div class="card">
     <h3>Linea direzionale</h3>
@@ -468,11 +469,11 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
   </div>
 </div>
 
-<p>La tesi di questo progetto non è il risultato positivo: è il <b>metodo</b>. Un singolo
-PASS su un target di varianza, circondato da un corpus esteso di fallimenti
-<i>pre-registrati prima di girare</i>, dice molto di più di un PASS isolato — perché
+<p>La tesi di questo progetto non è il risultato positivo: è il <b>metodo</b>. Due
+PASS su un target di varianza, circondati da un corpus esteso di fallimenti
+<i>pre-registrati prima di girare</i>, dicono molto di più di un PASS isolato — perché
 la soglia esisteva prima del numero, e i risultati negativi sono scritti con la stessa
-cura di quello positivo.</p>
+cura di quelli positivi.</p>
 """.strip()
 
 
@@ -1038,7 +1039,7 @@ PAGE_CHROME = {
     "it": {"title": "QUANTSYS — motore predittivo su BTC/USDT",
            "desc": "Come funziona un motore predittivo su BTC/USDT, e la storia completa di cosa e' stato provato e com'e' andata.",
            "og_title": "QUANTSYS — previsione di volatilità su BTC/USDT",
-           "og_desc": ("Una rete neurale batte un HAR-C ristimato ogni giorno del {edge:.2f}% in QLIKE out-of-sample sulla "
+           "og_desc": ("Una rete neurale batte un HAR-C ristimato ogni giorno del {edge:.1f}% in QLIKE out-of-sample sulla "
                        "varianza delle prossime 30 ore (n = {n:,}). Gate pre-registrati, e il "
                        "registro completo dei risultati negativi."),
            "og_alt": ("Errore di previsione QLIKE sul test split: rete neurale {nn:.3f}, "
@@ -1056,7 +1057,7 @@ PAGE_CHROME = {
     "en": {"title": "QUANTSYS — a forecasting engine on BTC/USDT",
            "desc": "How a BTC/USDT forecasting engine works, and the full record of what was tried and how it went.",
            "og_title": "QUANTSYS — volatility forecasting on BTC/USDT",
-           "og_desc": ("A neural network beats a daily-refitted HAR-C by {edge:.2f}% in out-of-sample QLIKE on the "
+           "og_desc": ("A neural network beats a daily-refitted HAR-C by {edge:.1f}% in out-of-sample QLIKE on the "
                        "variance of the next 30 hours (n = {n:,}). Pre-registered gates, and the "
                        "full record of the negative results."),
            "og_alt": ("QLIKE forecast loss on the test split: neural network {nn:.3f}, "

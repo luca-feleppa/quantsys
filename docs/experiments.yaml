@@ -500,6 +500,57 @@ experiments:
     teoria: "12.3"
     data_state: report-su-disco
 
+  - id: cm1
+    name: {it: "CM1 — la ricetta canonica riaddestrata su macro pubblicate, con 20 semi",
+           en: "CM1 — the canonical recipe retrained on published macro, with 20 seeds"}
+    line: vol-1h
+    scope: metodo
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-23}
+    question: {it: "Il vantaggio pubblicato regge senza dati macro in anticipo e senza dipendere da un solo sorteggio di semi? E le 90 macro servono?",
+               en: "Does the published edge hold without early macro data and without relying on a single draw of seeds? And do the 90 macro inputs help?"}
+    prior: {it: "Il claim resta ~90%; utilità delle macro non dimostrata ~75%.", en: "The claim stands ~90%; usefulness of macro not shown ~75%."}
+    lever: {it: "macro alle date di pubblicazione; 4 ensemble disgiunti da 5 semi; braccio senza macro", en: "macro at publication dates; 4 disjoint 5-seed ensembles; an arm without macro"}
+    threshold: {it: "claim ritirato se un rapporto medio supera 0.95; macro utili se p ≤ 0.05 sul test", en: "claim withdrawn if a mean ratio exceeds 0.95; macro useful if p ≤ 0.05 on test"}
+    split: test
+    verdict: PASS
+    numbers:
+      source: results/vols/cm1_band.json
+      keys:
+        - {label: {it: "rapporto medio su val", en: "mean ratio on val"}, path: band.val.ratio_mean}
+        - {label: {it: "rapporto medio su test", en: "mean ratio on test"}, path: band.test.ratio_mean}
+        - {label: {it: "caso peggiore su test", en: "worst case on test"}, path: band.test.ratio_max}
+    consequence: {it: "La banda pubblicata diventa la **media di quattro ensemble**. Le 90 macro **non sono dimostrate utili** sul test (rapporto 0.978, p 0.37): il prossimo dataset si costruisce senza.",
+                  en: "The published band becomes the **mean of four ensembles**. The 90 macro inputs are **not shown to help** on test (ratio 0.978, p 0.37): the next dataset is built without them."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
+  - id: tab1
+    name: {it: "TAB1 — un modello ad alberi eguaglia o batte la rete a 30 ore?",
+           en: "TAB1 — does a tree model match or beat the network at 30 hours?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-23}
+    question: {it: "Un boosting di alberi, addestrato in un minuto su CPU e senza macro, vale quanto la rete? E la media dei due fa meglio?",
+               en: "Is tree boosting, trained in a minute on a CPU without macro, as good as the network? And does averaging the two do better?"}
+    prior: {it: "PASS ~8%, alberi equivalenti ~40%.", en: "PASS ~8%, trees equivalent ~40%."}
+    lever: {it: "alberi sul rapporto fra varianza e HAR-C, con devianza gamma", en: "trees on the ratio of variance to HAR-C, gamma deviance"}
+    threshold: {it: "test: rapporto con la rete ≤ 0.95 e significativo con Holm su 3", en: "test: ratio to the network ≤ 0.95 and significant with Holm over 3"}
+    split: test
+    verdict: PASS
+    numbers:
+      source: results/vols/tab1_test.json
+      keys:
+        - {label: {it: "media contro rete", en: "average vs network"}, path: G3.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: G3.p_one_sided}
+        - {label: {it: "soli alberi contro rete", en: "trees alone vs network"}, path: G2.ratio}
+        - {label: {it: "media contro HAR-C giornaliero", en: "average vs daily HAR-C"}, path: G3.vs_wls.ratio}
+    consequence: {it: "La **media rete-alberi** è il candidato per il campione riservato, non una promozione: p 0.0162 contro una soglia di 0.0167, su un test già letto da altri gate. I soli alberi eguagliano la rete.",
+                  en: "The **network-tree average** is the candidate for the reserved sample, not a promotion: p 0.0162 against a threshold of 0.0167, on a test already read by other gates. Trees alone match the network."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   # ─────────────────────── short-vol arm ───────────────────────
   - id: gate-v1-shortvol
     name: {it: "Gate v1 — la regola di ingresso monetizza il premio di rischio?",

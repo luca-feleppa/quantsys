@@ -6,6 +6,14 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-23 — CM1: il claim regge; TAB1: PASS
+
+- **CM1:** riaddestrata la ricetta canonica su macro alle date di pubblicazione, 20 semi. Contro l'HAR-C giornaliero la media è −21.0% su test (da −18.8% a −24.5%) e −18.8% su val. Le 90 macro non sono dimostrate utili (0.978, p 0.37).
+- **TAB1:** gli alberi su CPU eguagliano la rete (0.972 su test); la media dei due la batte (0.934, p 0.0162, soglia 0.0167). Candidato per il campione riservato, nessuna promozione.
+- Sito, figure e anteprime leggono ora la banda da `results/vols/cm1_band.json`.
+
+---
+
 ## 2026-12-22 — Le macro FRED si usano dalla data di pubblicazione
 
 - **Difetto:** il ritardo si contava dal primo giorno del periodo, quindi 34 colonne macro su 90 erano visibili prima dell'uscita (fino a ~3 mesi). La banda pubblicata contiene ancora questo difetto: la riesprime CM1.
