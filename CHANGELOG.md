@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — The directional backtest read the regime of the hour in progress (1-minute only)
+
+`03_backtest.py` joined regimes on the start-of-hour label: a 1-minute bar saw up to 59 minutes of the future. The regime is now used from the next hour on (`align_regimes`). At 1 hour the result is identical (6486 bars of 6486). The regime-gated 1-minute tests had already failed despite this advantage: the verdicts stand. Also, the live candle refresh covers the whole gap since the last candle, not only 48 hours (not yet on the VPS).
+
+---
+
 ## 2026-12-22 — HV1 closed: the daily HMM does not improve 4-hour variance
 
 Two pre-registered tests, both FAIL on the 2025-26 test: against HAR 0.990 (t −0.73), against an HAR with the same inputs 0.998 (t −0.77). The gain seen on val 2024 came from the inputs, not from the regime state. Card `hv1`.

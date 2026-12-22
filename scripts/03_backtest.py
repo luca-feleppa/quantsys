@@ -129,6 +129,22 @@ def run_stress_scenario(scenario_name, fee_mult, slip_mult, cfg_backtest, cfg_ri
     }
 
 
+# Dominant regime known when each decision bar closes. A regime row is labelled with the start
+# of its hour but contains the whole hour, so it can be used only from the next one on. At 1h
+# this is the same-label row; at 1m, joining on the label showed up to 59 minutes of the future.
+def align_regimes(regime: pd.Series, t_eval, bar_minutes: int) -> np.ndarray:
+    def ns(x):
+        x = pd.DatetimeIndex(pd.to_datetime(x))
+        return (x.tz_convert("UTC").tz_localize(None) if x.tz is not None else x).as_unit("ns")
+    known = regime.copy()
+    known.index = ns(known.index) + pd.Timedelta(hours=1)
+    known = known.sort_index()
+    pos = known.index.searchsorted(ns(t_eval) + pd.Timedelta(minutes=bar_minutes), side="right") - 1
+    if (pos < 0).any():
+        raise ValueError("decision bars before the first regime row")
+    return known.to_numpy()[pos]
+
+
 # Entry point — batch inference, backtest loop, stress tests and dashboard export.
 def main():
     cfg  = load_config("config/default.yaml")
@@ -523,31 +539,12 @@ def main():
         if reg_path.exists():
             df_reg = pd.read_parquet(reg_path)
             if "regime_dominant" in df_reg.columns:
-                # normalize index/timestamp to UTC ns-naive for merge_asof.
                 if not isinstance(df_reg.index, pd.DatetimeIndex):
                     tcol = next((c for c in ("open_time", "timestamp", "date")
                                  if c in df_reg.columns), None)
                     if tcol is not None:
-                        df_reg = df_reg.set_index(pd.to_datetime(df_reg[tcol])).sort_index()
-                df_reg = df_reg.sort_index()
-                def _to_ns_naive(s):
-                    s = pd.to_datetime(s)
-                    if getattr(s, "tz", None) is not None:
-                        s = s.tz_convert("UTC").tz_localize(None)
-                    return s.astype("datetime64[ns]")
-                df_reg.index = _to_ns_naive(df_reg.index)
-                t_step = _to_ns_naive(pd.Index(pd.to_datetime(t_eval)))
-                df_step = pd.DataFrame({"_t": t_step})
-                merged = pd.merge_asof(
-                    df_step.sort_values("_t"),
-                    df_reg[["regime_dominant"]].reset_index().rename(
-                        columns={df_reg.index.name or "index": "_t"}
-                    ),
-                    on="_t", direction="backward",
-                )
-                regimes = merged["regime_dominant"].to_numpy()
-                order = np.argsort(np.argsort(t_step.values))
-                btc_regime_per_step = regimes[order].astype(np.int64)
+                        df_reg = df_reg.set_index(pd.to_datetime(df_reg[tcol]))
+                btc_regime_per_step = align_regimes(df_reg["regime_dominant"], t_eval, interval_minutes).astype(np.int64)
                 _counts = {int(k): int(v) for k, v in
                            pd.Series(btc_regime_per_step).value_counts().sort_index().items()}
                 log.info(f"RegimeMarkovBTC allineato a t_{_split}: distribuzione {_counts}")

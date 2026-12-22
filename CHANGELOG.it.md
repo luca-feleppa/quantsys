@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — Il backtest direzionale leggeva il regime dell'ora in corso (solo a 1 minuto)
+
+`03_backtest.py` univa i regimi sull'etichetta di inizio ora: una barra a 1 minuto vedeva fino a 59 minuti di futuro. Ora il regime si usa dall'ora successiva (`align_regimes`). A 1 ora il risultato è identico (6486 barre su 6486). I test a 1 minuto filtrati per regime erano già falliti pur avendo questo vantaggio: i verdetti restano. Inoltre il refresh live delle candele copre tutto il buco dall'ultima candela, non solo 48 ore (non ancora sul VPS).
+
+---
+
 ## 2026-12-22 — HV1 chiuso: l'HMM giornaliero non migliora la varianza a 4 ore
 
 Due test pre-registrati, entrambi FAIL sul test 2025-26: contro l'HAR 0.990 (t −0.73), contro un HAR con gli stessi ingressi 0.998 (t −0.77). Il guadagno visto su val 2024 veniva dagli ingressi, non dallo stato di regime. Scheda `hv1`.
