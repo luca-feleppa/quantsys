@@ -133,7 +133,7 @@ La pipeline scarica e prepara i dati prima del training. Per il primo avvio lasc
 | `scripts/01_download_data.py` | download completo candele Binance + funding, rebuild dataset npz |
 | `scripts/01_update_data.py` | aggiornamento incrementale delle candele a oggi, poi **rebuild** di feature + npz con **re-fit dello scaler** e riscrittura del `PipelineState` |
 | `scripts/01_update_data.py --candles-only` | estende **solo** `data/raw_candles.parquet` e si ferma: nessuno scaler, nessun npz, nessuno state. Da usare quando i modelli a valle sono **congelati** e serve solo la storia OHLCV fresca |
-| `scripts/01b_download_macro.py` | macro FRED/yFinance + walk-forward regime `RegimeMarkovBTC` (clock orario; **~3h su 7 anni**, circa 3 minuti con `macro.regime_fit_backend: "numba"`: `THEORY.it.md` §4) |
+| `scripts/01b_download_macro.py` | macro FRED/yFinance + walk-forward regime `RegimeMarkovBTC` (clock orario; **~3h su 7 anni**, circa 3-5 minuti con `macro.regime_fit_backend: "numba"`, l'impostazione attuale: `THEORY.it.md` §4) |
 
 **Modalità di `01b_download_macro.py`** (mutuamente esclusive; senza flag = pipeline completa):
 
@@ -142,7 +142,7 @@ La pipeline scarica e prepara i dati prima del training. Per il primo avvio lasc
 | `--regime-only` | rigenera SOLO `regime_probs.parquet` + `regime_hmm.pkl` + `regime_wf_checkpoint.pkl` (salta macro/normalizer/npz; il costo resta il walk-forward) |
 | `--regime-incremental` | **(B7)** appende dal checkpoint le sole barre nuove: 0-1 fit MLE, minuti. `regime_hmm.pkl` NON viene aggiornato (solo il full rebuild rifà il fit finale full-sample) |
 | `--regime-bootstrap-checkpoint` | ricostruzione una-tantum del checkpoint da pkl+parquet esistenti, con golden test integrato (replay vs parquet, fail-fast) |
-| `--skip-regime` | pipeline macro completa lasciando il regime detector **INTATTO** — il full rebuild rimappa gli indici dei regimi: da evitare a esperimenti aperti (le barre nuove si appendono con `--regime-incremental`) |
+| `--skip-regime` | pipeline macro completa lasciando il regime detector **INTATTO** — il full rebuild con `statsmodels` rimappa gli indici dei regimi: da evitare a esperimenti aperti (le barre nuove si appendono con `--regime-incremental`) |
 
 **Dati prodotti:** `data/raw_candles.parquet` = candele 1h 2019→oggi (~65k barre); `data/funding_rate.parquet` = funding completo dal lancio perp 2019-09-10; `data/macro_*.parquet` = FRED/yFinance; `data/regime_probs.parquet` = probabilità regime (index orario UTC); `data/features.parquet` + `data/lstm_dataset.npz` = feature normalizzate e finestre `X/y` per il training (104 canoniche = 86 dinamiche + 18 strutturali; `X_train ≈ (51k, 120, 104)`). ⚠ `lstm_dataset.npz` è **grande (~3 GB) e rigenerabile** da `01_download_data.py`: se assente, rigeneralo prima di train/judge.
 
@@ -281,7 +281,7 @@ Report in `results/vols/`. ⚠ **NO backtest trading sui modelli vol** (`03_back
 
 ### 4.4 Short-vol arm & IVS relative-value (linea vol monetizzazione)
 
-Script di ricerca GPU-free in `scripts/vol/`, **da lanciare dalla root**: famiglia `short_vol_*` (sim offline del forward test, backtest storico FHS-GJR-GARCH 2019→2026, robustness del premio VRP, decomposizione per regime/anno) e coppia `ivs_scout.py`/`ivs_rv_backtest.py` (smile Deribit + reversione dei residui). **Stato:** short-vol = edge VRP strutturale CONFERMATO sul backtest storico, ma il gate vero è il **forward test live** di `04b` (gate v1 n=20 **FAIL 0/3** il 2026-07-18; gate successivi in accumulo — soglie e contatori in `STATUS.md`); IVS relative-value = **KILL net-of-cost** (vivrebbe solo da market-maker). Ruolo e flag di ogni script: `scripts/README.it.md`.
+Script di ricerca GPU-free in `scripts/vol/`, **da lanciare dalla root**: famiglia `short_vol_*` (sim offline del forward test, backtest storico FHS-GJR-GARCH 2019→2026, robustness del premio VRP, decomposizione per regime/anno) e coppia `ivs_scout.py`/`ivs_rv_backtest.py` (smile Deribit + reversione dei residui). **Stato:** short-vol = VRP positivo ma debole sul backtest storico (errata 2026-12-22, `THEORY.it.md` §12.2); il gate vero è il **forward test live** di `04b` (gate v1 n=20 **FAIL 0/3** il 2026-07-18; gate successivi in accumulo — soglie e contatori in `STATUS.md`); IVS relative-value = **KILL net-of-cost** (vivrebbe solo da market-maker). Ruolo e flag di ogni script: `scripts/README.it.md`.
 
 ---
 

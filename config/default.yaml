@@ -46,11 +46,11 @@ macro:
   #     parameter re-estimation frequency changes (a slow process by nature).
   hmm_burn_in_days: 30
   hmm_retrain_days: 90
-  # IT: motore della stima nella ricostruzione completa. "numba" = EM compilato, ~3 min contro
-  #     ~3h, etichette ordinate per varianza; il file ottenuto non e' identico a quello attuale.
-  # EN: fitting engine of the full rebuild. "numba" = compiled EM, ~3 min vs ~3h, labels ordered
-  #     by variance; the resulting file is not identical to the current one.
-  regime_fit_backend: "statsmodels"
+  # IT: motore della stima nella ricostruzione completa. "numba" = EM compilato, ~3-5 min contro
+  #     ~3h, etichette ordinate per varianza. Il file di produzione e' "numba" dal 2026-12-22.
+  # EN: fitting engine of the full rebuild. "numba" = compiled EM, ~3-5 min vs ~3h, labels ordered
+  #     by variance. The production file is "numba" since 2026-12-22.
+  regime_fit_backend: "numba"
 
 # IT: Feature engineering — volume profile, lag, fractional diff, orizzonte target.
 # EN: Feature engineering — volume profile, lags, fractional diff, target horizon.

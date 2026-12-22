@@ -133,7 +133,7 @@ The pipeline downloads and prepares data before training. On first run let `run_
 | `scripts/01_download_data.py` | full Binance candles + funding download, npz dataset rebuild |
 | `scripts/01_update_data.py` | incremental candle update to today, then feature + npz **rebuild** with **scaler refit** and `PipelineState` rewrite |
 | `scripts/01_update_data.py --candles-only` | extends **only** `data/raw_candles.parquet` and stops: no scaler, no npz, no state. Use it when downstream models are **frozen** and only fresh OHLCV history is needed |
-| `scripts/01b_download_macro.py` | FRED/yFinance macro + `RegimeMarkovBTC` regime walk-forward (hourly clock; **~3h over 7 years**, about 3 minutes with `macro.regime_fit_backend: "numba"`: `THEORY.md` §4) |
+| `scripts/01b_download_macro.py` | FRED/yFinance macro + `RegimeMarkovBTC` regime walk-forward (hourly clock; **~3h over 7 years**, about 3-5 minutes with `macro.regime_fit_backend: "numba"`, the current setting: `THEORY.md` §4) |
 
 **`01b_download_macro.py` modes** (mutually exclusive; no flag = full pipeline):
 
@@ -142,7 +142,7 @@ The pipeline downloads and prepares data before training. On first run let `run_
 | `--regime-only` | regenerates ONLY `regime_probs.parquet` + `regime_hmm.pkl` + `regime_wf_checkpoint.pkl` (skips macro/normalizer/npz; the walk-forward remains the cost) |
 | `--regime-incremental` | **(B7)** appends new bars only, from the checkpoint: 0-1 MLE fits, minutes. `regime_hmm.pkl` is NOT updated (only a full rebuild redoes the final full-sample fit) |
 | `--regime-bootstrap-checkpoint` | one-off checkpoint rebuild from existing pkl+parquet, with a built-in golden test (replay vs parquet, fail-fast) |
-| `--skip-regime` | full macro pipeline leaving the regime detector **UNTOUCHED** — a full rebuild remaps regime indices: avoid while experiments are open (new bars are appended via `--regime-incremental`) |
+| `--skip-regime` | full macro pipeline leaving the regime detector **UNTOUCHED** — a full rebuild with `statsmodels` remaps regime indices: avoid while experiments are open (new bars are appended via `--regime-incremental`) |
 
 **Produced data:** `data/raw_candles.parquet` = 1h candles 2019→today (~65k bars); `data/funding_rate.parquet` = full funding since the 2019-09-10 perp launch; `data/macro_*.parquet` = FRED/yFinance; `data/regime_probs.parquet` = regime probabilities (hourly UTC index); `data/features.parquet` + `data/lstm_dataset.npz` = normalized features and `X/y` windows for training (104 canonical = 86 dynamic + 18 structural; `X_train ≈ (51k, 120, 104)`). ⚠ `lstm_dataset.npz` is **large (~3 GB) and regenerable** from `01_download_data.py`: if missing, regenerate it before train/judge.
 
@@ -281,7 +281,7 @@ Reports in `results/vols/`. ⚠ **NO trading backtest on vol models** (`03_backt
 
 ### 4.4 Short-vol arm & IVS relative-value (vol monetization line)
 
-GPU-free research scripts in `scripts/vol/`, **to be launched from the root**: the `short_vol_*` family (offline forward-test sim, 2019→2026 FHS-GJR-GARCH historical backtest, VRP premium robustness, regime/year decomposition) and the `ivs_scout.py`/`ivs_rv_backtest.py` pair (Deribit smile + residual reversion). **Status:** short-vol = structural VRP edge CONFIRMED on the historical backtest, but the real gate is `04b`'s **live forward test** (gate v1 n=20 **FAILED 0/3** on 2026-07-18; later gates accumulating — thresholds and counters in `STATUS.md`); IVS relative-value = **net-of-cost KILL** (would only live as a market-maker). Each script's role and flags: `scripts/README.md`.
+GPU-free research scripts in `scripts/vol/`, **to be launched from the root**: the `short_vol_*` family (offline forward-test sim, 2019→2026 FHS-GJR-GARCH historical backtest, VRP premium robustness, regime/year decomposition) and the `ivs_scout.py`/`ivs_rv_backtest.py` pair (Deribit smile + residual reversion). **Status:** short-vol = VRP positive but weak on the historical backtest (erratum 2026-12-22, `THEORY.md` §12.2); the real gate is `04b`'s **live forward test** (gate v1 n=20 **FAILED 0/3** on 2026-07-18; later gates accumulating — thresholds and counters in `STATUS.md`); IVS relative-value = **net-of-cost KILL** (would only live as a market-maker). Each script's role and flags: `scripts/README.md`.
 
 ---
 

@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — File dei regimi rigenerato; corrette due affermazioni pubblicate sullo short-vol
+
+**Regimi:** `data/regime_probs.parquet` ricostruito con la stima compilata; ora le etichette sono ordinate per volatilità a ogni ristima (0 bassa, 1 media, 2 alta). Prima un'etichetta cambiava significato fra una ristima e l'altra. Il modello di volatilità non riceve i regimi in ingresso, quindi le sue previsioni non cambiano. **Errata:** «l'edge short-vol è Trending-driven» è ritirato; nel backtest 2019-2026 due premi simulati erano artefatti e portavano 12.0 dei 19.6 BTC, quindi il premio è positivo ma circa il 60-80% più piccolo di quanto pubblicato. `THEORY.it.md` §4 e §12.2.
+
+---
+
 ## 2026-12-22 — Stima dei regimi compilata, opzionale: 3 ore diventano circa 3 minuti
 
 Nuova dipendenza `numba` e nuova opzione `macro.regime_fit_backend` (default invariato). Stesso regime del file attuale nel 99.1% delle ore; l'unico blocco che differisce è uno in cui il file attuale aveva uno stato collassato. Gli stati sono ordinati per varianza, mentre nel file attuale un'etichetta cambia significato fra una ristima e l'altra. `THEORY.it.md` §4, `tests/test_markov_nb.py`.

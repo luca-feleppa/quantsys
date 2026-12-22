@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — Regime file regenerated; two published short-vol statements corrected
+
+**Regimes:** `data/regime_probs.parquet` rebuilt with the compiled fit; labels are now ordered by volatility at every refit (0 low, 1 middle, 2 high). Before, a label changed meaning between refits. The volatility model does not use regimes as inputs, so its forecasts do not change. **Errata:** "the short-vol edge is Trending-driven" is withdrawn; in the 2019-2026 backtest two simulated premiums were artifacts and supplied 12.0 of 19.6 BTC, so the premium is positive but roughly 60-80% smaller than published. `THEORY.md` §4 and §12.2.
+
+---
+
 ## 2026-12-22 — Compiled regime fit, optional: 3 hours become about 3 minutes
 
 New dependency `numba` and new option `macro.regime_fit_backend` (default unchanged). Same regime as the stored file in 99.1% of hours; the only block that differs is one where the stored file had a collapsed state. States are ordered by variance, whereas in the stored file a label changes meaning between refits. `THEORY.md` §4, `tests/test_markov_nb.py`.
