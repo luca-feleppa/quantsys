@@ -18,8 +18,9 @@ import dir1_models as DM  # noqa: E402
 def test_preregistered_constants():
     assert DF.HORIZONS == (15, 30, 60) and (DF.TICK, DF.HMM_DAYS, DF.HMM_K, DF.ANCHOR_SKIP) == (15, 180, 3, 60)
     assert (J.COST, J.MAKER, J.TOP_Q, J.GATE_T, J.GATE_GROSS_BPS) == (10e-4, 4e-4, 0.95, 2.0, 4.0)
-    assert (J.M_FAMILY, J.ALPHA, J.MIN_TRADES, J.NW_LAG, J.PLANT_IC) == (15, 0.05, 200, 5, 0.03)
-    assert len(J.RULES) * len(J.HZ) == J.M_FAMILY and DM.COST == J.COST and len(DM.SEEDS) == 5
+    assert (J.M_FAMILY, J.ALPHA, J.MIN_TRADES, J.NW_LAG, J.PLANT_IC) == (21, 0.05, 200, 5, 0.03)
+    assert (J.VOL_TRAIN, J.VOL_TRADE, J.H_MIN) == (40e-4, 83e-4, 30)
+    assert len(J.EVERY) == len(set(J.EVERY)) == J.M_FAMILY and DM.COST == J.COST and len(DM.SEEDS) == 5
     assert J.SPLIT["val"][2:] == ("2024-01-01", "2025-01-01") and J.SPLIT["test"][2:] == ("2025-01-01", "2026-10-22")
 
 
@@ -100,9 +101,22 @@ def test_threshold_uses_the_holdout_and_the_forecast_vol():
     assert pos.tolist() == [1, 0, -1]                                  # same score, low forecast vol: no trade
 
 
-def test_holm_over_fifteen():
-    p = {f"r{k}": 1.0 for k in range(15)}
-    assert not any(J.holm({**p, "r0": 0.0034}).values()) and J.holm({**p, "r0": 0.0033})["r0"]
+def test_holm_over_the_whole_family():
+    p = {k: 1.0 for k in J.EVERY}
+    assert not any(J.holm({**p, "M1_15": 0.0024}).values()) and J.holm({**p, "M1_15": 0.0023})["M1_15"]
+
+
+def test_specialist_trades_always_and_only_in_high_volatility():
+    n = 400
+    g = np.random.default_rng(0)
+    p = object.__new__(J.Panel)
+    p.sig, z = g.uniform(20e-4, 150e-4, (n, 3)), g.normal(size=n)
+    p.f, p.ret = pd.DataFrame({"vwap_rome_z": z}), -np.sign(z)[:, None] * p.sig   # pure reversal
+    p.both, p.out = np.arange(300), np.arange(300, n)
+    pos, s, note = J.specialist(p, "H3", 2)
+    on = p.sig[p.out, 2] >= 83e-4
+    assert note == "reversal" and np.array_equal(pos != 0, on) and np.array_equal(np.isfinite(s), on)
+    assert np.array_equal(pos[on], -np.sign(z[p.out][on]))
 
 
 def test_stage_order(tmp_path, monkeypatch):

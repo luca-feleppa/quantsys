@@ -2,7 +2,9 @@
 #   controls   planted signal (IC 0.03) recovered by M1 and M2; placebo with random signs.
 #              The planted check is read at 15 min, the horizon with enough power for it.
 #   val        2024: gate IC t >= 2 and gross gain >= 4 bps per trade; secondary readings
-#   test       2025-01 -> 2026-10-21, only rules that passed val; Holm over 15, fixed
+#   test       2025-01 -> 2026-10-21, only rules that passed val; Holm over 21, fixed
+# H1-H3 (amendment 1) are specialists: trained on moments with forecast vol >= 40 bps, they
+# trade always and only when it is >= 83 bps, where a 57.5% hit rate pays the cost.
 import argparse
 import json
 import sys
@@ -18,12 +20,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 import dir1_features as DF  # noqa: E402
 import dir1_models as DM  # noqa: E402
 
-HZ, RULES = DF.HORIZONS, ("M1", "M2", "M3", "V1", "V2")
+HZ, RULES = DF.HORIZONS, ("M1", "M2", "M3", "V1", "V2", "H1", "H2", "H3")
 SPLIT = {"val": ("2020-07-01", "2023-07-01", "2024-01-01", "2025-01-01"),        # fit | hold | out | end
          "test": ("2020-07-01", "2024-01-01", "2025-01-01", "2026-10-22")}
 EMBARGO = pd.Timedelta(days=1)
 COST, MAKER, TOP_Q, GATE_T, GATE_GROSS_BPS = 10e-4, 4e-4, 0.95, 2.0, 4.0
-M_FAMILY, ALPHA, MIN_TRADES, NW_LAG, PLANT_IC = 15, 0.05, 200, 5, 0.03
+VOL_TRAIN, VOL_TRADE, H_MIN = 40e-4, 83e-4, 30
+EVERY = [f"{r}_{h}" for r in RULES for h in HZ if r[0] != "H" or h >= H_MIN]
+M_FAMILY, ALPHA, MIN_TRADES, NW_LAG, PLANT_IC = 21, 0.05, 200, 5, 0.03
 STATES = ["hmm_low", "hmm_mid", "hmm_high"]
 OUT = Path("results/vols")
 
@@ -144,6 +148,26 @@ def band_position(p: Panel, k: int, j: int):
     return raw * sign, z * sign, "continuation" if sign > 0 else "reversal"
 
 
+# Direction only where the forecast vol can pay for it. Scores outside those ticks are NaN,
+# so the IC is measured on them alone.
+def specialist(p: Panel, rule: str, j: int):
+    on = p.sig[p.out, j] >= VOL_TRADE
+    if rule == "H3":
+        z, big = p.f["vwap_rome_z"].values, p.both[p.sig[p.both, j] >= VOL_TRADE]
+        sign = float(np.sign(np.nansum(np.sign(z[big]) * p.ret[big, j])))
+        s, note = sign * z[p.out], "continuation" if sign > 0 else "reversal"
+    else:
+        fit, hold = (r[p.sig[r, j] >= VOL_TRAIN] for r in (p.fit, p.hold))
+        if rule == "H1":
+            o, note = DM.fit_gbm(p.Xh, p.Xo, p.y[:, [j]], fit, hold, p.out, leaf=1000)[1:]
+            s = o[:, 0]
+        else:
+            th, to = (DM.Tape(p.minute, p.i, X, p.y, p.sig, p.dev) for X in (p.Xh, p.Xo))
+            o, note = DM.fit_net("M2", th, to, fit, hold, p.out)[1:]
+            s = o[:, j]
+    return np.where(on, np.sign(s), 0.0), np.where(on, s, np.nan), note
+
+
 def judge_rules(p: Panel, wanted) -> dict:
     res, io = {}, p.idx[p.out]
     for rule in [r for r in RULES if any(x.startswith(r) for x in wanted)]:
@@ -155,6 +179,8 @@ def judge_rules(p: Panel, wanted) -> dict:
                 continue
             if rule[0] == "M":
                 pos, s = model_position(sh[:, j], so[:, j], p.sig[p.hold, j], p.sig[p.out, j]), so[:, j]
+            elif rule[0] == "H":
+                pos, s, note = specialist(p, rule, j)
             else:
                 pos, s, note = band_position(p, int(rule[1]), j)
                 pos, s = pos[p.out], s[p.out]
@@ -261,18 +287,17 @@ def main() -> int:
         raise SystemExit("the controls failed: no conclusion")
     if stage == "test" and not before["advanced"]:
         raise SystemExit("no rule passed val: the test is not read")
-    everything = [f"{r}_{h}" for r in RULES for h in HZ]
     p = Panel("test" if stage == "test" else "val")
     if stage == "controls":
         res = controls(p)
     elif stage == "val":
-        r = judge_rules(p, everything)
+        r = judge_rules(p, EVERY)
         adv = [k for k, v in r.items() if v["ic"]["t"] >= GATE_T and v["trade"]["gross_bps"] >= GATE_GROSS_BPS]
         res = {"verdict": "ADVANCE" if adv else "FAIL", "advanced": adv, "rules": r,
                "readings": {"denoising": read_denoising(p), "regimes": read_regimes(p), "groups_ridge": read_groups(p)}}
     else:
         r = judge_rules(p, before["advanced"])
-        sig = holm({k: (r[k]["trade"]["p"] if k in r else 1.0) for k in everything})
+        sig = holm({k: (r[k]["trade"]["p"] if k in r else 1.0) for k in EVERY})
         ok = [k for k, v in r.items() if sig[k] and v["trade"]["net_t"] > 0 and v["ic"]["ic"] > 0 and v["trade"]["trades"] >= MIN_TRADES]
         res = {"verdict": "PASS" if ok else "FAIL", "passed": ok, "rules": r, "holm": sig}
     report(stage).write_text(json.dumps(res, indent=2), encoding="utf-8")

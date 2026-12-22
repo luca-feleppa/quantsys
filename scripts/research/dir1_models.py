@@ -136,9 +136,9 @@ def fit_net(name, tape_h, tape_o, fit, hold, rows_out, seeds=SEEDS):
 
 
 # M1: one boosting model per horizon.
-def fit_gbm(Xh, Xo, y, fit, hold, rows_out, max_iter=400):
+def fit_gbm(Xh, Xo, y, fit, hold, rows_out, max_iter=400, leaf=2000):
     from sklearn.ensemble import HistGradientBoostingRegressor         # noqa: PLC0415
-    kw = dict(learning_rate=0.02, max_leaf_nodes=31, min_samples_leaf=2000, l2_regularization=10.0, max_features=0.5,
+    kw = dict(learning_rate=0.02, max_leaf_nodes=31, min_samples_leaf=leaf, l2_regularization=10.0, max_features=0.5,
               early_stopping=False, random_state=42)
     h_out, r_out, its, both = [], [], [], np.concatenate([fit, hold])
     for k in range(y.shape[1]):
