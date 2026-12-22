@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.241, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T20:58:04Z">
+<meta property="article:modified_time" content="2026-12-22T21:20:04Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.60% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-22 20:58 UTC · commit 280a624
+  <p class="stamp">build 2026-12-22 21:20 UTC · commit 799533b
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -235,7 +235,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 28 esperimenti registrati — 28 chiusi e 0 ancora
+<p>Su 29 esperimenti registrati — 29 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -243,17 +243,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">7</div>
-    <p>su 28 esperimenti chiusi · esito «PASS»</p>
+    <p>su 29 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">17</div>
-    <p>su 28 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">18</div>
+    <p>su 29 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 28 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 29 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -385,6 +385,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3</p>
   <dl><dt>Domanda</dt><dd>A un minuto l&#x27;effetto previsto era ~1.5 bps contro ~26 bps di costo. Salendo a un&#x27;ora il rendimento atteso cresce di un ordine di grandezza: emerge la skill?</dd><dt>Prior dichiarato</dt><dd>Favorevole: se il vincolo erano i costi, rimuoverli doveva bastare.</dd><dt>Leva</dt><dd>risoluzione della barra, 1m → 1h</dd><dt>Soglia</dt><dd>gate pre-registrato a due livelli di costo</dd><dt>Conseguenza</dt><dd>Il muro dei costi <b>cade davvero</b>, e la skill direzionale <b>non emerge lo stesso</b>: il vincolo non erano i costi. Chiude il filone «stesso metodo, altro timeframe». La linea direzionale sopravvive come controllo negativo — serve a dimostrare che l&#x27;apparato di misura funziona anche quando il segnale non c&#x27;è.</dd></dl>
   <div class="nums"><span>gate <b>fallito 4/4 a entrambi i livelli di costo</b></span><span>muro dei costi <b>effettivamente sfondato</b></span><div class="prov">scritti a mano, veri al 2026-06-10</div></div>
+</div>
+<div class="exp no">
+  <h3>DIR1 — la direzione è prevedibile quando la volatilità può pagarla?</h3>
+  <p class="meta">Linea direzionale (controllo negativo) · esiste un segnale? · pre-reg 2026-12-22 → chiuso 2026-12-22 · split test
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3</p>
+  <dl><dt>Domanda</dt><dd>VWAP ancorato, denoising causale, regimi ristimati ogni giorno e volatilità prevista come filtro: a 15, 30 o 60 minuti c&#x27;è un segnale che resta dopo 10 bps di costi?</dd><dt>Prior dichiarato</dt><dd>Segnale statistico ~60%, guadagno netto ~3-4%.</dd><dt>Leva</dt><dd>21 regole dichiarate insieme: alberi, reti, bande VWAP, specialisti ad alta volatilità</dd><dt>Soglia</dt><dd>val: t dell&#x27;IC ≥ 2 e lordo ≥ 4 bps; test: netto positivo e significativo con Holm su 21</dd><dt>Conseguenza</dt><dd>La direzione <b>si prevede, ma poco</b>: la skill si ripete fuori campione e rende circa 4 bps lordi contro 10 di costo. Le bande VWAP e il denoising non aggiungono nulla ai ritardi grezzi.</dd></dl>
+  <div class="nums"><span>IC sul test <b>0.0429</b></span><span>t dell&#x27;IC <b>2.2477</b></span><span>lordo per trade (bps) <b>4.1486</b></span><span>t del netto a 10 bps <b>-2.3064</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">
   <h3>Gate v1 — la regola di ingresso monetizza il premio di rischio?</h3>

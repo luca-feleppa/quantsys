@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.241, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T20:58:04Z">
+<meta property="article:modified_time" content="2026-12-22T21:20:04Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats a daily-refitted HAR-C by 21.60% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486). Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-12-22 20:58 UTC · commit 280a624
+  <p class="stamp">build 2026-12-22 21:20 UTC · commit 799533b
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -229,24 +229,24 @@ care as the positive one. A documented failure is what stops you from trying the
 again in six months having forgotten why it was abandoned.</li>
 </ol>
 
-<p>Across 28 registered experiments — 28 closed and 0
+<p>Across 29 registered experiments — 29 closed and 0
 still open, spread over 4 research lines — the outcomes distribute like this:</p>
 
 <div class="grid">
   <div class="card">
     <h3>threshold passed</h3>
     <div class="big ok">7</div>
-    <p>of 28 closed experiments · outcome «PASS»</p>
+    <p>of 29 closed experiments · outcome «PASS»</p>
   </div>
   <div class="card">
     <h3>threshold missed</h3>
-    <div class="big no">17</div>
-    <p>of 28 closed experiments · outcome «FAIL»</p>
+    <div class="big no">18</div>
+    <p>of 29 closed experiments · outcome «FAIL»</p>
   </div>
   <div class="card">
     <h3>measurement inconclusive</h3>
     <div class="big mid">4</div>
-    <p>of 28 closed experiments · outcome «NO CONCLUSION»</p>
+    <p>of 29 closed experiments · outcome «NO CONCLUSION»</p>
   </div>
 </div>
 
@@ -377,6 +377,13 @@ prior was falsified <i>in its direction</i>, that is said explicitly.</p>
   · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3</p>
   <dl><dt>Question</dt><dd>At one minute the predicted effect was ~1.5 bps against ~26 bps of cost. At one hour the expected return grows an order of magnitude: does skill emerge?</dd><dt>Declared prior</dt><dd>Favourable: if costs were the constraint, removing them should suffice.</dd><dt>Lever</dt><dd>bar resolution, 1m → 1h</dd><dt>Threshold</dt><dd>pre-registered gate at two cost levels</dd><dt>Consequence</dt><dd>The cost wall <b>does fall</b>, and directional skill <b>still fails to emerge</b>: costs were not the constraint. Closes the «same method, different timeframe» line. The directional line survives as a negative control — it shows the measuring apparatus works even when there is no signal.</dd></dl>
   <div class="nums"><span>gate <b>failed 4/4 at both cost levels</b></span><span>cost wall <b>actually broken through</b></span><div class="prov">hand-written, true as of 2026-06-10</div></div>
+</div>
+<div class="exp no">
+  <h3>DIR1 — is direction predictable when volatility can pay for it?</h3>
+  <p class="meta">Directional line (negative control) · is there a signal? · pre-reg 2026-12-22 → closed 2026-12-22 · split test
+  · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3</p>
+  <dl><dt>Question</dt><dd>Anchored VWAP, causal denoising, regimes refitted daily and forecast volatility as a filter: at 15, 30 or 60 minutes, is there a signal left after 10 bps of costs?</dd><dt>Declared prior</dt><dd>Statistical signal ~60%, net gain ~3-4%.</dd><dt>Lever</dt><dd>21 rules declared together: trees, networks, VWAP bands, high-volatility specialists</dd><dt>Threshold</dt><dd>val: IC t ≥ 2 and gross ≥ 4 bps; test: net positive and significant with Holm over 21</dd><dt>Consequence</dt><dd>Direction <b>is predictable, but barely</b>: the skill repeats out of sample and earns about 4 bps gross against a cost of 10. VWAP bands and denoising add nothing to the raw lags.</dd></dl>
+  <div class="nums"><span>IC on test <b>0.0429</b></span><span>IC t <b>2.2477</b></span><span>gross per trade (bps) <b>4.1486</b></span><span>net t at 10 bps <b>-2.3064</b></span><div class="prov">read from the judges' report at this build</div></div>
 </div>
 <div class="exp no">
   <h3>Gate v1 — does the entry rule monetize the risk premium?</h3>

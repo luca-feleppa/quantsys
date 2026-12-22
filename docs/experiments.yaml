@@ -449,6 +449,32 @@ experiments:
     teoria: "12.3"
     data_state: riproducibile
 
+  - id: dir1
+    name: {it: "DIR1 — la direzione è prevedibile quando la volatilità può pagarla?",
+           en: "DIR1 — is direction predictable when volatility can pay for it?"}
+    line: direzionale
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "VWAP ancorato, denoising causale, regimi ristimati ogni giorno e volatilità prevista come filtro: a 15, 30 o 60 minuti c'è un segnale che resta dopo 10 bps di costi?",
+               en: "Anchored VWAP, causal denoising, regimes refitted daily and forecast volatility as a filter: at 15, 30 or 60 minutes, is there a signal left after 10 bps of costs?"}
+    prior: {it: "Segnale statistico ~60%, guadagno netto ~3-4%.", en: "Statistical signal ~60%, net gain ~3-4%."}
+    lever: {it: "21 regole dichiarate insieme: alberi, reti, bande VWAP, specialisti ad alta volatilità", en: "21 rules declared together: trees, networks, VWAP bands, high-volatility specialists"}
+    threshold: {it: "val: t dell'IC ≥ 2 e lordo ≥ 4 bps; test: netto positivo e significativo con Holm su 21", en: "val: IC t ≥ 2 and gross ≥ 4 bps; test: net positive and significant with Holm over 21"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/dir1v2_test.json
+      keys:
+        - {label: {it: "IC sul test", en: "IC on test"}, path: rules.H2_60.ic.ic}
+        - {label: {it: "t dell'IC", en: "IC t"}, path: rules.H2_60.ic.t}
+        - {label: {it: "lordo per trade (bps)", en: "gross per trade (bps)"}, path: rules.H2_60.trade.gross_bps}
+        - {label: {it: "t del netto a 10 bps", en: "net t at 10 bps"}, path: rules.H2_60.trade.net_t}
+    consequence: {it: "La direzione **si prevede, ma poco**: la skill si ripete fuori campione e rende circa 4 bps lordi contro 10 di costo. Le bande VWAP e il denoising non aggiungono nulla ai ritardi grezzi.",
+                  en: "Direction **is predictable, but barely**: the skill repeats out of sample and earns about 4 bps gross against a cost of 10. VWAP bands and denoising add nothing to the raw lags."}
+    teoria: "12.3"
+    data_state: report-su-disco
+
   # ─────────────────────── short-vol arm ───────────────────────
   - id: gate-v1-shortvol
     name: {it: "Gate v1 — la regola di ingresso monetizza il premio di rischio?",

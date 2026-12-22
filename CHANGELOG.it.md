@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — DIR1 chiuso: la direzione intraday è prevedibile ma non paga i costi
+
+21 regole pre-registrate a 15, 30 e 60 minuti. Una passa la val: una GRU che opera solo quando la volatilità prevista è alta. Sul test (01/2025→10/2026) la skill si ripete (IC 0.043, t 2.25) e rende 4.15 bps lordi per trade contro 10 bps di costo: **FAIL**. Bande VWAP e denoising non aggiungono nulla; l'HMM giornaliero migliora la previsione di volatilità a 4 ore (esplorativo). `THEORY.it.md` §12.3, scheda `dir1`.
+
+---
+
 ## 2026-12-22 — File dei regimi rigenerato; corrette due affermazioni pubblicate sullo short-vol
 
 **Regimi:** `data/regime_probs.parquet` ricostruito con la stima compilata; ora le etichette sono ordinate per volatilità a ogni ristima (0 bassa, 1 media, 2 alta). Prima un'etichetta cambiava significato fra una ristima e l'altra. Il modello di volatilità non riceve i regimi in ingresso, quindi le sue previsioni non cambiano. **Errata:** «l'edge short-vol è Trending-driven» è ritirato; nel backtest 2019-2026 due premi simulati erano artefatti e portavano 12.0 dei 19.6 BTC, quindi il premio è positivo ma circa il 60-80% più piccolo di quanto pubblicato. `THEORY.it.md` §4 e §12.2.

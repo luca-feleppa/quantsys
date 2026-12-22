@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — DIR1 closed: intraday direction is predictable but does not pay the costs
+
+21 pre-registered rules at 15, 30 and 60 minutes. One passes val: a GRU that trades only when forecast volatility is high. On the test (2025-01→2026-10) its skill repeats (IC 0.043, t 2.25) and it earns 4.15 bps gross per trade against a 10 bps cost: **FAIL**. VWAP bands and denoising add nothing; the daily HMM improves the 4-hour volatility forecast (exploratory). `THEORY.md` §12.3, card `dir1`.
+
+---
+
 ## 2026-12-22 — Regime file regenerated; two published short-vol statements corrected
 
 **Regimes:** `data/regime_probs.parquet` rebuilt with the compiled fit; labels are now ordered by volatility at every refit (0 low, 1 middle, 2 high). Before, a label changed meaning between refits. The volatility model does not use regimes as inputs, so its forecasts do not change. **Errata:** "the short-vol edge is Trending-driven" is withdrawn; in the 2019-2026 backtest two simulated premiums were artifacts and supplied 12.0 of 19.6 BTC, so the premium is positive but roughly 60-80% smaller than published. `THEORY.md` §4 and §12.2.
