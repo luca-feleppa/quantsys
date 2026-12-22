@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — Pricer limitato: il premio short-vol storico è in gran parte un errore del simulatore
+
+`quantsys/trading/option_pricing.py` prezza le opzioni inverse cambiando numerario: nessun premio può superare il nozionale e nessun trade è più escluso. Media dello straddle a VRP zero **0.0023** BTC (pubblicata: 0.0077), strangle 6% **0.0007** (0.0057). Contro 111 chain reali il simulatore sovrapprezza lo straddle del 24% e gli strangle di oltre 2 volte: quella media non è un premio di mercato. Alla vol implicita scambiata (697 giorni) lo straddle rende +0.0013 lordi e −0.0005 dopo i costi da taker. La consegna è ora alle 08:00 invece che alle 09:00. Rimosso `--mart-correct`. Ritirato anche «non filtrare per regime».
+
+---
+
 ## 2026-12-22 — DIR1 chiuso: la direzione intraday è prevedibile ma non paga i costi
 
 21 regole pre-registrate a 15, 30 e 60 minuti. Una passa la val: una GRU che opera solo quando la volatilità prevista è alta. Sul test (01/2025→10/2026) la skill si ripete (IC 0.043, t 2.25) e rende 4.15 bps lordi per trade contro 10 bps di costo: **FAIL**. Bande VWAP e denoising non aggiungono nulla; l'HMM giornaliero migliora la previsione di volatilità a 4 ore (esplorativo). `THEORY.it.md` §12.3, scheda `dir1`.

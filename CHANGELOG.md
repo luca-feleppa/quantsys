@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — A bounded pricer: the historical short-vol premium is mostly simulator bias
+
+`quantsys/trading/option_pricing.py` prices inverse options by change of numeraire: no premium can exceed the notional, and no trade is excluded any more. Straddle mean at zero VRP **0.0023** BTC (published: 0.0077), 6% strangle **0.0007** (0.0057). Against 111 real chains the simulator overprices the straddle by 24% and the strangles by more than 2×, so that mean is not a market premium. At the implied vol actually traded (697 days) the straddle earns +0.0013 gross and −0.0005 after taker costs. Delivery is now taken at 08:00 instead of 09:00. `--mart-correct` removed. Also withdrawn: "do not filter by regime".
+
+---
+
 ## 2026-12-22 — DIR1 closed: intraday direction is predictable but does not pay the costs
 
 21 pre-registered rules at 15, 30 and 60 minutes. One passes val: a GRU that trades only when forecast volatility is high. On the test (2025-01→2026-10) its skill repeats (IC 0.043, t 2.25) and it earns 4.15 bps gross per trade against a 10 bps cost: **FAIL**. VWAP bands and denoising add nothing; the daily HMM improves the 4-hour volatility forecast (exploratory). `THEORY.md` §12.3, card `dir1`.

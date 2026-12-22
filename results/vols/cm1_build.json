@@ -1,0 +1,8 @@
+{
+  "causal_train_share_at_clip": 0.02636152979624704,
+  "causal_val_share_at_clip": 0.004536965647220081,
+  "causal_test_share_at_clip": 0.0028334532497344706,
+  "none_train_share_at_clip": 0.0,
+  "none_val_share_at_clip": 0.0,
+  "none_test_share_at_clip": 0.0
+}

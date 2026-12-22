@@ -23,9 +23,10 @@ AFTER causal regime tagging: base × `--stress-haircut-mult` (default 2.5) on R2
 R0/R1 and n/d-regime trades (NaN: burn-in or past regime-series end) keep the base haircut. An
 explicit SENSITIVITY of the two headlines follows.
 
-⚠ LOAD-BEARING n=3 CAVEAT. Both the haircut LEVELS and the "VRP=0 ≈ sell at mark" equivalence rest
-on the single n=3 premium validation (candle↔chain overlap in `short_vol_premium_validate.py`): a
-small-sample ANCHOR holding up the ENTIRE net-of-bid PnL thesis, not an accessory check.
+⚠ "VRP=0 ≈ SELL AT MARK" DOES NOT HOLD (2026-12-22). It rested on n=3; over 111 expiries the simulated
+price is 1.24× the mark for the straddle and more than 2× for the strangles, and the measured half-spread
+is 6.9% and 18-20%. Levels here are therefore optimistic: read differences, not profits. The widened
+high-vol haircut is an assumption, and the sign of the high-vol bucket depends on it.
 
 Usage:  python scripts/vol/short_vol_regime_decomp.py [--vrp 0.0] [--stress-haircut-mult 2.5]
 """
@@ -48,7 +49,7 @@ REGIME = ROOT / "data" / "regime_probs.parquet"
 OUT = ROOT / "results" / "vols" / "short_vol_regime_decomp.json"
 
 REGIME_NAME = {0: "Low vol", 1: "Mid vol", 2: "High vol"}   # labels ordered by volatility in every refit block
-# BASE per-struct bid haircut (FHS-vs-mark validation, n=3 LOAD-BEARING on a calm 12-day window →
+# BASE per-struct bid haircut (first validation, n=3 on a calm 12-day window; n=111 gives 6.9% and 18-20% →
 # Quiet regime only); in Stress it is SCALED UP (--stress-haircut-mult), see pnl_series_regime.
 BID_HAIRCUT = {"straddle": 0.035, "strangle": 0.16}
 
@@ -130,7 +131,7 @@ def main():
         except Exception:
             pass
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vrp", type=float, default=0.0, help="VRP applicato (0 ≈ vendo al mark)")
+    ap.add_argument("--vrp", type=float, default=0.0, help="VRP applicato al premio simulato")
     ap.add_argument("--n-paths", type=int, default=50000)
     ap.add_argument("--refit-days", type=int, default=90)
     # FIX ③. Bid-haircut multiplier on Stress-regime (R2) trades ONLY: real bid-ask spread blows up
@@ -141,16 +142,14 @@ def main():
 
     configs = [("straddle", 0.0), ("strangle", 0.06), ("strangle", 0.08)]
     print("=== SHORT-VOL · DECOMPOSIZIONE REGIME/ANNO + EQUITY/DRAWDOWN (NET-of-bid) ===")
-    print(f"  VRP={args.vrp:.0%} (≈ vendo al mark) | haircut bid BASE: straddle {BID_HAIRCUT['straddle']:.1%}, "
+    print(f"  VRP={args.vrp:.0%} | haircut bid BASE: straddle {BID_HAIRCUT['straddle']:.1%}, "
           f"strangle {BID_HAIRCUT['strangle']:.1%} | Stress×{args.stress_haircut_mult:.2f} | n_paths={args.n_paths}")
-    # load-bearing n=3 caveat printed at run start (small-sample anchor holding the whole PnL thesis).
-    print("  ⚠ CAVEAT n=3 LOAD-BEARING: livelli haircut + equivalenza 'VRP=0 ≈ vendo al mark' poggiano")
-    print("    sull'UNICA validazione premio a n=3 (overlap candele↔chain, 12gg calmi) → ancora che regge")
-    print("    l'INTERA tesi PnL net-of-bid; l'haircut Stress è un'estrapolazione, NON un dato misurato.\n")
+    print("  ⚠ Livelli ottimistici: su 111 scadenze il premio simulato vale 1.24x il mark (straddle) e oltre 2x")
+    print("    (strangle). L'haircut allargato in alta vol e' un'ipotesi: il segno di quel gruppo ne dipende.\n")
 
     report = {"meta": {"vrp": args.vrp, "bid_haircut": BID_HAIRCUT,
                        "stress_haircut_mult": args.stress_haircut_mult,
-                       "caveat_n3": "haircut levels + VRP=0≈mark rest on the n=3 premium validation"},
+                       "caveat": "simulated premium is 1.24x (straddle) and >2x (strangle) the real mark, n=111"},
               "configs": [], "sensitivity": []}
     # causal GARCH series computed ONCE, reused by the 3 configs (A1).
     # One path set per seed, shared by every strike.
