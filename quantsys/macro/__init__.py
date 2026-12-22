@@ -325,6 +325,9 @@ def fetch_yfinance(tickers: dict, start: str = "2018-01-01") -> pd.DataFrame:
         else:
             clean_frames[k] = v
     df = pd.DataFrame(clean_frames)
+    # The close of day D exists only when D is over: index by availability date (D+1), as
+    # FRED series already are. Without it every bar of day D saw its own future close.
+    df.index = pd.to_datetime(df.index) + pd.Timedelta(days=RELEASE_LAG_DAYS["D"])
     df = df.reindex(idx).ffill()
     return df
 
