@@ -245,15 +245,44 @@ class DeribitTestnet:
         return float(res.get("size") or 0.0)
 
     # settlement-day delivery price (08:00 UTC) — None if not yet published.
+    def _delivery_scan(self, expiry_ms: int) -> tuple:
+        # (price, skipped) for one expiry, paging from the newest record back to the
+        # expiry date: a single 10-record page loses any expiry older than ~10 days.
+        # skipped=True only on PROOF that the testnet will never publish it: date
+        # absent from the covering pages while a LATER one is already published. The
+        # testnet does skip days (2026-10-11, 2026-11-29); without this the position
+        # waits forever and the forward test stops.
+        day = datetime.fromtimestamp(expiry_ms / 1000, timezone.utc).strftime("%Y-%m-%d")
+        later = False
+        for offset in range(0, 200, 10):
+            res = self.get("public/get_delivery_prices",
+                           {"index_name": "btc_usd", "count": 10, "offset": offset})
+            page = {str(rec["date"])[:10]: rec["delivery_price"] for rec in res.get("data", [])}
+            if day in page:
+                return float(page[day]), False
+            if not page:
+                return None, False
+            later = later or max(page) > day
+            if min(page) < day:
+                return None, later
+        return None, False
+
     def delivery_price(self, expiry_ms: int):
-        date = datetime.fromtimestamp(expiry_ms / 1000, timezone.utc).strftime("%d%b%y").upper()
-        res = self.get("public/get_delivery_prices",
-                       {"index_name": "btc_usd", "count": 10})
-        for rec in res.get("data", []):
-            d = pd.Timestamp(rec["date"]).strftime("%d%b%y").upper()
-            if d == date:
-                return float(rec["delivery_price"])
-        return None
+        return self._delivery_scan(expiry_ms)[0]
+
+    def delivery_skipped(self, expiry_ms: int) -> bool:
+        return self._delivery_scan(expiry_ms)[1]
+
+
+def mainnet_delivery_price(expiry_ms: int) -> float | None:
+    # production delivery price for an expiry the testnet skipped (public data).
+    from quantsys.data.deribit import delivery_key, fetch_delivery_prices  # noqa: PLC0415
+    key = delivery_key(pd.Timestamp(expiry_ms, unit="ms", tz="UTC"))
+    for offset in range(0, 200, 10):
+        page = fetch_delivery_prices(offset=offset)
+        if key in page or not page:
+            return page.get(key)
+    return None
 
 
 # VolForecaster PROMOTED to quantsys/model/vol_forecaster.py (C2 2ter
@@ -1230,6 +1259,15 @@ def maybe_settle(db: DeribitTestnet, pos: dict) -> bool:
     if time.time() * 1000 < pos["expiry_ms"]:
         return False
     dp = db.delivery_price(pos["expiry_ms"])
+    extra = {}
+    if dp is None and db.delivery_skipped(pos["expiry_ms"]):
+        # the substitution is declared in the record (normal records are unchanged):
+        # testnet and mainnet delivery can differ (0.5% on 2026-10-12).
+        dp = mainnet_delivery_price(pos["expiry_ms"])
+        if dp is not None:
+            extra["delivery_source"] = "mainnet_fallback"
+            log.warning("delivery price MAI pubblicato dal testnet per questa expiry — "
+                        "uso quello mainnet / never published by the testnet, using mainnet")
     if dp is None:
         log.info("expiry passata ma delivery price non ancora pubblicato — riprovo al prossimo tick")
         return False
@@ -1238,7 +1276,6 @@ def maybe_settle(db: DeribitTestnet, pos: dict) -> bool:
     amt = float(pos.get("amount", SIZE_CONTRACTS))
     payoff = abs(dp - pos["strike"]) / dp * amt
     premium = (pos["prem_call"] + pos["prem_put"]) * amt
-    extra = {}
     if pos.get("wings"):
         # iron butterfly (--adaptive): the LONG wings pay max(S−Kc,0)/S and
         # max(Kp−S,0)/S in BTC/contract and their premium was PAID. PnL is the short
@@ -1248,8 +1285,8 @@ def maybe_settle(db: DeribitTestnet, pos: dict) -> bool:
         kc, kp = pos["wing_strikes"]
         payoff_wings = (max(dp - kc, 0.0) + max(kp - dp, 0.0)) / dp * amt
         premium_wings = (pos["prem_wing_call"] + pos["prem_wing_put"]) * amt
-        extra = {"payoff_body_btc": payoff, "premium_body_btc": premium,
-                 "payoff_wings_btc": payoff_wings, "premium_wings_btc": premium_wings}
+        extra |= {"payoff_body_btc": payoff, "premium_body_btc": premium,
+                  "payoff_wings_btc": payoff_wings, "premium_wings_btc": premium_wings}
         payoff = payoff - payoff_wings
         premium = premium - premium_wings
     pnl = pos["side"] * (payoff - premium) - pos["fee_btc"]

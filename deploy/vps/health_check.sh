@@ -65,6 +65,19 @@ fresh "$ROOT/data/deribit_trades/*.parquet" 60 "Trades recorder (deribit_trades)
 # EN: 04b appends one forecast per hourly tick: 130' threshold = tolerates ONE
 #     failed tick (next-tick retry) without false WARNs.
 fresh "$ROOT/results/vol_paper/forecasts.parquet" 130 "Vol-paper 04b (forecasts)"
+# Fresh forecasts do NOT prove the forward test is advancing: a position past its
+# expiry and never settled blocks every new entry while forecasts keep flowing
+# (2026-10-11 -> 2026-12-22, 72 days unnoticed). Threshold 30h: a delivery price
+# the testnet skips is only provable once the next day's one is published.
+exp_ms=$(grep -o '"expiry_ms": *[0-9]*' "$ROOT/results/vol_paper/position.json" 2>/dev/null | tr -dc '0-9')
+if [ -n "$exp_ms" ]; then
+    late_h=$(( ($(date +%s) - exp_ms / 1000) / 3600 ))
+    if [ "$late_h" -gt 30 ]; then
+        warn "Vol-paper 04b: posizione SCADUTA da ${late_h}h e non regolata / position EXPIRED ${late_h}h ago, not settled"
+    else
+        pass "Vol-paper 04b: posizione non scaduta o in regolamento / position live or settling"
+    fi
+fi
 
 # IT: 3) disco e RAM (warn oltre 80% disco; RAM solo informativa).
 # EN: 3) disk and RAM (warn above 80% disk; RAM informational only).

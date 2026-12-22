@@ -184,6 +184,18 @@ def heartbeat(stale_hours: float) -> bool:
             ok = False
         else:
             log.info(f"HEARTBEAT {name}: fresco/fresh ({age_h:.1f}h)")
+    # fresh forecasts do not prove settlements advance: an expired, never-settled
+    # position blocks every new entry (72 days unnoticed from 2026-10-11).
+    pos_file = VP_STAGING / "position.json"
+    if pos_file.exists():
+        expiry = pd.Timestamp(json.loads(pos_file.read_text(encoding="utf-8"))["expiry_ms"],
+                              unit="ms", tz="UTC")
+        late_h = (now - expiry).total_seconds() / 3600
+        if late_h > 30:
+            log.warning(f"HEARTBEAT Vol-paper 04b: posizione SCADUTA da {late_h:.0f}h e non "
+                        f"regolata — forward test FERMO / position EXPIRED {late_h:.0f}h ago, "
+                        f"not settled — forward test STUCK")
+            ok = False
     return ok
 
 
