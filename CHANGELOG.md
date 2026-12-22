@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — HV1 closed: the daily HMM does not improve 4-hour variance
+
+Two pre-registered tests, both FAIL on the 2025-26 test: against HAR 0.990 (t −0.73), against an HAR with the same inputs 0.998 (t −0.77). The gain seen on val 2024 came from the inputs, not from the regime state. Card `hv1`.
+
+---
+
 ## 2026-12-22 — A bounded pricer: the historical short-vol premium is mostly simulator bias
 
 `quantsys/trading/option_pricing.py` prices inverse options by change of numeraire: no premium can exceed the notional, and no trade is excluded any more. Straddle mean at zero VRP **0.0023** BTC (published: 0.0077), 6% strangle **0.0007** (0.0057). Against 111 real chains the simulator overprices the straddle by 24% and the strangles by more than 2×, so that mean is not a market premium. At the implied vol actually traded (697 days) the straddle earns +0.0013 gross and −0.0005 after taker costs. Delivery is now taken at 08:00 instead of 09:00. `--mart-correct` removed. Also withdrawn: "do not filter by regime".

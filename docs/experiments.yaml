@@ -475,6 +475,31 @@ experiments:
     teoria: "12.3"
     data_state: report-su-disco
 
+  - id: hv1
+    name: {it: "HV1 — il regime ristimato ogni giorno aiuta la varianza a 4 ore?",
+           en: "HV1 — does the daily-refitted regime help 4-hour variance?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Il guadagno del 3% visto in modo esplorativo su val si ripete sul test? E viene dallo stato di regime o dai suoi ingressi?",
+               en: "Does the 3% gain seen as an exploratory reading on val repeat on test? And does it come from the regime state or from its inputs?"}
+    prior: {it: "Conferma ~75%, contributo dello stato ~30%.", en: "Confirmation ~75%, contribution of the state ~30%."}
+    lever: {it: "previsione dell'HMM come regressore in più", en: "HMM forecast as an extra regressor"}
+    threshold: {it: "test: significativo con Holm su 2; adozione solo con rapporto ≤ 0.95", en: "test: significant with Holm over 2; adoption only with a ratio ≤ 0.95"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/hv1_test.json
+      keys:
+        - {label: {it: "HAR + HMM contro HAR", en: "HAR + HMM vs HAR"}, path: T1.ratio}
+        - {label: {it: "t", en: "t"}, path: T1.t}
+        - {label: {it: "contro HAR con gli stessi ingressi", en: "vs HAR with the same inputs"}, path: T2.ratio}
+    consequence: {it: "Il regime **non aggiunge informazione** oltre alle variabili da cui è stimato. Gli stessi ingressi messi nell'HAR danno il 3.2%, sotto la soglia di materialità.",
+                  en: "The regime **adds no information** beyond the variables it is estimated from. The same inputs inside HAR give 3.2%, below the materiality threshold."}
+    teoria: "12.3"
+    data_state: report-su-disco
+
   # ─────────────────────── short-vol arm ───────────────────────
   - id: gate-v1-shortvol
     name: {it: "Gate v1 — la regola di ingresso monetizza il premio di rischio?",

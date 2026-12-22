@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — HV1 chiuso: l'HMM giornaliero non migliora la varianza a 4 ore
+
+Due test pre-registrati, entrambi FAIL sul test 2025-26: contro l'HAR 0.990 (t −0.73), contro un HAR con gli stessi ingressi 0.998 (t −0.77). Il guadagno visto su val 2024 veniva dagli ingressi, non dallo stato di regime. Scheda `hv1`.
+
+---
+
 ## 2026-12-22 — Pricer limitato: il premio short-vol storico è in gran parte un errore del simulatore
 
 `quantsys/trading/option_pricing.py` prezza le opzioni inverse cambiando numerario: nessun premio può superare il nozionale e nessun trade è più escluso. Media dello straddle a VRP zero **0.0023** BTC (pubblicata: 0.0077), strangle 6% **0.0007** (0.0057). Contro 111 chain reali il simulatore sovrapprezza lo straddle del 24% e gli strangle di oltre 2 volte: quella media non è un premio di mercato. Alla vol implicita scambiata (697 giorni) lo straddle rende +0.0013 lordi e −0.0005 dopo i costi da taker. La consegna è ora alle 08:00 invece che alle 09:00. Rimosso `--mart-correct`. Ritirato anche «non filtrare per regime».
