@@ -224,11 +224,11 @@ def usable(rule: str, sound) -> bool:
 def read_denoising(p: Panel) -> dict:
     from scipy import stats                                            # noqa: PLC0415
     io, res, pv = p.idx[p.out], {}, {}
-    raw = DM.fit_ridge(np.column_stack([p.lags, p.col(["ret_"])]), p.y, p.fit, p.hold, p.out)
+    raw = DM.fit_ridge(p.lags, p.y, p.fit, p.hold, p.out)
     u = lambda v: (v - v.mean()) / (v.std() + 1e-12)                   # noqa: E731
     for name, pre in (("scaled_pca", None), ("cross_pca", ["pca_"]), ("haar", ["haar_"])):
         for j, h in enumerate(HZ):
-            Z = DM.scaled_pca(p.lags, p.y[:, j], p.both) if pre is None else p.col(pre)
+            Z = DM.scaled_pca(p.lags, p.y[:, j], p.fit) if pre is None else p.col(pre)
             s = DM.fit_ridge(Z, p.y[:, [j]], p.fit, p.hold, p.out)[:, 0]
             y = np.clip(p.y[p.out, j], -DM.CLIP, DM.CLIP)
             t = nw_t(daily((u(s) - u(raw[:, j])) * u(y), io))
@@ -290,9 +290,10 @@ def main() -> int:
     if prev and not report(prev).exists():
         raise SystemExit(f"run {prev} first")
     before = json.loads(report(prev).read_text(encoding="utf-8")) if prev else {}
-    if stage == "test" and not before["advanced"]:
+    if stage == "test" and not before.get("advanced"):
         raise SystemExit("no rule passed val: the test is not read")
     p = Panel("test" if stage == "test" else "val")
+    report(stage).write_text(json.dumps({"verdict": "STARTED"}), encoding="utf-8")   # one reading, even if interrupted
     if stage == "controls":
         res = controls(p)
     elif stage == "val":
