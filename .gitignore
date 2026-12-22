@@ -117,3 +117,4 @@ yarn-error.log*
 
 # IT: file temporaneo messaggi di commit / EN: temp commit-message file
 .commit_msg.tmp
+.venv-ttm/

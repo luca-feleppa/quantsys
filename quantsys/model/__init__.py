@@ -155,8 +155,13 @@ _quantile_tensor_cache: dict = {}
 # Pinball loss for quantile regression, with optional sample_weights.
 def quantile_loss(y: torch.Tensor, quantile_preds: torch.Tensor,
                   quantiles: list = None,
-                  sample_weights: torch.Tensor = None) -> torch.Tensor:
+                  sample_weights: torch.Tensor = None,
+                  median_scale: float = None) -> torch.Tensor:
     """Pinball loss for quantile regression.
+
+    median_scale (FAM3 P3, None = off): target IQR. The median term becomes the QLIKE of
+    exp(q50) in raw units, e^d - d - 1 with d = (y - q50)*IQR capped at 5; the scaler
+    center cancels. The other quantiles keep the pinball.
 
     sample_weights: (B,) per-sample weights proportional to |target|.
     If None, all samples have equal weight (previous behaviour).
@@ -170,6 +175,10 @@ def quantile_loss(y: torch.Tensor, quantile_preds: torch.Tensor,
         _quantile_tensor_cache[cache_key] = qs
     errors = y.unsqueeze(1) - quantile_preds          # (B, Q)
     loss   = torch.where(errors >= 0, qs * errors, (qs - 1) * errors)
+    if median_scale is not None:
+        k = quantiles.index(0.5)
+        d = (errors[:, k:k + 1] * median_scale).clamp(max=5.0)
+        loss = torch.cat([loss[:, :k], torch.expm1(d) - d, loss[:, k + 1:]], dim=1)
     if sample_weights is not None:
         # Broadcast (B,) → (B, 1) over quantile axis.
         loss = loss * sample_weights.unsqueeze(1)

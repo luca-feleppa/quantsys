@@ -172,7 +172,8 @@ def run_train(model, loader, opt, scaler, sched, device, use_amp, has_macro,
               mixup_alpha: float = 0.0,
               crps_distill_weight: float = 0.0,
               use_regime_gate: bool = False,
-              attn_entropy_lambda: float = 0.0):
+              attn_entropy_lambda: float = 0.0,
+              median_scale: float = None):
     """Training with asymmetric loss + auxiliary CRPS + distillation + direction-value loss.
 
     If use_distillation=True, the dataloader carries soft labels as extra
@@ -260,7 +261,7 @@ def run_train(model, loader, opt, scaler, sched, device, use_amp, has_macro,
             if model.loss_type == "quantile":
                 quantile_preds = out[0]
                 main_loss = quantile_loss(yb, quantile_preds,
-                                         sample_weights=sw_batch)
+                                         sample_weights=sw_batch, median_scale=median_scale)
             else:
                 mu, log_s2, log_nu = out[0], out[1], out[2]
                 main_loss = student_t_nll(yb, mu, log_s2, log_nu,
@@ -361,7 +362,7 @@ def run_train(model, loader, opt, scaler, sched, device, use_amp, has_macro,
 
 # one eval epoch — symmetric NLL + collect mu/sigma/nu for the metrics
 def run_eval(model, loader, device, has_macro, full_metrics: bool = False,
-             use_regime_gate: bool = False):
+             use_regime_gate: bool = False, median_scale: float = None):
     """Validation with standard symmetric loss for comparability across runs.
 
     Returns (loss, mu_arr, y_arr, metrics, sigma_arr, nu_arr).
@@ -396,7 +397,7 @@ def run_eval(model, loader, device, has_macro, full_metrics: bool = False,
 
             if loss_type == "quantile":
                 quantile_preds = out[0]
-                total += quantile_loss(yb, quantile_preds).item()
+                total += quantile_loss(yb, quantile_preds, median_scale=median_scale).item()
                 mu_batch = quantile_preds[:, 2]  # q50 as point estimate
                 iqr = (quantile_preds[:, 3] - quantile_preds[:, 1]).abs()  # proxy for sigma
                 sigs.append(iqr.cpu().numpy())
@@ -795,6 +796,11 @@ def main():
     # opt-in: whole dataset resident on the GPU (about 3.3 GB at 1h, T=120).
     if os.environ.get("QUANTSYS_GPU_DATA") == "1" and device.type == "cuda" and not use_distillation:
         _ev = lambda x, xm, y, g: [x, *([xm] if has_macro else []), y, *g]  # noqa: E731
+        # Accumulated micro-batches are merged into one: all losses are batch means, so the
+        # gradient is the same with half the steps. With fused AdamW below: 17.0 -> 7.7 s
+        # per epoch measured on the RTX 2070.
+        _bs_train *= tcfg.get("gradient_accumulation_steps", 1)
+        tcfg["batch_size"], tcfg["gradient_accumulation_steps"] = _bs_train, 1
         train_dl = DeviceBatches(_tr_tensors, _bs_train, True, device)
         val_dl   = DeviceBatches(_ev(X_vl, Xm_vl if has_macro else None, y_vl, _g_vl), _bs_eval, False, device)
         test_dl  = DeviceBatches(_ev(X_te, Xm_te if has_macro else None, y_te, _g_te), _bs_eval, False, device)
@@ -906,6 +912,17 @@ def main():
         f"Dataset: X_train={tuple(X_tr.shape)} ({ram_gb:.1f} GB)  "
         f"{n_batches} batch/epoca  ETA ~{eta_min:.0f} min/epoca"
     )
+
+    # FAM3 P3 - inert unless model.median_loss = "qlike": training and early stopping use
+    # the QLIKE of the median forecast. The scale comes from the state of this run's dataset.
+    _median_scale = None
+    if mcfg.get("median_loss", "pinball") == "qlike":
+        if mcfg.get("loss_type") != "quantile" or cfg["features"].get("target_type") != "log_rv":
+            raise ValueError("model.median_loss=qlike needs loss_type=quantile and target_type=log_rv")
+        from quantsys.utils import PipelineState
+        _ps0 = PipelineState.load(str(out_dir / "pipeline_state.pkl"))
+        _median_scale = float(_ps0.scaler.scale_[_ps0.scale_cols.index("target_ret")])
+        log.info(f"median_loss=qlike: target scale {_median_scale:.4f}")
 
     n_ensemble = tcfg.get("n_ensemble", 1)
     if distill_args.n_ensemble is not None:
@@ -1131,7 +1148,8 @@ def main():
                                  "name": "heads"})
             log.info(f"  LR discriminato heads transferite: lr={tcfg['learning_rate']*_heads_lr_factor:.2e} "
                      f"per i primi {_heads_warmup_epochs} epoche, poi {tcfg['learning_rate']:.2e}")
-        _opt = torch.optim.AdamW(_opt_groups, weight_decay=tcfg["weight_decay"])
+        _opt = torch.optim.AdamW(_opt_groups, weight_decay=tcfg["weight_decay"],
+                                 fused=True if isinstance(train_dl, DeviceBatches) else None)
 
         grad_accum_steps = tcfg.get("gradient_accumulation_steps", 1)
         _eff_steps = max(1, len(train_dl) // grad_accum_steps)
@@ -1219,6 +1237,7 @@ def main():
                 use_regime_gate     = use_regime_gate,
                 # A10 — entropy-penalty λ (0.0 default = lever off).
                 attn_entropy_lambda = mcfg.get("attn_entropy_lambda",     0.0),
+                median_scale        = _median_scale,
             )
             # A10 — H_norm trajectory in the history: feeds manipulation check ④
             # (did the penalty actually concentrate the maps?) and shows whether
@@ -1226,7 +1245,7 @@ def main():
             _attn_h = getattr(_opt, "_qs_attn_entropy", None)
             if _attn_h is not None:
                 _history.setdefault("attn_entropy", []).append(float(_attn_h))
-            vl_nll, _all_mu, _all_y, _val_metrics, _val_sig, _val_nu = run_eval(_model, val_dl, device, has_macro, use_regime_gate=use_regime_gate)
+            vl_nll, _all_mu, _all_y, _val_metrics, _val_sig, _val_nu = run_eval(_model, val_dl, device, has_macro, use_regime_gate=use_regime_gate, median_scale=_median_scale)
             da = _val_metrics["directional_acc"]
             sp = _val_metrics["spearman"]
             do_val = True
@@ -1297,7 +1316,7 @@ def main():
                 torch.optim.swa_utils.update_bn(train_dl, _swa_model, device=device)
             else:
                 log.info("  SWA: nessun BatchNorm rilevato → skip update_bn (LayerNorm only)")
-            swa_vl, _, _, _, _, _ = run_eval(_swa_model, val_dl, device, has_macro, use_regime_gate=use_regime_gate)
+            swa_vl, _, _, _, _, _ = run_eval(_swa_model, val_dl, device, has_macro, use_regime_gate=use_regime_gate, median_scale=_median_scale)
             if swa_vl < _es.best:
                 log.info(f"SWA migliore: val={swa_vl:+.5f} vs best={_es.best:+.5f} — uso SWA")
                 torch.save(_swa_model.module.state_dict(), _ckpt)

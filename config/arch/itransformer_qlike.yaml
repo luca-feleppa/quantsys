@@ -1,0 +1,21 @@
+# FAM3 P3 candidate arm (pre-reg 2026-12-22): same recipe as itransformer.yaml, only the
+# median term of the quantile loss changes (model.median_loss). Not a production config.
+
+model:
+  architecture: "itransformer"
+  tft_d_model: 128
+  tft_n_heads: 4
+  tft_n_layers: 3
+  tft_dropout: 0.3
+  patch_size: 5
+  drop_path_rate: 0.2
+  median_loss: "qlike"
+
+training:
+  learning_rate: 3.0e-5
+  weight_decay: 3.0e-03
+  grad_clip_norm: 0.5
+  output_dir: "./models/itransformer_qlike"
+
+backtest:
+  output_dir: "./results/itransformer_qlike"
