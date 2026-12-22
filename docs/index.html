@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.241, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T20:14:14Z">
+<meta property="article:modified_time" content="2026-12-22T20:58:04Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats a daily-refitted HAR-C by 21.60% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486). Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-12-22 20:14 UTC · commit 8230b2d
+  <p class="stamp">build 2026-12-22 20:58 UTC · commit 280a624
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -229,24 +229,24 @@ care as the positive one. A documented failure is what stops you from trying the
 again in six months having forgotten why it was abandoned.</li>
 </ol>
 
-<p>Across 27 registered experiments — 27 closed and 0
+<p>Across 28 registered experiments — 28 closed and 0
 still open, spread over 4 research lines — the outcomes distribute like this:</p>
 
 <div class="grid">
   <div class="card">
     <h3>threshold passed</h3>
     <div class="big ok">7</div>
-    <p>of 27 closed experiments · outcome «PASS»</p>
+    <p>of 28 closed experiments · outcome «PASS»</p>
   </div>
   <div class="card">
     <h3>threshold missed</h3>
-    <div class="big no">16</div>
-    <p>of 27 closed experiments · outcome «FAIL»</p>
+    <div class="big no">17</div>
+    <p>of 28 closed experiments · outcome «FAIL»</p>
   </div>
   <div class="card">
     <h3>measurement inconclusive</h3>
     <div class="big mid">4</div>
-    <p>of 27 closed experiments · outcome «NO CONCLUSION»</p>
+    <p>of 28 closed experiments · outcome «NO CONCLUSION»</p>
   </div>
 </div>
 
@@ -314,6 +314,13 @@ prior was falsified <i>in its direction</i>, that is said explicitly.</p>
   · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.2</p>
   <dl><dt>Question</dt><dd>TTM r2 was never trained on this target. Averaged in log with the model at fixed 0.5/0.5 weights, does it reduce the error?</dd><dt>Declared prior</dt><dd>About 10%: the gain in the literature is 1.4-2.2%, not detectable here.</dd><dt>Lever</dt><dd>fixed-weight average, no fine-tuning</dd><dt>Threshold</dt><dd>QLIKE ratio ≤ 0.97 on val, then ≤ 0.95 on test</dd><dt>Consequence</dt><dd>The average is 6.6% <b>worse</b>: stopped on val, test not read. TTM carries information but forecasts worse than HAR-C too. Idea closed.</dd></dl>
   <div class="nums"><span>average / model alone <b>1.0659</b></span><span>TTM alone / model <b>1.6192</b></span><span>HAC t of TTM on the target <b>9.5542</b></span><div class="prov">read from the judges' report at this build</div></div>
+</div>
+<div class="exp no">
+  <h3>FAM3 P3 — does training on the loss used to judge improve the model?</h3>
+  <p class="meta">1h volatility line · does this change improve the model? · pre-reg 2026-12-22 → closed 2026-12-22 · split val
+  · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.2</p>
+  <dl><dt>Question</dt><dd>The model optimizes a median but is judged with QLIKE. Does replacing only the median term with QLIKE reduce the error?</dd><dt>Declared prior</dt><dd>About 10%: C1 had already shown that raising the level makes the model worse.</dd><dt>Lever</dt><dd><code>model.median_loss: qlike</code>, two arms retrained with the same 5 seeds</dd><dt>Threshold</dt><dd>QLIKE ratio ≤ 0.97 on val, then ≤ 0.95 on test</dd><dt>Consequence</dt><dd>It is 35% <b>worse</b>: stopped on val, test not read. The model learns a level that is too high for the val period. The FAM3 family is closed: only the stronger baseline of P1 remains.</dd></dl>
+  <div class="nums"><span>QLIKE loss / baseline <b>1.3458</b></span><span>level shift (log) <b>0.3192</b></span><div class="prov">read from the judges' report at this build</div></div>
 </div>
 <div class="exp no">
   <h3>C1 — the optimized estimand is not the judged one: does the correction fix it?</h3>

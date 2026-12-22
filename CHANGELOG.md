@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — FAM3 closed: neither the average with TTM nor the QLIKE loss helps
+
+**P2:** averaging the model with a zero-shot foundation model (TTM r2) is 6.6% worse on val. **P3:** training the median on QLIKE is 35% worse on val, because the level it learns is too high for the period. Neither read the test. Lever `model.median_loss` stays in the code, inert (default `pinball`). `THEORY.md` §12.2, cards `fam3-p2` and `fam3-p3`.
+
+---
+
 ## 2026-12-22 — Erratum: daily market series were one day early
 
 `fetch_yfinance` gave the close of day D to every bar of day D. Fixed: it is now indexed by availability date, like FRED (`tests/test_macro_yfinance_lag.py`). Re-evaluated on causal inputs with unchanged weights (`scripts/vol/macro_lag_audit.py`), the band against the daily-refitted HAR-C goes from −22.39%/−23.05% to **−21.30%/−21.60%**; ENC2 keeps its verdicts. The dataset on disk keeps the early columns until the next `01b_download_macro.py`. Details in `THEORY.md` §12.2.

@@ -209,6 +209,30 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: fam3-p3
+    name: {it: "FAM3 P3 — allenare sulla loss con cui si giudica migliora il modello?",
+           en: "FAM3 P3 — does training on the loss used to judge improve the model?"}
+    line: vol-1h
+    scope: leva
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Il modello ottimizza una mediana ma viene giudicato con QLIKE. Sostituire il solo termine della mediana con la QLIKE riduce l'errore?",
+               en: "The model optimizes a median but is judged with QLIKE. Does replacing only the median term with QLIKE reduce the error?"}
+    prior: {it: "Circa 10%: C1 aveva già mostrato che alzare il livello peggiora il modello.", en: "About 10%: C1 had already shown that raising the level makes the model worse."}
+    lever: {it: "`model.median_loss: qlike`, due bracci riaddestrati con gli stessi 5 seed", en: "`model.median_loss: qlike`, two arms retrained with the same 5 seeds"}
+    threshold: {it: "rapporto QLIKE ≤ 0.97 su val, poi ≤ 0.95 su test", en: "QLIKE ratio ≤ 0.97 on val, then ≤ 0.95 on test"}
+    split: val
+    verdict: FAIL
+    numbers:
+      source: results/vols/fam3_p3-val.json
+      keys:
+        - {label: {it: "loss QLIKE / baseline", en: "QLIKE loss / baseline"}, path: main.ratio}
+        - {label: {it: "spostamento del livello (log)", en: "level shift (log)"}, path: level_shift_log}
+    consequence: {it: "Peggiora del 35%: fermato su val, test non letto. Il modello impara un livello troppo alto per il periodo di val. La famiglia FAM3 è chiusa: resta solo la baseline più forte di P1.",
+                  en: "It is 35% **worse**: stopped on val, test not read. The model learns a level that is too high for the val period. The FAM3 family is closed: only the stronger baseline of P1 remains."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: c1-smearing
     name: {it: "C1 — l'estimando ottimizzato non è quello giudicato: la correzione lo risolve?",
            en: "C1 — the optimized estimand is not the judged one: does the correction fix it?"}
