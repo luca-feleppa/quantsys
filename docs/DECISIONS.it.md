@@ -22,8 +22,10 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 
 **D-08 · Non avviare FT1.** *Perché:* richiede 16 settimane di esecuzione 24/7, e il VPS si spegne a metà gennaio 2027. Il difetto della gamba rifiutata resta aperto e documentato: non si corregge codice che non girerà. *Indietro:* un nuovo host e una nuova istruzione esplicita.
 
-**D-09 · Riservare i dati dal 2026-10-20 in poi.** Contengono il crollo da 82k a 45k e nessun esito è stato guardato. Servono a confermare un solo candidato finale. *Indietro:* impossibile, una volta letti.
+**D-09 · Riservare i dati dal 2026-10-22 in poi.** La pre-registrazione diceva 20/10, ma D1-bis ha ereditato la finestra di D1 e letto bersagli fino al 21/10 18:00 (senza quelli: β 0.784, t 4.63, esito invariato). L'inizio è spostato in avanti, non il contrario. I dati contengono il crollo da 82k a 45k e nessun esito è stato guardato. Servono a confermare un solo candidato finale. *Indietro:* impossibile, una volta letti.
 
 **D-10 · Correggere `01_update_data.py`.** Mancava `target_type`: un aggiornamento completo avrebbe sostituito il dataset di varianza con uno di rendimenti. Un test confronta ora i parametri dei due script.
+
+**D-12 · Far verificare le correzioni da una revisione indipendente e da mutazioni.** Il ricalcolo indipendente conferma ENC2 val e D1-bis e non trova lookahead. Aveva però mostrato che i test non coprivano i punti di chiamata: ora 11 difetti reintrodotti di proposito vengono tutti intercettati.
 
 **D-11 · Piano di spegnimento del VPS.** (1) Deploy della correzione, se autorizzato: le ultime settimane producono previsioni corrette, come campione separato. (2) Una settimana prima della fine: fermare `04b` subito dopo un settlement, senza posizione aperta. (3) Pull completo e confronto dei conteggi per giorno fra VPS e casa. (4) Cancellare dal VPS credenziali, chiavi e dati. (5) Disdire la chiave API del testnet se non serve più. Dopo lo spegnimento: candele, DVOL e trade di opzioni restano scaricabili a posteriori; **si perdono** la chain con bid/ask e il book L2. Non si spostano i collector sul PC di casa: avrebbero buchi a ogni spegnimento e nessun esperimento aperto li usa.

@@ -22,8 +22,10 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-08 · Do not start FT1.** *Why:* it needs 16 weeks of 24/7 execution and the VPS stops in mid-January 2027. The rejected-leg defect stays open and documented: code that will not run is not fixed. *Back:* a new host and a new explicit instruction.
 
-**D-09 · Reserve the data from 2026-10-20 on.** They hold the fall from 82k to 45k and no outcome has been looked at. They serve to confirm one final candidate. *Back:* impossible once read.
+**D-09 · Reserve the data from 2026-10-22 on.** The pre-registration said 10-20, but D1-bis inherited D1's window and read targets up to 10-21 18:00 (without them: β 0.784, t 4.63, same outcome). The start moves forward, never back. The data hold the fall from 82k to 45k and no outcome has been looked at. They serve to confirm one final candidate. *Back:* impossible once read.
 
 **D-10 · Fix `01_update_data.py`.** `target_type` was missing: a full update would have replaced the variance dataset with a returns one. A test now compares the arguments of the two scripts.
+
+**D-12 · Have the fixes checked by an independent review and by mutations.** An independent recomputation confirms ENC2 val and D1-bis and finds no lookahead. It also showed that the tests did not cover the call sites: 11 defects reintroduced on purpose are now all caught.
 
 **D-11 · VPS shutdown plan.** (1) Deploy the fix, if authorized: the last weeks then produce correct forecasts, as a separate sample. (2) One week before the end: stop `04b` right after a settlement, with no open position. (3) Full pull and comparison of per-day counts between VPS and home. (4) Delete credentials, keys and data from the VPS. (5) Revoke the testnet API key if no longer needed. After shutdown, candles, DVOL and option trades can still be downloaded later; the bid/ask chain and the L2 book **are lost**. The collectors are not moved to the home PC: they would have gaps at every power-off and no open experiment uses them.

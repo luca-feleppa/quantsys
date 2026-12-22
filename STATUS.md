@@ -5,6 +5,17 @@
 
 ---
 
+## 🧭 Riparti da qui — 2026-12-22 sera (finestra live corretta, D1 ritirato, 0 strategie su 5) · Resume here — 2026-12-22 evening (live window fixed, D1 withdrawn, 0 of 5 strategies)
+
+🇮🇹 **In breve.** Il modello live leggeva dati vecchi di 30 ore: corretto. Sulla finestra giusta eguaglia da solo la vol implicita a 30h (R² 0.514 contro 0.518 sul 2026), ma sommato ad essa guadagna solo il 2.5% sul test, sotto la soglia dichiarata. Nessuna delle cinque strategie provate guadagna al netto dei costi. Decisioni e motivi: `docs/DECISIONS.it.md`. Numeri: `THEORY.it.md` §12.3-bis.
+
+🇮🇹 **Azione esatta da cui ripartire.** (1) <RT1_IT> (2) **VPS:** gira ancora il codice difettoso. Push e deploy della correzione richiedono un'istruzione dell'utente; dopo il deploy le previsioni sono un campione nuovo, mai da unire al precedente. (3) **Spegnimento VPS** (contratto in disdetta, fine attesa metà gennaio 2027, data da verificare sul contratto): piano in `docs/DECISIONS.it.md`, D-11. (4) FT1 non parte (D-08). (5) Campione riservato dal **2026-10-22** (la pre-reg diceva 20/10, D1-bis ha letto fino al 21/10 18:00): non leggerlo senza un candidato e una pre-registrazione. **Non fatto:** candele di produzione non estese; `open_straddle` di `04b` può lasciare una gamba nuda se la seconda è rifiutata (mai osservato); macro locale ferma al 30/07.
+
+**EN** **In short.** The live model was reading 30-hour-old data: fixed. On the correct window it matches 30h implied vol on its own (R² 0.514 vs 0.518 on 2026), but added to it gains only 2.5% on the test, below the declared threshold. None of the five strategies tested earns net of costs. Decisions and reasons: `docs/DECISIONS.md`. Numbers: `THEORY.md` §12.3-bis.
+**Exact action.** (1) <RT1_EN> (2) **VPS:** still running the defective code. Pushing and deploying the fix need a user instruction; forecasts after the deploy are a new sample, never pooled with the old one. (3) **VPS shutdown** (contract being cancelled, end expected mid-January 2027, date to be checked on the contract): plan in `docs/DECISIONS.md`, D-11. (4) FT1 does not start (D-08). (5) Sample reserved from **2026-10-22** (the pre-reg said 10-20, D1-bis read up to 10-21 18:00): do not read it without a candidate and a pre-registration. **Not done:** production candles not extended; `open_straddle` in `04b` can leave a naked leg if the second one is rejected (never observed); local macro stops at 07-30.
+
+---
+
 ## 🔴 ERRATA — la finestra live era vecchia di 30 ore; esito D1 ritirato · 2026-12-22 · ERRATUM — the live window was 30 hours stale; D1 outcome withdrawn
 
 🇮🇹 `FeatureBuilder.build()` scarta le righe senza target. In inferenza sono le ultime 30 barre: dall'avvio del forward test ogni previsione di `04b` e di ogni replay ha usato una finestra che finiva 30 ore prima dell'ultima candela. Prova: su candele troncate a T la finestra live coincide (differenza massima 0.0) con quella di training di 29 etichette prima. La parità live-replay non lo vedeva perché i due lati avevano lo stesso difetto. **Contaminati:** v1 (entry), E1 stadio 2, MFIV v2, v2 hedged (stesse entry), D1. **Non toccati:** VOL-S, ENC1 e i giudici che leggono il dataset. **La conclusione «REGIME» di D1 è ritirata:** i suoi numeri descrivono previsioni vecchie di 30 ore. Corretto in `7cdceb4`; una finestra non aggiornata ora ferma la previsione.
@@ -23,7 +34,7 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — ENC2, D1-bis, STRAT1 · 2026-12-22 · PRE-REGISTRATION
+## 🎯 PRE-REGISTRAZIONE GATE — ENC2, D1-bis, STRAT1 · 2026-12-22 · PRE-REGISTRATION · **CHIUSO 2026-12-22:** D1-bis PASS, ENC2 val PASS e test FAIL, STRAT1 0/5
 
 > Scritto PRIMA di calcolare qualunque esito · Written BEFORE any outcome. Giudice/judge: `scripts/vol/enc2_strat1_judge.py`; costanti bloccate da / constants locked by `tests/test_enc2_strat1_judge.py`.
 
@@ -56,7 +67,7 @@ Sviluppo: S1-S3 su val, S4-S5 2019-10→2024. Avanza al test chi ha media netta 
 
 ---
 
-## 🧭 Riparti da qui — 2026-12-22 (forward test sbloccato, D1 chiuso su regime, FT1 NO-GO) · Resume here — 2026-12-22 (forward test unblocked, D1 closed on regime, FT1 NO-GO)
+## 2026-12-22 pomeriggio — forward test sbloccato (⚠ la parte su D1 e «Azione esatta» sono superate) · 2026-12-22 afternoon — forward test unblocked (⚠ the D1 part and "Exact action" are superseded)
 
 🇮🇹 **VPS: servizi sani, forward test fermo da 72 giorni, ora sbloccato.** Il testnet Deribit non ha mai
 pubblicato il delivery price dell'**11/10** (né del **29/11**; mainnet li ha entrambi). `04b` ha atteso
@@ -119,7 +130,7 @@ The routine's B7 regime refresh completed (+1006 rows, up to 10-21 18:00 UTC).
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — D1: da dove viene la divergenza val 2025 / live 2026? · 2026-10-21 · **CHIUSO 2026-12-22 — REGIME** (esito in testa; testo sotto non modificato) · PRE-REGISTRATION — D1: where does the val-2025 / live-2026 divergence come from?
+## 🎯 PRE-REGISTRAZIONE GATE — D1: da dove viene la divergenza val 2025 / live 2026? · 2026-10-21 · **CHIUSO 2026-12-22, esito RITIRATO lo stesso giorno** (errata in testa; testo sotto non modificato) · PRE-REGISTRATION — D1: where does the val-2025 / live-2026 divergence come from?
 
 > Scritto PRIMA di girare (protocollo sperimentale, passo 1). Nessun replay eseguito.
 

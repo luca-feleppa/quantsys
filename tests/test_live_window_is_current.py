@@ -55,3 +55,32 @@ def test_stale_holed_or_short_window_is_refused():
     for bad in (t.iloc[:-H], t.drop(index=80), t.tail(W - 1), t.iloc[:0]):
         with pytest.raises(RuntimeError, match="refused"):
             assert_window_is_current(bad, t.iloc[-1], W, 60)
+
+
+# Call sites: the parameter protects nothing if an inference path forgets it.
+@pytest.mark.parametrize("path", ["quantsys/model/vol_forecaster.py", "scripts/vol/vol_paper_replay.py",
+                                  "scripts/04_live_signals.py", "scripts/99_replay_live_vs_training.py"])
+def test_every_inference_path_keeps_the_unlabeled_bars(path):
+    import ast
+    from pathlib import Path
+    tree = ast.parse((Path(__file__).resolve().parents[1] / path).read_text(encoding="utf-8"))
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "build"
+             and any(k.arg == "fit" for k in n.keywords)]
+    assert calls
+    for c in calls:
+        kw = {k.arg: getattr(k.value, "value", None) for k in c.keywords}
+        assert kw.get("keep_unlabeled") is True
+
+
+def test_forecast_refuses_a_builder_that_returns_a_stale_tail(monkeypatch):
+    from types import SimpleNamespace
+    from quantsys.model import vol_forecaster as V
+    raw = _candles(200)
+    f = object.__new__(V.VolForecaster)
+    f.candles, f.funding, f.window_size, f._canonical = raw, None, W, ["close"]
+    f.ps, f.cfg = SimpleNamespace(interval_minutes=60), {"data": {}}
+    f.symbol, f._refresh_candles = "X", lambda: None
+    f.fb = SimpleNamespace(build=lambda c, **k: c.iloc[:-H])
+    monkeypatch.setattr(V, "fetch_funding_rate", lambda *a: None)
+    with pytest.raises(RuntimeError, match="forecast refused"):
+        f.forecast()
