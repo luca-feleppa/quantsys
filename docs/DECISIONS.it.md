@@ -1,0 +1,29 @@
+🇮🇹 Italiano · [🇬🇧 English](DECISIONS.md)
+
+# Registro delle decisioni
+
+Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, come tornare indietro. Gli esiti completi stanno in [THEORY.it.md](../THEORY.it.md) §12.3-bis.
+
+## 2026-12-22
+
+**D-01 · Correggere la finestra live e ritirare D1.** Le previsioni live finivano 30 ore prima dell'ultima candela. *Prove:* la finestra live coincide (differenza 0.0) con quella di training di 29 etichette prima. *Scartato:* lasciare D1 pubblicato con una nota, perché la conclusione «regime» era falsa. *Indietro:* `git revert 7cdceb4 ef5d8a4`.
+
+**D-02 · Non ricalcolare i verdetti di v1, v2 hedged, MFIV v2 ed E1.** Restano chiusi, con un'errata: giudicano il sistema com'era in esecuzione. *Perché:* rifarli a esiti noti sarebbe una seconda lettura dello stesso campione. La domanda di fondo ha già una risposta pre-registrata (D1-bis, ENC2). *Scartato:* il ricalcolo retroattivo.
+
+**D-03 · Ricostruire la vol implicita a 30h dall'archivio pubblico Deribit.** *Perché:* porta il campione da 4 a 18 mesi, gratis. *Prove:* contro la serie registrata, copertura 98.9%, bias +0.2%, correlazione 0.983. Lo stimatore è stato scelto solo su questi numeri, senza guardare esiti. *Limite:* IV da trade, non da quote. *Indietro:* cancellare `data/deribit_trades_hist/` e `data/iv_hist/`; nessun percorso di produzione li legge.
+
+**D-04 · Provare cinque strategie insieme, come una sola famiglia.** *Perché:* più strade aumentano la probabilità di trovarne una buona, ma anche quella di un falso positivo; dichiararle insieme con Holm su 5 controlla il secondo effetto. *Esito:* nessuna passa. *Scartato:* il vol targeting guidato dal modello, perché il beneficio atteso è più piccolo di quello rilevabile.
+
+**D-05 · Non usare il modello come segnale contro la vol implicita.** *Prove:* ENC2 test, rapporto 0.975 contro lo 0.95 richiesto. *Conseguenza dichiarata prima dei numeri.* Per le opzioni a 30h il previsore di riferimento è la vol implicita da sola: HAR-C non la migliora (1.002).
+
+**D-06 · Riaddestramento recente (RT1), in sandbox e pre-registrato.** *Perché:* il guadagno sull'implicita è forte su val e debole 9-17 mesi dopo il training. *Scartato:* architetture nuove prima di sapere se conta l'età del modello.
+
+**D-07 · Accelerare il training tenendo il dataset sulla GPU** (`QUANTSYS_GPU_DATA=1`, spento di default). *Prove:* 20.3 → 14.5 ms per passo, 27 → circa 13 s per epoca. *Limite:* l'ordine dei batch cambia, quindi i run non sono bit-identici al percorso classico.
+
+**D-08 · Non avviare FT1.** *Perché:* richiede 16 settimane di esecuzione 24/7, e il VPS si spegne a metà gennaio 2027. Il difetto della gamba rifiutata resta aperto e documentato: non si corregge codice che non girerà. *Indietro:* un nuovo host e una nuova istruzione esplicita.
+
+**D-09 · Riservare i dati dal 2026-10-20 in poi.** Contengono il crollo da 82k a 45k e nessun esito è stato guardato. Servono a confermare un solo candidato finale. *Indietro:* impossibile, una volta letti.
+
+**D-10 · Correggere `01_update_data.py`.** Mancava `target_type`: un aggiornamento completo avrebbe sostituito il dataset di varianza con uno di rendimenti. Un test confronta ora i parametri dei due script.
+
+**D-11 · Piano di spegnimento del VPS.** (1) Deploy della correzione, se autorizzato: le ultime settimane producono previsioni corrette, come campione separato. (2) Una settimana prima della fine: fermare `04b` subito dopo un settlement, senza posizione aperta. (3) Pull completo e confronto dei conteggi per giorno fra VPS e casa. (4) Cancellare dal VPS credenziali, chiavi e dati. (5) Disdire la chiave API del testnet se non serve più. Dopo lo spegnimento: candele, DVOL e trade di opzioni restano scaricabili a posteriori; **si perdono** la chain con bid/ask e il book L2. Non si spostano i collector sul PC di casa: avrebbero buchi a ogni spegnimento e nessun esperimento aperto li usa.

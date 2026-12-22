@@ -179,6 +179,10 @@ def main():
         forecast_horizon = fcfg.get("forecast_horizon", 1),
         vp_stride        = fcfg.get("vp_stride", 1),
         frac_diff_d      = fcfg.get("frac_diff_d", 0.0),
+        # same target and RevIN wiring as 01_download_data: omitting target_type would
+        # silently rebuild the production npz with a directional target.
+        use_revin        = bool(cfg.get("model", {}).get("use_revin", False)),
+        target_type      = fcfg.get("target_type", "ret"),
         interval_minutes = interval_minutes_from_cfg(cfg),
         # A4 HAR-CJ — inert lever (default false = 104 features bit-invariant).
         use_har_cj       = bool(fcfg.get("har_cj", False)),

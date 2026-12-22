@@ -1,0 +1,29 @@
+🇬🇧 English · [🇮🇹 Italiano](DECISIONS.it.md)
+
+# Decision log
+
+Each entry: what was decided, why, on what evidence, what was discarded, how to go back. Full outcomes are in [THEORY.md](../THEORY.md) §12.3-bis.
+
+## 2026-12-22
+
+**D-01 · Fix the live window and withdraw D1.** Live forecasts ended 30 hours before the last candle. *Evidence:* the live window equals (difference 0.0) the training window labelled 29 bars earlier. *Discarded:* leaving D1 published with a note, because its "regime" conclusion was false. *Back:* `git revert 7cdceb4 ef5d8a4`.
+
+**D-02 · Do not recompute the verdicts of v1, hedged v2, MFIV v2 and E1.** They stay closed, with an erratum: they judge the system as it was running. *Why:* redoing them with known outcomes would be a second reading of the same sample. The underlying question already has a pre-registered answer (D1-bis, ENC2). *Discarded:* retroactive recomputation.
+
+**D-03 · Rebuild 30h implied vol from the public Deribit archive.** *Why:* it takes the sample from 4 to 18 months, for free. *Evidence:* against the recorded series, coverage 98.9%, bias +0.2%, correlation 0.983. The estimator was chosen on these numbers only, without looking at outcomes. *Limit:* IV from trades, not quotes. *Back:* delete `data/deribit_trades_hist/` and `data/iv_hist/`; no production path reads them.
+
+**D-04 · Test five strategies together, as one family.** *Why:* more roads raise the chance of finding a good one, but also of a false positive; declaring them together with Holm over 5 controls the second effect. *Outcome:* none passes. *Discarded:* model-driven vol targeting, because its expected benefit is smaller than what can be detected.
+
+**D-05 · Do not use the model as a signal against implied vol.** *Evidence:* ENC2 test, ratio 0.975 against the required 0.95. *A consequence declared before the numbers.* For 30h options the reference forecaster is implied vol alone: HAR-C does not improve it (1.002).
+
+**D-06 · Recent retrain (RT1), sandboxed and pre-registered.** *Why:* the gain over implied vol is strong on val and weak 9-17 months after training. *Discarded:* new architectures before knowing whether model age matters.
+
+**D-07 · Speed up training by keeping the dataset on the GPU** (`QUANTSYS_GPU_DATA=1`, off by default). *Evidence:* 20.3 → 14.5 ms per step, 27 → about 13 s per epoch. *Limit:* the batch order changes, so runs are not bit-identical to the classic path.
+
+**D-08 · Do not start FT1.** *Why:* it needs 16 weeks of 24/7 execution and the VPS stops in mid-January 2027. The rejected-leg defect stays open and documented: code that will not run is not fixed. *Back:* a new host and a new explicit instruction.
+
+**D-09 · Reserve the data from 2026-10-20 on.** They hold the fall from 82k to 45k and no outcome has been looked at. They serve to confirm one final candidate. *Back:* impossible once read.
+
+**D-10 · Fix `01_update_data.py`.** `target_type` was missing: a full update would have replaced the variance dataset with a returns one. A test now compares the arguments of the two scripts.
+
+**D-11 · VPS shutdown plan.** (1) Deploy the fix, if authorized: the last weeks then produce correct forecasts, as a separate sample. (2) One week before the end: stop `04b` right after a settlement, with no open position. (3) Full pull and comparison of per-day counts between VPS and home. (4) Delete credentials, keys and data from the VPS. (5) Revoke the testnet API key if no longer needed. After shutdown, candles, DVOL and option trades can still be downloaded later; the bid/ask chain and the L2 book **are lost**. The collectors are not moved to the home PC: they would have gaps at every power-off and no open experiment uses them.
