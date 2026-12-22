@@ -6,14 +6,24 @@ Complements the live study `short_vol_arm.py` (capped at n≈4 collected expirie
 selling 30h strangles/straddles survives the HISTORICAL tails (2020/21/22 crashes) — exactly
 what the 12 calm days of the live test cannot show.
 
-DATA CONSTRAINT: no historical BTC implied-vol surface exists (only 12 collected days). So this
-is NOT "I sold at the real mark" but a STRUCTURAL TAIL study + VRP SWEEP:
+DATA CONSTRAINT: no BTC implied-vol surface exists before 2024-11, so this is NOT "I sold at the
+real mark" but a STRUCTURAL TAIL study + VRP SWEEP:
   • PAYOFF side  = real, from candles (no model, tails included).
-  • PREMIUM side = fat-tailed risk-neutral-ish fair value × (1 + VRP), VRP swept.
-Kernel = FHS on GJR-GARCH(1,1): NO Gaussian assumption (≠ Black-Scholes, whose flat vol misprices
-smile and tails = exactly where the OTM strangle payoff lives). REAL standardized residuals are
-bootstrapped → empirical tails/skew/clustering. Fully CAUSAL (params/residuals only ≤ entry;
-expanding refit on a cadence, no look-ahead).
+  • PREMIUM side = simulated fair value × (1 + VRP), VRP swept.
+Kernel = filtered historical simulation on GJR-GARCH(1,1): no Gaussian assumption, REAL standardized
+residuals are bootstrapped. Fully CAUSAL (params/residuals only ≤ entry; expanding refit on a cadence).
+
+⚠ HOW TO READ VRP=0. Selling at the simulated fair value has expected PnL ≈ 0 minus fees if the
+simulator is right. A positive mean at VRP=0 therefore measures how much the simulator overprices,
+not a premium paid by the market. `implied_anchor` compares it with the implied vol actually traded
+(2024-11 onwards): that ratio is the market side.
+
+BOUNDED PREMIUM (2026-12-22). Averaging (K−S)/S over paths has no stable mean: two premiums of 2538
+were priced at 8.1 and 4.0 BTC per 1 BTC of notional and carried 61% of the PnL. Premiums now come
+from quantsys/trading/option_pricing.py (change of numeraire, put bounded by K/S₀, exact martingale
+drift). The earlier cumulant correction (--mart-correct) is superseded and removed. Two one-hour
+offsets are fixed with it: delivery is the 08:00 price (it was 09:00) and the first simulated step
+uses the volatility of the first bar held (it was the last bar elapsed).
 
 Deliverable = BREAK-EVEN VRP curve per (struct × width): "the W% strangle over 2019-26 is net
 positive iff implied/realized ≥ X", with tail distribution and worst-trade contribution.
@@ -22,26 +32,13 @@ SIGNIFICANCE (FIX ①+②, 2026-06-26). DAILY expiries (24h) but 30h tenor ⇒ o
 shared vol-clustering ⇒ NON-i.i.d. PnL: the mean's SE is understated. (a) Sharpe now annualized
 with sqrt(trades/year) from REAL timestamps (≈365/yr), not sqrt(8760/30)≈sqrt(292); (b) the HONEST
 statistic is the MOVING BLOCK BOOTSTRAP (block≈21 trades≈1 month, B=2000) → 5–95% CI of mean and
-Sharpe + N_eff = N·(1−ρ₁)/(1+ρ₁). Measured: PnL ρ₁ ≈ −0.01 (near-zero) ⇒ N_eff ≈ N and CIs stay
-away from 0 (e.g. straddle VRP=0: mean [+0.003,+0.014], Sharpe [+0.7,+2.4]) → the edge survives the
-overlap correction. ⚠ Caveat: the bootstrap does NOT capture TEMPORAL concentration (2020-21 ≈90%
-of PnL); the real gate remains live n≥20.
-
-MARTINGALE CORRECTION (FIX ⑤, inert flag --mart-correct, default OFF). The Gaussian drift −0.5σ²
-enforces E[S_T]=spot only for normal z; with fat-tailed FHS residuals the flag swaps the drift for
-the cumulant correction −(½σ²+skew·σ³/6+exkurt·σ⁴/24). MEASURED OUTCOME (expected ~1e-4, REFUTED):
-Δmean@VRP=0 ≈ +5e-3 (64–85% of fair value!), NOT negligible. Diagnosed cause (NOT a bug): BTC z
-residuals have exkurt≈19.7; though the entry-vol correction is ~1e-7, inside the sim var_t evolves
-via GJR and the high-vol paths (which DOMINATE the OTM strangle's tail-driven fair value) get drift
-shifts up to ~0.4 — the σ⁴ term explodes exactly where the 4th-order cumulant truncation is INVALID.
-Conclusion: the correction OVER-corrects on extreme-tail data ⇒ default OFF confirmed correct; the
-flag stays inert/documented.
+Sharpe + N_eff = N·(1−ρ₁)/(1+ρ₁).
 
 Usage:  python scripts/vol/short_vol_hist_backtest.py
         python scripts/vol/short_vol_hist_backtest.py --n-paths 6000 --refit-days 60
 """
-import sys
 import json
+import sys
 import argparse
 from pathlib import Path
 
@@ -50,12 +47,17 @@ import pandas as pd
 from scipy.optimize import minimize
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from quantsys.trading.option_pricing import call_plus_put, gjr_sigma as gjr_recursion, put_table  # noqa: E402
+
 CANDLES = ROOT / "data" / "raw_candles.parquet"
 CHAIN_DIR = ROOT / "data" / "iv" / "chain"
+IV30 = ROOT / "data" / "iv_hist" / "iv30_trades.parquet"
 OUT = ROOT / "results" / "vols" / "short_vol_hist_backtest.json"
 
 TENOR_H = 30                 # tenor in hourly bars
 EXPIRY_HOUR = 8             # Deribit daily expiries 08:00 UTC
+STRIKES = (1.0, 0.90, 0.92, 0.94, 0.96, 1.04, 1.06, 1.08, 1.10)  # K / spot, priced on common paths
 FEE_PER_LEG = 0.0003        # ~3e-4 BTC/leg
 FEE_CAP_FRAC = 0.125        # Deribit cap = 12.5% of premium/leg
 VRP_GRID = [0.0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50]  # VRP grid
@@ -65,18 +67,6 @@ ANNUAL_BARS = 24 * 365      # bars/year for annualized Sharpe
 # ─────────────────────────────────────────────────────────────────────────────
 # GJR-GARCH(1,1) — Gaussian QMLE with variance targeting (causal params for FHS)
 # ─────────────────────────────────────────────────────────────────────────────
-def gjr_recursion(r, omega, alpha, gamma, beta, var0):
-    # σ²_t = ω + (α + γ·I[r_{t-1}<0])·r²_{t-1} + β·σ²_{t-1}. Returns σ_t (NOT σ²).
-    n = len(r)
-    v = np.empty(n)
-    v[0] = var0
-    for t in range(1, n):
-        shock = r[t - 1] ** 2
-        neg = 1.0 if r[t - 1] < 0 else 0.0
-        v[t] = omega + (alpha + gamma * neg) * shock + beta * v[t - 1]
-    return np.sqrt(np.maximum(v, 1e-12))
-
-
 def fit_gjr(r, warm=None):
     # estimate (α, γ, β) via QMLE; ω from variance targeting → ω = σ̄²·(1 − α − γ/2 − β).
     # Gaussian QML = consistent even under non-normal innovations (FHS supplies the tails).
@@ -116,50 +106,6 @@ def fit_gjr(r, warm=None):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# FHS pricing: P-measure fair value of the 30h inverse strangle/straddle
-# ─────────────────────────────────────────────────────────────────────────────
-def fhs_fair_value(spot, Kc, Kp, sig_entry, z_pool, params, n_paths, rng,
-                   mart_correct=False, skew=0.0, exkurt=0.0):
-    # simulate n_paths × TENOR_H steps. Each step ε=σ·z (z bootstrap from REAL residuals ≤ entry),
-    # drift = −0.5σ² (martingale: E[S]≈spot), then GJR variance update. Fair value = mean inverse
-    # payoff at terminal. Inverse option ⇒ BTC payoff = intrinsic/S_T.
-    # FIX ⑤ (inert flag, default OFF). The Gaussian drift −0.5σ² enforces E[exp(ε)]=1 ONLY for
-    # normal z; with fat-tailed/skewed bootstrap residuals (the whole point of FHS) E[S_T]≠spot.
-    # The empirical cumulant correction subtracts skew/kurtosis terms → E[S_T]≈spot off-normal.
-    # skew/exkurt = standardized cumulants of the CAUSAL z pool (≤entry).
-    omega, alpha, gamma, beta = params["omega"], params["alpha"], params["gamma"], params["beta"]
-    var_t = np.full(n_paths, sig_entry ** 2)
-    cum = np.zeros(n_paths)
-    z_idx = rng.integers(0, len(z_pool), size=(TENOR_H, n_paths))
-    for t in range(TENOR_H):
-        sig = np.sqrt(var_t)
-        eps = sig * z_pool[z_idx[t]]
-        if mart_correct:
-            # drift = −(½σ² + skew·σ³/6 + exkurt·σ⁴/24): Cornish-Fisher/cumulant expansion
-            # of log E[exp(ε)] truncated at 4th order.
-            cum += -(0.5 * var_t + skew * sig ** 3 / 6.0 + exkurt * sig ** 4 / 24.0) + eps
-        else:
-            cum += -0.5 * var_t + eps                   # Gaussian martingale drift + shock
-        neg = (eps < 0).astype(float)
-        var_t = omega + (alpha + gamma * neg) * eps ** 2 + beta * var_t
-        var_t = np.clip(var_t, 1e-12, 0.5 ** 2)
-    S_T = spot * np.exp(cum)
-    pay_c = np.maximum(0.0, S_T - Kc) / S_T            # inverse call
-    pay_p = np.maximum(0.0, Kp - S_T) / S_T            # inverse put
-    return float(np.mean(pay_c + pay_p))
-
-
-def realized_payoff(Kc, Kp, S_del):
-    # real inverse payoff at delivery.
-    return max(0.0, S_del - Kc) / S_del + max(0.0, Kp - S_del) / S_del
-
-
-def fee_btc(leg_premium):
-    # per-leg fee, 12.5% cap.
-    return min(FEE_PER_LEG, FEE_CAP_FRAC * max(leg_premium, 0.0))
-
-
-# ─────────────────────────────────────────────────────────────────────────────
 # Backtest
 # ─────────────────────────────────────────────────────────────────────────────
 # causal-series cache: depends ONLY on (refit_days, min_train) → identical across configs
@@ -181,8 +127,8 @@ def precompute_causal(refit_days, min_train):
     r = np.concatenate([[0.0], r])                      # align length to close
     times = df["open_time"]
 
-    # indices of 08:00-UTC bars = daily expiries; entry = TENOR_H bars earlier.
-    exp_idx = np.where((times.dt.hour == EXPIRY_HOUR).to_numpy())[0]
+    # `times` is the bar OPEN: the 08:00 UTC price is the close of the 07:00 bar.
+    exp_idx = np.where((times.dt.hour == EXPIRY_HOUR - 1).to_numpy())[0]
 
     # CAUSAL σ_t and standardized residuals z_t: refit params every refit_days on an expanding
     # window, propagate the recursion forward with current params (no look-ahead).
@@ -218,55 +164,67 @@ def precompute_causal(refit_days, min_train):
     return pre
 
 
-def price_trades(pre, width, struct, n_paths, rng, mart_correct=False):
-    # prices expiries on an ALREADY-computed causal series (only strike/FHS-pricing vary).
-    # rng stays PER-CONFIG (caller-supplied) → FHS paths bit-identical to legacy behaviour.
-    times, close = pre["times"], pre["close"]
-    sig, z, params_at = pre["sig"], pre["z"], pre["params_at"]
-    min_train = pre["min_train"]
-    trades = []
+# Entries with a causal model, their volatility for the first bar held, and the residuals known then.
+def eligible(pre):
+    r = np.concatenate([[0.0], np.diff(np.log(pre["close"]))])
+    fin = np.isfinite(pre["z"])
+    fin[0] = False
+    known = np.concatenate([[0], np.cumsum(fin)])       # finite residuals in z[1:i]
+    entry, pool, sig0, par = [], [], [], []
     for ei in pre["exp_idx"]:
-        entry = ei - TENOR_H
-        if entry < min_train or not np.isfinite(sig[entry]):
+        e = ei - TENOR_H
+        if e < pre["min_train"] or not np.isfinite(pre["sig"][e]) or pre["params_at"][e] is None or known[e] < 200:
             continue
-        prm = params_at[entry]
-        if prm is None:
-            continue
-        zp = z[1:entry]
-        zp = zp[np.isfinite(zp)]
-        if len(zp) < 200:                               # thin residual pool
-            continue
-        # FIX ⑤. Standardized cumulants of the CAUSAL z pool (≤entry): skew + excess kurtosis
-        # computed ONCE per expiry from the pool, fed to the drift correction (no look-ahead).
-        if mart_correct:
-            zc = zp - zp.mean()
-            m2 = float(np.mean(zc ** 2))
-            skew = float(np.mean(zc ** 3) / m2 ** 1.5) if m2 > 0 else 0.0
-            exkurt = float(np.mean(zc ** 4) / m2 ** 2 - 3.0) if m2 > 0 else 0.0
-        else:
-            skew = exkurt = 0.0
-        spot = close[entry]
-        # delivery proxy = single 08:00-UTC close. Real Deribit delivery is a 30-min TWAP →
-        # non-distorting noise (zero-mean vs the close), not a systematic bias.
-        S_del = close[ei]
-        if struct == "strangle":
-            Kc, Kp = spot * (1 + width), spot * (1 - width)
-        else:                                           # straddle ATM
-            Kc = Kp = spot
-        fv = fhs_fair_value(spot, Kc, Kp, sig[entry], zp, prm, n_paths, rng,
-                            mart_correct=mart_correct, skew=skew, exkurt=exkurt)
-        rp = realized_payoff(Kc, Kp, S_del)
-        trades.append({"t_entry": times.iloc[entry].isoformat(), "spot": spot, "S_del": S_del,
-                       "fair_value": fv, "realized_payoff": rp,
-                       "moved_pct": 100 * (S_del / spot - 1), "sig_entry": float(sig[entry])})
-    return pd.DataFrame(trades)
+        q = pre["params_at"][e]
+        lev = q["alpha"] + (q["gamma"] if r[e] < 0 else 0.0)
+        entry.append(e)
+        pool.append(known[e])
+        sig0.append(np.sqrt(max(q["omega"] + lev * r[e] ** 2 + q["beta"] * pre["sig"][e] ** 2, 1e-12)))
+        par.append((q["omega"], q["alpha"], q["gamma"], q["beta"]))
+    return np.array(entry), np.array(pool), np.array(sig0), np.array(par), pre["z"][fin]
 
 
-def run(width, struct, n_paths, refit_days, min_train, seed, mart_correct=False):
-    # back-compat wrapper.
-    rng = np.random.default_rng(seed)
-    pre = precompute_causal(refit_days, min_train)
-    return price_trades(pre, width, struct, n_paths, rng, mart_correct=mart_correct)
+def price_trades(pre, width, struct, n_paths, seed):
+    # every strike is priced once on common paths, then cached: a config only picks columns.
+    key = (n_paths, seed)
+    if key not in pre.setdefault("puts", {}):
+        entry, pool, sig0, par, z = eligible(pre)
+        pre["puts"][key] = entry, sig0, put_table(z, pool, sig0, par, TENOR_H, n_paths, seed, STRIKES)
+    entry, sig0, tab = pre["puts"][key]
+    kc, kp = (1 + width, 1 - width) if struct == "strangle" else (1.0, 1.0)
+    col = [int(np.argmin(np.abs(np.array(STRIKES) - k))) for k in (kc, kp)]
+    if max(abs(STRIKES[c] - k) for c, k in zip(col, (kc, kp))) > 1e-9:
+        raise ValueError(f"strike {width} is not in STRIKES")
+    spot, s_del = pre["close"][entry], pre["close"][entry + TENOR_H]
+    # delivery proxy = one hourly close; the real one is a 30-min TWAP (zero-mean noise).
+    return pd.DataFrame({"t_entry": [(x + pd.Timedelta(hours=1)).isoformat() for x in pre["times"].iloc[entry]],
+                         "spot": spot, "S_del": s_del,
+                         "fair_value": call_plus_put(tab[:, col[0]], tab[:, col[1]], kc),
+                         "realized_payoff": np.maximum(s_del - spot * kc, 0) / s_del + np.maximum(spot * kp - s_del, 0) / s_del,
+                         "moved_pct": 100 * (s_del / spot - 1), "sig_entry": sig0})
+
+
+def run(width, struct, n_paths, refit_days, min_train, seed):
+    return price_trades(precompute_causal(refit_days, min_train), width, struct, n_paths, seed)
+
+
+# Simulated straddle against the one implied by the 30h vol traded at the same hour (from 2024-11).
+def implied_anchor(tr):
+    from scipy.stats import norm                        # noqa: PLC0415
+    if not IV30.exists():
+        return None
+    iv = pd.read_parquet(IV30).set_index("tick")["iv30"].reindex(pd.to_datetime(tr["t_entry"], utc=True)).to_numpy()
+    k = np.isfinite(iv)
+    if k.sum() < 30:
+        return None
+    mkt = 2 * (2 * norm.cdf(iv[k] / 100 * np.sqrt(TENOR_H / ANNUAL_BARS) / 2) - 1)
+    fv, rp = tr["fair_value"].to_numpy()[k], tr["realized_payoff"].to_numpy()[k]
+    ci = lambda x: block_bootstrap_ci(x, 1.0)["mean_ci"]  # noqa: E731
+    return {"n": int(k.sum()), "from": tr["t_entry"].to_numpy()[k][0], "to": tr["t_entry"].to_numpy()[k][-1],
+            "sim_over_implied_median": float(np.median(fv / mkt)), "sim_over_implied_mean": float(fv.mean() / mkt.mean()),
+            "corr_log": float(np.corrcoef(np.log(fv), np.log(mkt))[0, 1]),
+            "gross_pnl_at_implied": float((mkt - rp).mean()), "gross_pnl_at_implied_ci90": ci(mkt - rp),
+            "gross_pnl_at_simulated": float((fv - rp).mean()), "gross_pnl_at_simulated_ci90": ci(fv - rp)}
 
 
 def block_bootstrap_ci(pnl, ann_factor, block=21, B=2000, seed=12345):
@@ -374,34 +332,33 @@ def main():
         except Exception:
             pass
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n-paths", type=int, default=4000, help="path MC per scadenza")
+    ap.add_argument("--n-paths", type=int, default=50000, help="path MC per scadenza")
     ap.add_argument("--refit-days", type=int, default=90, help="cadenza refit GJR-GARCH (giorni)")
     ap.add_argument("--min-train", type=int, default=24 * 180, help="barre minime prima del 1° trade")
     ap.add_argument("--seed", type=int, default=42)
-    # FIX ⑤ (inert flag, default OFF): empirical cumulant drift correction from the z pool.
-    ap.add_argument("--mart-correct", action="store_true",
-                    help="correzione martingala empirica (cumulanti pool z); default OFF, numeri invariati")
     args = ap.parse_args()
 
     anchor = empirical_vrp_anchor()
     print("=== SHORT-VOL HISTORICAL BACKTEST (FHS GJR-GARCH · 2019→2026) ===")
     print(f"  n_paths={args.n_paths} refit_days={args.refit_days} tenor={TENOR_H}h | "
-          f"VRP grid={['%d%%' % (v*100) for v in VRP_GRID]} | mart_correct={args.mart_correct}")
+          f"VRP grid={['%d%%' % (v*100) for v in VRP_GRID]}")
     if anchor:
         print(f"  àncora IV reale (12gg): mediana mark_iv ≈ {anchor['mean_mark_iv_pct']:.1f}%")
     print()
 
     configs = [("straddle", 0.0)] + [("strangle", w) for w in (0.04, 0.06, 0.08, 0.10)]
     report = {"meta": {"n_paths": args.n_paths, "refit_days": args.refit_days, "tenor_h": TENOR_H,
-                       "vrp_grid": VRP_GRID, "iv_anchor": anchor,
-                       "mart_correct": bool(args.mart_correct)}, "configs": []}
+                       "vrp_grid": VRP_GRID, "iv_anchor": anchor, "seed": args.seed}, "configs": []}
 
     for struct, w in configs:
-        tr = run(w, struct, args.n_paths, args.refit_days, args.min_train, args.seed,
-                 mart_correct=args.mart_correct)
+        tr = run(w, struct, args.n_paths, args.refit_days, args.min_train, args.seed)
         if tr.empty:
             print(f"  {struct} {w:.0%}: n=0 (skip)")
             continue
+        if struct == "straddle":
+            report["implied_anchor"] = implied_anchor(tr)
+            print(f"  ancora IV osservata: {report['implied_anchor']}\n")
+        top = np.sort(tr["fair_value"].to_numpy())[::-1]
         table = vrp_table(tr, struct, w)
         be = breakeven_vrp(table)
         tag = f"strangle {w:.0%}" if struct == "strangle" else "straddle ATM"
@@ -419,6 +376,8 @@ def main():
               f"Sharpe [{row0['sharpe_ci05']:+.2f}, {row0['sharpe_ci95']:+.2f}]")
         report["configs"].append({"struct": struct, "width": w, "n": table[0]["n"],
                                   "breakeven_vrp": be, "table": table,
+                                  "premium_max": float(top[0]), "premium_median": float(np.median(top)),
+                                  "premium_top5_share": float(top[:5].sum() / top.sum()),
                                   "moved_pct_p99": float(np.percentile(tr["moved_pct"].abs(), 99)),
                                   "moved_pct_max": float(tr["moved_pct"].abs().max())})
 

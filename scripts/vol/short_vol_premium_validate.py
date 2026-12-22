@@ -25,8 +25,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from short_vol_hist_backtest import (  # noqa: E402  (reuse the backtest's identical kernel)
-    fit_gjr, fhs_fair_value, TENOR_H, EXPIRY_HOUR,
+    fit_gjr, TENOR_H, EXPIRY_HOUR,
 )
+from quantsys.trading.option_pricing import call_plus_put, put_table  # noqa: E402
 from _chain_io import load_chain  # noqa: E402  (shared chain loader, A3)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,7 +35,7 @@ CANDLES = ROOT / "data" / "raw_candles.parquet"
 CHAIN_DIR = ROOT / "data" / "iv" / "chain"
 OUT = ROOT / "results" / "vols" / "short_vol_premium_validate.json"
 ENTRY_TOL_H = 6.0
-N_PATHS = 6000
+N_PATHS = 50000
 
 
 def pick_leg(snap, opt_type, target_K):
@@ -70,8 +71,6 @@ def main():
             s.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
-    rng = np.random.default_rng(7)
-
     cnd = pd.read_parquet(CANDLES)[["open_time", "close"]].copy()
     cnd["open_time"] = pd.to_datetime(cnd["open_time"], utc=True)
     cnd = cnd.sort_values("open_time").reset_index(drop=True)
@@ -121,7 +120,10 @@ def main():
             bid = (lc["bid"] if np.isfinite(lc["bid"]) else lc["mark"]) + \
                   (lp["bid"] if np.isfinite(lp["bid"]) else lp["mark"])
             # FHS priced on the REAL chosen strikes (not the theoretical targets).
-            fv = fhs_fair_value(spot, lc["K"], lp["K"], sig_entry, zpool, prm, N_PATHS, rng)
+            k = lc["K"] / spot, lp["K"] / spot
+            put = put_table(zpool, [len(zpool)], [sig_entry], [[prm[c] for c in ("omega", "alpha", "gamma", "beta")]],
+                            TENOR_H, N_PATHS, 7, k)[0]
+            fv = float(call_plus_put(put[0], put[1], k[0]))
             rows.append({"expiry": exp.isoformat(), "struct": struct, "width": w,
                          "fhs": fv, "mark": mark, "bid": bid,
                          "fhs_over_mark": fv / mark if mark > 0 else np.nan,

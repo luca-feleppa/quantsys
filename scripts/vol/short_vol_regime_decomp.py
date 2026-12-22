@@ -5,7 +5,7 @@ The historical backtest (`short_vol_hist_backtest.py`) shows the short-vol edge 
 2019-26. Critical question before promoting the arm (classic "picking up pennies in front of a
 steamroller"): does the edge HOLD across all regimes or COLLAPSE in Stress (where it runs you over)?
 Here each expiry is tagged with the dominant regime at entry (causal, from data/regime_probs.parquet —
-R0 Quiet / R1 Trending / R2 Stress) and decomposed:
+0 low / 1 mid / 2 high volatility) and decomposed:
   • PnL by REGIME (mean/hit/worst): if the tail is all in Stress but the sign holds → robust;
     if Stress flips negative → a regime FILTER is needed.
   • PnL by YEAR (which years carried the edge; did 2022 break it?).
@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REGIME = ROOT / "data" / "regime_probs.parquet"
 OUT = ROOT / "results" / "vols" / "short_vol_regime_decomp.json"
 
-REGIME_NAME = {0: "Quiet", 1: "Trending", 2: "Stress"}
+REGIME_NAME = {0: "Low vol", 1: "Mid vol", 2: "High vol"}   # labels ordered by volatility in every refit block
 # BASE per-struct bid haircut (FHS-vs-mark validation, n=3 LOAD-BEARING on a calm 12-day window →
 # Quiet regime only); in Stress it is SCALED UP (--stress-haircut-mult), see pnl_series_regime.
 BID_HAIRCUT = {"straddle": 0.035, "strangle": 0.16}
@@ -131,7 +131,7 @@ def main():
             pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--vrp", type=float, default=0.0, help="VRP applicato (0 ≈ vendo al mark)")
-    ap.add_argument("--n-paths", type=int, default=4000)
+    ap.add_argument("--n-paths", type=int, default=50000)
     ap.add_argument("--refit-days", type=int, default=90)
     # FIX ③. Bid-haircut multiplier on Stress-regime (R2) trades ONLY: real bid-ask spread blows up
     # in Stress, far above the base level calibrated on a calm 12-day window. 1.0 = old baseline.
@@ -152,12 +152,12 @@ def main():
                        "stress_haircut_mult": args.stress_haircut_mult,
                        "caveat_n3": "haircut levels + VRP=0≈mark rest on the n=3 premium validation"},
               "configs": [], "sensitivity": []}
-    # causal GARCH series computed ONCE, reused by the 3 configs (A1). Fresh per-config rng
-    # → FHS paths bit-identical to legacy (one separate run() per config).
+    # causal GARCH series computed ONCE, reused by the 3 configs (A1).
+    # One path set per seed, shared by every strike.
     pre = precompute_causal(args.refit_days, 24 * 180)
     for struct, w in configs:
         tag = f"strangle {w:.0%}" if struct == "strangle" else "straddle ATM"
-        tr = price_trades(pre, w, struct, args.n_paths, np.random.default_rng(42))
+        tr = price_trades(pre, w, struct, args.n_paths, 42)
         # FIX ③. FIRST tag the regime (causal), THEN compute the PER-TRADE haircut (Stress×mult) and
         # the PnL → every downstream decomposition uses the regime-dependent haircut.
         m = tag_regime(tr)
@@ -214,8 +214,8 @@ def main():
         # ── SENSITIVITY of the two headlines to the widened Stress haircut (FIX ③)
         # (a) is Stress still the best edge? = Stress mean > 0 AND ≥ Quiet/Trending mean.
         # (b) does "don't filter the regime" hold? = always-short (overall.tot) ≥ regime-gated (st_g.tot).
-        st_stress = per_regime["Stress"]
-        others = [per_regime[r]["mean"] for r in ("Quiet", "Trending") if per_regime[r].get("n", 0) > 0]
+        st_stress = per_regime["High vol"]
+        others = [per_regime[r]["mean"] for r in ("Low vol", "Mid vol") if per_regime[r].get("n", 0) > 0]
         max_other = max(others) if others else float("-inf")
         a_stress_pos = (st_stress.get("n", 0) > 0 and st_stress["mean"] > 0 and st_stress["sharpe_ann"] > 0)
         a_stress_best = a_stress_pos and (st_stress["mean"] >= max_other)
