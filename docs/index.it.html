@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.346, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T19:29:43Z">
+<meta property="article:modified_time" content="2026-12-22T19:50:57Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte HAR-C del 31.65% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-22 19:29 UTC · commit 0b070c8
+  <p class="stamp">build 2026-12-22 19:50 UTC · commit 4cb22fb
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -234,7 +234,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 24 esperimenti registrati — 24 chiusi e 0 ancora
+<p>Su 25 esperimenti registrati — 25 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -242,17 +242,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">6</div>
-    <p>su 24 esperimenti chiusi · esito «PASS»</p>
+    <p>su 25 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">14</div>
-    <p>su 24 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">15</div>
+    <p>su 25 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 24 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 25 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -433,6 +433,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Straddle a 30 ore venduto sempre, filtrato dal modello o filtrato senza modello; carry spot-perp; trend settimanale. Una sola famiglia, una sola lettura del test.</dd><dt>Prior dichiarato</dt><dd>Straddle sfavorevole: il costo è pari al premio atteso. Carry e trend sono strategie note, quindi conta solo il test.</dd><dt>Leva</dt><dd>cinque regole fissate prima dei numeri</dd><dt>Soglia</dt><dd>sviluppo: media netta &gt; 0 e t ≥ 1. Test: Holm a una coda su 5</dd><dt>Conseguenza</dt><dd>Nessuna passa. Vendere lo straddle rende circa il 2% lordo contro l&#x27;11% di costo; nel 2025-26 il funding paga meno del tasso privo di rischio; l&#x27;alpha del trend non si distingue da zero. La famiglia non si allarga a numeri visti.</dd></dl>
   <div class="nums"><span>t del carry <b>-1.3122</b></span><span>t dell&#x27;alpha del trend <b>0.6849</b></span><span>premio lordo dello straddle (frazione) <b>0.0252</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>STRAT2 — uno di cinque fattori settimanali sui perpetual guadagna al netto dei costi?</h3>
+  <p class="meta">Linea direzionale (controllo negativo) · esiste un segnale? · pre-reg 2026-12-22 → chiuso 2026-12-22 · split test
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Carry, momentum, trend, bassa volatilità e la loro media, sui 40 perpetual USDT più scambiati a ogni data, delistati inclusi. Una sola famiglia, una sola lettura.</dd><dt>Prior dichiarato</dt><dd>Circa 35% che una su cinque passi; carry e momentum favorite.</dd><dt>Leva</dt><dd>cinque regole fisse, senza ottimizzazione</dd><dt>Soglia</dt><dd>Holm a una coda su 5 dal 2021 <b>e</b>, dal 2025, alpha &gt; 0 con t ≥ 1</dd><dt>Conseguenza</dt><dd>Nessuna passa: la migliore ha p 0.031 contro lo 0.010 richiesto. Il test rilevava solo effetti grandi, quindi l&#x27;alpha non è dimostrato nullo. Famiglia chiusa, nessuna variante di parametri.</dd></dl>
+  <div class="nums"><span>t dell&#x27;alpha, media delle regole <b>1.8733</b></span><span>p a una coda, media delle regole <b>0.0305</b></span><span>t dell&#x27;alpha dal 2025, media delle regole <b>0.571</b></span><span>t dell&#x27;alpha, momentum <b>0.4815</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — la banda pubblicata è riproducibile da un artefatto?</h3>

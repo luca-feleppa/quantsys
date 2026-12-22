@@ -675,6 +675,32 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: strat2
+    name: {it: "STRAT2 — uno di cinque fattori settimanali sui perpetual guadagna al netto dei costi?",
+           en: "STRAT2 — does any of five weekly factors on perpetuals earn net of costs?"}
+    line: direzionale
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Carry, momentum, trend, bassa volatilità e la loro media, sui 40 perpetual USDT più scambiati a ogni data, delistati inclusi. Una sola famiglia, una sola lettura.",
+               en: "Carry, momentum, trend, low volatility and their average, on the 40 most traded USDT perpetuals at each date, delisted ones included. One family, one reading."}
+    prior: {it: "Circa 35% che una su cinque passi; carry e momentum favorite.", en: "About 35% that one of five passes; carry and momentum favoured."}
+    lever: {it: "cinque regole fisse, senza ottimizzazione", en: "five fixed rules, untuned"}
+    threshold: {it: "Holm a una coda su 5 dal 2021 **e**, dal 2025, alpha > 0 con t ≥ 1", en: "one-sided Holm over 5 from 2021 **and**, from 2025, alpha > 0 with t ≥ 1"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/strat2.json
+      keys:
+        - {label: {it: "t dell'alpha, media delle regole", en: "alpha t, average of the rules"}, path: full.X5_blend.t}
+        - {label: {it: "p a una coda, media delle regole", en: "one-sided p, average of the rules"}, path: full.X5_blend.p}
+        - {label: {it: "t dell'alpha dal 2025, media delle regole", en: "alpha t from 2025, average of the rules"}, path: late.X5_blend.t}
+        - {label: {it: "t dell'alpha, momentum", en: "alpha t, momentum"}, path: full.X2_momentum.t}
+    consequence: {it: "Nessuna passa: la migliore ha p 0.031 contro lo 0.010 richiesto. Il test rilevava solo effetti grandi, quindi l'alpha non è dimostrato nullo. Famiglia chiusa, nessuna variante di parametri.",
+                  en: "None passes: the best has p 0.031 against the required 0.010. The test could only detect large effects, so alpha is not shown to be zero. Family closed, no parameter variants."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",
