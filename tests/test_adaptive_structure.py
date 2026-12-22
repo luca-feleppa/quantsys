@@ -360,6 +360,12 @@ def test_read_dvol_stale_or_missing_is_none(vp, paths):
     assert vp.read_dvol()["dvol"] == pytest.approx(0.50)
 
 
+def test_dvol_age_is_measured_from_the_poll_not_the_candle_open(vp):
+    # The staleness cap is on the poller's last point. dvol.parquet is stamped at the
+    # candle open: at 08:01:35 its 07:00 row is > 1 h "old" even if polled at 07:57.
+    assert vp.DVOL_PATH.name == "atm_30h.parquet" and vp.DVOL_MAX_AGE_H == 1.0
+
+
 def test_adaptive_no_dvol_stays_flat(vp, paths):
     act = vp.adaptive_entry(FakeFC(), FakeDB(), False, ACFG, {"edge": 0.0, "rv_pred": 1e-4, "var_iv": 1e-4},
                             pd.Timestamp("2026-09-04 08:01", tz="UTC"))

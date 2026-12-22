@@ -99,7 +99,10 @@ FEE_CAP_FRAC = 0.125             # 12.5% premium cap
 # picks the structure by band — above threshold short daily straddle (v1 machinery),
 # below threshold short ~7-day iron butterfly with 4 legs (wings bought FIRST, body
 # sold after). Threshold and k are REQUIRED explicit parameters (MINOR-3 pattern), never defaults.
-DVOL_PATH = Path("data/iv/dvol.parquet")
+# atm_30h.parquet, NOT dvol.parquet: its timestamp is the POLL time, while dvol.parquet
+# is stamped at the candle OPEN, so a 5-minute-old point looked > 1 h old at 08:01:35
+# (105 days out of 156, 16 Fridays out of 22 since 2026-07-20 -> ADAPT_NO_DVOL).
+DVOL_PATH = Path("data/iv/atm_30h.parquet")
 DVOL_MAX_AGE_H = 1.0             # fail-fast if older
 ADAPTIVE_LOG_PATH = OUT_DIR / "adaptive.jsonl"   # created ONLY with --adaptive
 # DURABLE journal of the in-flight entry attempt (begin BEFORE any order, clear
