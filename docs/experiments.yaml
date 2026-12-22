@@ -157,6 +157,33 @@ experiments:
     teoria: "12.2"
     data_state: riproducibile
 
+  - id: fam3-p1
+    name: {it: "FAM3 P1 — la baseline pubblicata era troppo debole?",
+           en: "FAM3 P1 — was the published baseline too weak?"}
+    line: vol-1h
+    scope: metodo
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "HAR-C usava coefficienti congelati sul training. Lo stesso HAR-C nei livelli, ristimato ogni giorno su 3 anni con pesi 1/f², prevede meglio?",
+               en: "HAR-C used coefficients frozen on the training set. Does the same HAR-C in levels, refitted every day on 3 years with 1/f² weights, forecast better?"}
+    prior: {it: "Circa 35% che la nuova baseline venga adottata.", en: "About 35% that the new baseline is adopted."}
+    lever: {it: "una sola specificazione nuova, fissata prima", en: "one new specification, fixed beforehand"}
+    threshold: {it: "adottata se il rapporto QLIKE contro la vecchia è ≤ 0.97 su val+test; claim ritirato se il modello supera 0.95 della nuova",
+                en: "adopted if its QLIKE ratio to the old one is ≤ 0.97 on val+test; claim withdrawn if the model exceeds 0.95 of the new one"}
+    split: val+test
+    verdict: PASS
+    numbers:
+      source: results/vols/fam3_p1.json
+      keys:
+        - {label: {it: "nuova baseline / vecchia", en: "new baseline / old"}, path: main.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: main.p_one_sided}
+        - {label: {it: "modello / nuova baseline, val", en: "model / new baseline, val"}, path: band.val.nn_vs_wls.ratio}
+        - {label: {it: "modello / nuova baseline, test", en: "model / new baseline, test"}, path: band.test.nn_vs_wls.ratio}
+    consequence: {it: "Adottata: è la baseline di riferimento. La banda scende da −22.42%÷−31.65% a **−22.39%÷−23.05%**: quasi nove punti del vantaggio su test venivano da una baseline non aggiornata. Il claim di superiorità resta.",
+                  en: "Adopted: it is the reference baseline. The band shrinks from −22.42%/−31.65% to **−22.39%/−23.05%**: nearly nine points of the test edge came from a baseline that was not updated. The superiority claim survives."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: c1-smearing
     name: {it: "C1 — l'estimando ottimizzato non è quello giudicato: la correzione lo risolve?",
            en: "C1 — the optimized estimand is not the judged one: does the correction fix it?"}

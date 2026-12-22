@@ -24,7 +24,7 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — FAM3: baseline HAR più forte, media con TTM, QLIKE come loss · 2026-12-22 · PRE-REGISTRATION
+## 🎯 PRE-REGISTRAZIONE GATE — FAM3: baseline HAR più forte, media con TTM, QLIKE come loss · 2026-12-22 · PRE-REGISTRATION · **P1 CHIUSO: baseline adottata** (0.943), banda −22.39% ÷ −23.05%
 
 > Scritto PRIMA di ogni esito · Written BEFORE any outcome. Giudice/judge: `scripts/vol/fam3_judge.py`, da scrivere con le costanti bloccate da un test prima del primo run / to be written, constants locked by a test, before the first run.
 

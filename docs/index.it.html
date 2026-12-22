@@ -13,16 +13,16 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://luca-feleppa.github.io/quantsys/index.it.html">
 <meta property="og:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
-<meta property="og:description" content="Una rete neurale batte HAR-C del 31.65% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
+<meta property="og:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 23.05% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
 <meta property="og:image" content="https://luca-feleppa.github.io/quantsys/assets/og_card.it.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.346, naive 0.793.">
+<meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T19:50:57Z">
+<meta property="article:modified_time" content="2026-12-22T20:08:00Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
-<meta name="twitter:description" content="Una rete neurale batte HAR-C del 31.65% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
+<meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 23.05% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
 <meta name="twitter:image" content="https://luca-feleppa.github.io/quantsys/assets/og_card.it.png">
 <style>
 :root{--bg:#fbfaf7;--fg:#1b1a17;--mut:#6b6862;--line:#e2ded5;--accent:#8a5a2b;
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-22 19:50 UTC · commit 4cb22fb
+  <p class="stamp">build 2026-12-22 20:08 UTC · commit d8a79cf
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -108,11 +108,12 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
     in QLIKE sullo split di test (n = 6,392), con val→test coerenti.</p>
   </div>
   <div class="card">
-    <h3>Claim attuale, contro HAR-C</h3>
-    <div class="big">−31.65%</div>
-    <p>QLIKE contro la baseline jump-robust <b>più forte</b> adottata dopo: −22.42%
-    su val, −31.65% su test. Split di test: modello <b>0.236</b>,
-    HAR-C <b>0.346</b>, persistenza ingenua <b>0.793</b>. Più basso è
+    <h3>Claim attuale, contro HAR-C ristimato ogni giorno</h3>
+    <div class="big">−23.05%</div>
+    <p>QLIKE contro la baseline <b>più forte</b> fra quelle provate, un HAR jump-robust ristimato
+    ogni giorno ai minimi quadrati pesati: −22.39% su val,
+    −23.05% su test. Split di test: modello <b>0.236</b>,
+    HAR-C <b>0.307</b>, persistenza ingenua <b>0.793</b>. Più basso è
     meglio. Letto da una coppia modello/dataset riproducibile.</p>
   </div>
   <div class="card">
@@ -234,29 +235,29 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 25 esperimenti registrati — 25 chiusi e 0 ancora
+<p>Su 26 esperimenti registrati — 26 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
 <div class="grid">
   <div class="card">
     <h3>soglia superata</h3>
-    <div class="big ok">6</div>
-    <p>su 25 esperimenti chiusi · esito «PASS»</p>
+    <div class="big ok">7</div>
+    <p>su 26 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
     <div class="big no">15</div>
-    <p>su 25 esperimenti chiusi · esito «FAIL»</p>
+    <p>su 26 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 25 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 26 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
-<p><b>Questi numeri non sono un punteggio.</b> Un solo PASS riguarda la domanda «esiste un segnale»: gli altri 5 riguardano il metro con cui si misura. Un gate di metodo o di riproducibilità superato non aggiunge un risultato: cambia o certifica lo strumento di confronto. Dove lo strumento è cambiato, è diventato più severo — la baseline econometrica di riferimento è stata sostituita con una più forte, e il vantaggio dichiarato si è ridotto di conseguenza.</p>
+<p><b>Questi numeri non sono un punteggio.</b> Un solo PASS riguarda la domanda «esiste un segnale»: gli altri 6 riguardano il metro con cui si misura. Un gate di metodo o di riproducibilità superato non aggiunge un risultato: cambia o certifica lo strumento di confronto. Dove lo strumento è cambiato, è diventato più severo — la baseline econometrica di riferimento è stata sostituita con una più forte, e il vantaggio dichiarato si è ridotto di conseguenza.</p>
 
 <div class="warn">
 <b>La disciplina è applicata da questa pagina, non solo dichiarata.</b> Il generatore che
@@ -307,6 +308,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.2</p>
   <dl><dt>Domanda</dt><dd>Confronto a tre — HAR-RV vs HAR-C vs HAR-CJ — per separare la sostituzione <code>RV→C</code> dal contenuto informativo dei salti.</dd><dt>Prior dichiarato</dt><dd>Atteso: HAR-C ≈ HAR-CJ, cioè il guadagno è la sostituzione. ⚠ Peeking dichiarato ex-ante: due dei tre numeri erano già noti, quindi entrambe le statistiche di decisione sono state ancorate all&#x27;unica quantità ignota.</dd><dt>Leva</dt><dd>una sola specificazione nuova, HAR con le sole componenti continue</dd><dt>Soglia</dt><dd>due DM appaiati, α=0.01 con Bonferroni familywise</dd><dt>Conseguenza</dt><dd>L&#x27;interpretazione di C2 è <b>falsificata</b>: è la bipower variation a lavorare come stimatore robusto, i salti sono rumore da togliere. HAR-C diventa la baseline di riferimento — stessa accuratezza, 450× meglio condizionata. La banda pubblicata non cambia. Coerente con la dicotomia momenti pari/dispari.</dd></dl>
   <div class="nums"><span>Test A DM(C,RV) <b>significativo su entrambi gli split</b></span><span>Test B DM(CJ,C) <b>non significativo su entrambi</b></span><span>quota da sostituzione φ <b>≈ 1.00 (il 100%)</b></span><div class="prov">scritti a mano, veri al 2026-07-31</div></div>
+</div>
+<div class="exp ok">
+  <h3>FAM3 P1 — la baseline pubblicata era troppo debole?</h3>
+  <p class="meta">Linea volatilità 1h · qual è il confronto corretto? · pre-reg 2026-12-22 → chiuso 2026-12-22 · split val+test
+  · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.2</p>
+  <dl><dt>Domanda</dt><dd>HAR-C usava coefficienti congelati sul training. Lo stesso HAR-C nei livelli, ristimato ogni giorno su 3 anni con pesi 1/f², prevede meglio?</dd><dt>Prior dichiarato</dt><dd>Circa 35% che la nuova baseline venga adottata.</dd><dt>Leva</dt><dd>una sola specificazione nuova, fissata prima</dd><dt>Soglia</dt><dd>adottata se il rapporto QLIKE contro la vecchia è ≤ 0.97 su val+test; claim ritirato se il modello supera 0.95 della nuova</dd><dt>Conseguenza</dt><dd>Adottata: è la baseline di riferimento. La banda scende da −22.42%÷−31.65% a <b>−22.39%÷−23.05%</b>: quasi nove punti del vantaggio su test venivano da una baseline non aggiornata. Il claim di superiorità resta.</dd></dl>
+  <div class="nums"><span>nuova baseline / vecchia <b>0.9432</b></span><span>p a una coda <b>0.0532</b></span><span>modello / nuova baseline, val <b>0.7761</b></span><span>modello / nuova baseline, test <b>0.7695</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">
   <h3>C1 — l&#x27;estimando ottimizzato non è quello giudicato: la correzione lo risolve?</h3>

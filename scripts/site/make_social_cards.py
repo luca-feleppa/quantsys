@@ -5,7 +5,8 @@
   docs/assets/social_preview.png 1280x640  <- GitHub repo Settings > Social preview (manual upload)
 
 No number is hardcoded: QLIKE values, the claim percentage and n come from the judge's report
-`results/vols/qlike_report_{interval}_{split}_{arch}.json` (written by scripts/vol/dev_vols_qlike.py),
+`results/vols/qlike_report_{interval}_{split}_{arch}.json` (written by scripts/vol/dev_vols_qlike.py)
+and, for the HAR-C baseline, from `results/vols/fam3_p1.json` (scripts/vol/fam3_judge.py),
 the same artifact the README figures and the project site read. A card is a public claim, so the
 same rule applies: a machine-derivable number must be DERIVED.
 
@@ -38,6 +39,7 @@ ACCENT = "#8a5a2b"
 HIGHLIGHT = "#2a78d6"   # the model, same blue as the README figures
 NEUTRAL = "#b4b3ad"     # baselines
 OUT_DIR = Path("docs/assets")
+BASELINE_REPORT = Path("results/vols/fam3_p1.json")
 REPO_URL = "github.com/luca-feleppa/quantsys"
 
 # Per-language card copy. English is canonical, as for every doc in the repo.
@@ -47,7 +49,7 @@ COPY = {
         "chart_title": "Forecast loss, out-of-sample test split (lower is better)",
         "naive": "Naive",
         "members": "NN ({n} seeds)",
-        "claim_label": "QLIKE vs HAR-C\nout-of-sample",
+        "claim_label": "QLIKE vs daily-refitted\nHAR-C, out-of-sample",
         "claim_note": "n = {n:,} hourly forecasts, 30h horizon\nval and test coherent",
         "foot": "pre-registered gates · negative results published in full",
     },
@@ -56,22 +58,24 @@ COPY = {
         "chart_title": "Errore di previsione, test split out-of-sample (più basso è meglio)",
         "naive": "Naive",
         "members": "NN ({n} seed)",
-        "claim_label": "QLIKE contro HAR-C\nout-of-sample",
+        "claim_label": "QLIKE contro HAR-C\nristimato ogni giorno",
         "claim_note": "n = {n:,} previsioni orarie, orizzonte 30h\nval e test coerenti",
         "foot": "gate pre-registrati · risultati negativi pubblicati per intero",
     },
 }
 
 
-def read_numbers(report: dict) -> dict:
-    # The claim denominator is HAR-C (jump-robust continuous component), not HAR-RV: the
-    # pre-registered gate used HAR-RV, the published claim uses HAR-C. The card states the claim.
-    har_c = report["har_cj"]["har_c"]
+def read_numbers(report: dict, band: dict) -> dict:
+    # The claim denominator is HAR-C refitted daily by WLS (FAM3 P1), not HAR-RV: the
+    # pre-registered gate used HAR-RV. The card states the claim.
+    nn = report["metrics"]["nn"]["qlike"]
+    if abs(band["qlike_a"] - nn) > 1e-5:
+        sys.exit(f"{BASELINE_REPORT}: not the model of the canonical report")
     return {
-        "nn": report["metrics"]["nn"]["qlike"],
-        "har_c": har_c["qlike_har_c"],
+        "nn": nn,
+        "har_c": band["qlike_b"],
         "naive": report["metrics"]["naive"]["qlike"],
-        "delta_pct": (har_c["ratio_nn_over_har_c"] - 1.0) * 100.0,
+        "delta_pct": (nn / band["qlike_b"] - 1.0) * 100.0,
         "n": int(report["gate"]["n_obs"]),
     }
 
@@ -157,7 +161,8 @@ def main() -> int:
     model_dir = Path(report["provenance"].get("model_dir", ""))
     n_members = len(list(model_dir.glob("best_model_[0-9]*.pt"))) if model_dir.is_dir() else 0
 
-    nums = read_numbers(report)
+    band = json.loads(BASELINE_REPORT.read_text(encoding="utf-8"))["band"][args.split]["nn_vs_wls"]
+    nums = read_numbers(report, band)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # 1200x630 is the Open Graph reference size (LinkedIn/Reddit/X); GitHub serves its social
     # preview at 1280x640, hence the second aspect ratio.

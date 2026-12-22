@@ -1,7 +1,8 @@
 """Generate the two README figures from existing vol-S artifacts (no number is hardcoded).
 
   docs/assets/qlike_comparison.png  <- results/vols/qlike_report_{interval}_test_{arch}.json
-      (written by scripts/vol/dev_vols_qlike.py): naive, HAR-RV, HAR-C, NN test QLIKE.
+      (written by scripts/vol/dev_vols_qlike.py): naive, HAR-RV, HAR-C, NN test QLIKE;
+      HAR-C refitted daily by WLS comes from results/vols/fam3_p1.json.
   docs/assets/rv_pred_vs_actual.png <- results/vols/vols_predictions_{interval}_test_{arch}.parquet
       (written by scripts/vol/export_vols_predictions.py): realized vs predicted RV with the
       q10-q90 band, on the last `--window` bars of the test split (fixed rule, not a chosen window).
@@ -48,12 +49,13 @@ def _style(ax):
     ax.set_axisbelow(True)
 
 
-def plot_qlike(report: dict, n_members: int, out: Path):
+def plot_qlike(report: dict, wls: dict, n_members: int, out: Path):
     # Values read from the judge's report: HAR-RV is `metrics.har`, HAR-C lives in the HAR-CJ block.
     rows = [
         ("Naive (last 30h RV)", report["metrics"]["naive"]["qlike"], False),
         ("HAR-RV", report["metrics"]["har"]["qlike"], False),
-        ("HAR-C", report["har_cj"]["har_c"]["qlike_har_c"], False),
+        ("HAR-C, fixed fit", report["har_cj"]["har_c"]["qlike_har_c"], False),
+        ("HAR-C, refitted daily", wls["qlike_b"], False),
         (f"NN (iTransformer, {n_members} members)" if n_members else "NN (iTransformer)",
          report["metrics"]["nn"]["qlike"], True),
     ]
@@ -63,7 +65,7 @@ def plot_qlike(report: dict, n_members: int, out: Path):
     vals = [r[1] for r in rows]
     colors = [HIGHLIGHT if r[2] else NEUTRAL for r in rows]
 
-    fig, ax = plt.subplots(figsize=(8, 3.4), dpi=150, facecolor=BG)
+    fig, ax = plt.subplots(figsize=(8, 3.8), dpi=150, facecolor=BG)
     _style(ax)
     ax.grid(axis="y", visible=False)
     bars = ax.barh(labels, vals, color=colors, height=0.6)
@@ -140,7 +142,10 @@ def main():
     n_members = len(list(model_dir.glob("best_model_[0-9]*.pt"))) if model_dir.is_dir() else 0
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    plot_qlike(report, n_members, OUT_DIR / "qlike_comparison.png")
+    wls = json.loads(Path("results/vols/fam3_p1.json").read_text(encoding="utf-8"))["band"]["test"]["nn_vs_wls"]
+    if abs(wls["qlike_a"] - report["metrics"]["nn"]["qlike"]) > 1e-5:
+        sys.exit("fam3_p1.json: not the model of the canonical report")
+    plot_qlike(report, wls, n_members, OUT_DIR / "qlike_comparison.png")
     plot_rv(pd.read_parquet(preds_path), args.window, horizon, OUT_DIR / "rv_pred_vs_actual.png")
     print(f"written {OUT_DIR / 'qlike_comparison.png'} and {OUT_DIR / 'rv_pred_vs_actual.png'}")
 

@@ -65,6 +65,8 @@ VERDICT_LABEL = {"it": {"PASS": "PASS", "FAIL": "FAIL", "NESSUNA CONCLUSIONE": "
 HERO_GATE_REPORT = "results/vols/qlike_report_1h_test.json"
 HERO_CLAIM_REPORTS = {"val": "results/vols/qlike_report_1h_val_canonical_1h_vols.json",
                       "test": "results/vols/qlike_report_1h_test_canonical_1h_vols.json"}
+# FAM3 P1: HAR-C refitted every day by WLS, the claim's denominator since 2026-12-22.
+HERO_BASELINE_REPORT = "results/vols/fam3_p1.json"
 OPEN_STATES = {"aperto", "in-attesa-campione"}
 VERDICT_CLASS = {"PASS": "ok", "FAIL": "no", "NESSUNA CONCLUSIONE": "mid"}
 
@@ -369,8 +371,9 @@ def md(s: str) -> str:
 
 def hero_facts(reports: dict) -> dict:
     # headline numbers, all read from the judges' reports: the June gate record (against
-    # HAR-RV, the pre-registered denominator) and the current claim (against HAR-C, from
-    # the canonical model/dataset pair on both splits). The claim band is 1 − NN/HAR-C.
+    # HAR-RV, the pre-registered denominator) and the current claim (against the HAR-C
+    # refitted daily by WLS, on both splits). The claim band is 1 − NN/baseline. The model's
+    # QLIKE must be the same in the canonical report and in the baseline's report.
     g = reports[HERO_GATE_REPORT]["gate"]
     out = {"gate_verdict": g["verdict"], "gate_edge_pct": (1.0 - g["nn_vs_har_ratio"]) * 100.0,
            "gate_n": g["n_obs"]}
@@ -378,7 +381,10 @@ def hero_facts(reports: dict) -> dict:
         r = reports[rel]
         if r.get("provenance", {}).get("matches") is not True:
             raise RegistrySchemaError(f"{rel}: provenance.matches non e' true, il claim non e' verificabile")
-        nn, harc = r["metrics"]["nn"]["qlike"], r["har_cj"]["har_c"]["qlike_har_c"]
+        band = reports[HERO_BASELINE_REPORT]["band"][split]["nn_vs_wls"]
+        nn, harc = r["metrics"]["nn"]["qlike"], band["qlike_b"]
+        if abs(band["qlike_a"] - nn) > 1e-5:
+            raise RegistrySchemaError(f"{HERO_BASELINE_REPORT}: il modello non e' quello di {rel}")
         out[f"{split}_edge_pct"] = (1.0 - nn / harc) * 100.0
         out[f"{split}_nn"], out[f"{split}_harc"] = nn, harc
         out[f"{split}_naive"] = r["metrics"]["naive"]["qlike"]
@@ -406,11 +412,11 @@ without a positive answer.
     the test split (n = {h["gate_n"]:,}), with coherent val→test.</p>
   </div>
   <div class="card">
-    <h3>Current claim, against HAR-C</h3>
+    <h3>Current claim, against a daily-refitted HAR-C</h3>
     <div class="big">−{h["test_edge_pct"]:.2f}%</div>
-    <p>QLIKE against the <b>stronger</b> jump-robust baseline adopted later: −{h["val_edge_pct"]:.2f}%
-    on val, −{h["test_edge_pct"]:.2f}% on test. Test split: model <b>{h["test_nn"]:.3f}</b>, HAR-C
-    <b>{h["test_harc"]:.3f}</b>, naive persistence <b>{h["test_naive"]:.3f}</b>. Lower is better.
+    <p>QLIKE against the <b>strongest</b> baseline tested, a jump-robust HAR refitted every day by
+    weighted least squares: −{h["val_edge_pct"]:.2f}% on val, −{h["test_edge_pct"]:.2f}% on test.
+    Test split: model <b>{h["test_nn"]:.3f}</b>, HAR-C <b>{h["test_harc"]:.3f}</b>, naive persistence <b>{h["test_naive"]:.3f}</b>. Lower is better.
     Read from a reproducible model/dataset pair.</p>
   </div>
   <div class="card">
@@ -444,10 +450,11 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
     in QLIKE sullo split di test (n = {h["gate_n"]:,}), con val→test coerenti.</p>
   </div>
   <div class="card">
-    <h3>Claim attuale, contro HAR-C</h3>
+    <h3>Claim attuale, contro HAR-C ristimato ogni giorno</h3>
     <div class="big">−{h["test_edge_pct"]:.2f}%</div>
-    <p>QLIKE contro la baseline jump-robust <b>più forte</b> adottata dopo: −{h["val_edge_pct"]:.2f}%
-    su val, −{h["test_edge_pct"]:.2f}% su test. Split di test: modello <b>{h["test_nn"]:.3f}</b>,
+    <p>QLIKE contro la baseline <b>più forte</b> fra quelle provate, un HAR jump-robust ristimato
+    ogni giorno ai minimi quadrati pesati: −{h["val_edge_pct"]:.2f}% su val,
+    −{h["test_edge_pct"]:.2f}% su test. Split di test: modello <b>{h["test_nn"]:.3f}</b>,
     HAR-C <b>{h["test_harc"]:.3f}</b>, persistenza ingenua <b>{h["test_naive"]:.3f}</b>. Più basso è
     meglio. Letto da una coppia modello/dataset riproducibile.</p>
   </div>
@@ -1030,7 +1037,7 @@ PAGE_CHROME = {
     "it": {"title": "QUANTSYS — motore predittivo su BTC/USDT",
            "desc": "Come funziona un motore predittivo su BTC/USDT, e la storia completa di cosa e' stato provato e com'e' andata.",
            "og_title": "QUANTSYS — previsione di volatilità su BTC/USDT",
-           "og_desc": ("Una rete neurale batte HAR-C del {edge:.2f}% in QLIKE out-of-sample sulla "
+           "og_desc": ("Una rete neurale batte un HAR-C ristimato ogni giorno del {edge:.2f}% in QLIKE out-of-sample sulla "
                        "varianza delle prossime 30 ore (n = {n:,}). Gate pre-registrati, e il "
                        "registro completo dei risultati negativi."),
            "og_alt": ("Errore di previsione QLIKE sul test split: rete neurale {nn:.3f}, "
@@ -1048,7 +1055,7 @@ PAGE_CHROME = {
     "en": {"title": "QUANTSYS — a forecasting engine on BTC/USDT",
            "desc": "How a BTC/USDT forecasting engine works, and the full record of what was tried and how it went.",
            "og_title": "QUANTSYS — volatility forecasting on BTC/USDT",
-           "og_desc": ("A neural network beats HAR-C by {edge:.2f}% in out-of-sample QLIKE on the "
+           "og_desc": ("A neural network beats a daily-refitted HAR-C by {edge:.2f}% in out-of-sample QLIKE on the "
                        "variance of the next 30 hours (n = {n:,}). Pre-registered gates, and the "
                        "full record of the negative results."),
            "og_alt": ("QLIKE forecast loss on the test split: neural network {nn:.3f}, "
@@ -1162,7 +1169,7 @@ def main() -> int:
     # confusable with a data problem.
     assert_one_shot_discipline(exps)
     assert_teoria_pointers(exps)
-    reports = load_reports(required_reports(exps) | {HERO_GATE_REPORT, *HERO_CLAIM_REPORTS.values()})
+    reports = load_reports(required_reports(exps) | {HERO_GATE_REPORT, HERO_BASELINE_REPORT, *HERO_CLAIM_REPORTS.values()})
     hero_facts(reports)
     facts = load_model_facts()
     stamp = build_stamp()

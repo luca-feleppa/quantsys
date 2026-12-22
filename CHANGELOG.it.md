@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — FAM3 P1: la baseline pubblicata era troppo debole, la banda si restringe
+
+**FAM3 P1:** HAR-C nei livelli, ristimato ogni giorno ai minimi quadrati pesati sugli ultimi 3 anni, batte l'HAR-C congelato del 5.7% su val+test (rapporto 0.943, soglia di adozione 0.97, p 0.053), tutto su test. Diventa il denominatore del claim: **−22.42% ÷ −31.65% → −22.39% ÷ −23.05%**. Il modello resta sotto 0.95 su entrambi gli split, quindi il claim di superiorità resta. README, `THEORY.it.md` §12.2, sito, card social e figura del README leggono la nuova baseline da `results/vols/fam3_p1.json`.
+
+---
+
 ## 2026-12-22 — Il modello live leggeva dati vecchi di 30 ore; D1 ritirato, cinque strategie provate, nessuna passa
 
 **Difetto:** `FeatureBuilder.build()` scartava le righe senza target anche in inferenza, quindi ogni previsione live e ogni replay usavano una finestra che finiva 30 ore prima dell'ultima candela. Nuovo parametro `keep_unlabeled` (default di training invariato), `assert_window_is_current` ferma una previsione non aggiornata, e `tests/test_live_window_is_current.py` confronta la finestra live con il dataset di training invece che con un altro percorso live. **La conclusione «regime» di D1, pubblicata lo stesso giorno, è ritirata.** Ricalcolato, il modello aggiunge informazione all'ATM a 30h (β +0.79, t +4.76). **Nuovi dati:** `deribit_history_backfill.py` recupera i trade di opzioni BTC con IV dal 21/11/2024; `iv30_from_trades.py` ricostruisce la vol implicita a 30h. **ENC2:** PASS su val (t +4.78), FAIL su test (rapporto QLIKE 0.975 contro 0.95). **STRAT1:** straddle, carry e trend al netto dei costi, nessuna passa. **STRAT2:** cinque fattori settimanali su tutti i perpetual USDT, delistati inclusi, nessuno passa (minimo p 0.031 contro lo 0.010 di Holm). **RT1:** un riaddestramento con sei mesi in più non batte il modello congelato (rapporto 1.007). **`02_train.py`:** `QUANTSYS_GPU_DATA=1` tiene il dataset sulla GPU (27 → circa 14 s per epoca, spento di default; circa 8 s di training da quando i micro-batch accumulati sono uniti e AdamW è fused, stesso gradiente a meno di arrotondamenti), e una sandbox senza il proprio `pipeline_state` ora si ferma invece di prendere lo scaler di produzione. **`01_update_data.py`:** un aggiornamento completo non ricostruisce più il dataset con un target direzionale. Numeri: `THEORY.it.md` §12.3-bis.

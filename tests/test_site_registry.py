@@ -420,20 +420,21 @@ def test_english_cards_show_no_italian_schema_values(bs, reg):
 
 
 def test_hero_claim_is_read_from_the_canonical_reports(bs):
-    # the headline band is 1 - NN/HAR-C from the canonical pair's reports on both splits,
-    # never a typed number.
-    reports = bs.load_reports({bs.HERO_GATE_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
+    # the headline band is 1 - NN/baseline: the model from the canonical pair's reports, the
+    # daily-refitted HAR-C from the FAM3 P1 report, never a typed number.
+    reports = bs.load_reports({bs.HERO_GATE_REPORT, bs.HERO_BASELINE_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
     h = bs.hero_facts(reports)
     for split, rel in bs.HERO_CLAIM_REPORTS.items():
         r = reports[rel]
-        exp = (1 - r["metrics"]["nn"]["qlike"] / r["har_cj"]["har_c"]["qlike_har_c"]) * 100
+        exp = (1 - r["metrics"]["nn"]["qlike"]
+               / reports[bs.HERO_BASELINE_REPORT]["band"][split]["nn_vs_wls"]["qlike_b"]) * 100
         assert h[f"{split}_edge_pct"] == pytest.approx(exp)
     out = bs.render_hero(reports, "en")
     assert f"−{h['test_edge_pct']:.2f}%" in out and f"−{h['val_edge_pct']:.2f}%" in out
 
 
 def test_hero_refuses_an_unverified_claim_report(bs):
-    reports = bs.load_reports({bs.HERO_GATE_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
+    reports = bs.load_reports({bs.HERO_GATE_REPORT, bs.HERO_BASELINE_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
     rel = bs.HERO_CLAIM_REPORTS["test"]
     broken = dict(reports, **{rel: dict(reports[rel], provenance={"matches": None})})
     with pytest.raises(bs.RegistrySchemaError, match="provenance"):

@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — FAM3 P1: the published baseline was too weak, the band shrinks
+
+**FAM3 P1:** HAR-C in levels, refitted every day by weighted least squares on the last 3 years, beats the frozen HAR-C by 5.7% on val+test (ratio 0.943, adoption threshold 0.97, p 0.053), all of it on test. It becomes the denominator of the claim: **−22.42% to −31.65% → −22.39% to −23.05%**. The model stays under 0.95 on both splits, so the superiority claim survives. README, `THEORY.md` §12.2, site, social cards and the README figure now read the new baseline from `results/vols/fam3_p1.json`.
+
+---
+
 ## 2026-12-22 — The live model was reading 30-hour-old data; D1 withdrawn, five strategies tested, none passes
 
 **Defect:** `FeatureBuilder.build()` dropped the rows without a target at inference too, so every live forecast and every replay used a window ending 30 hours before the last candle. New `keep_unlabeled` parameter (training default unchanged), `assert_window_is_current` stops a stale forecast, and `tests/test_live_window_is_current.py` compares the live window with the training dataset instead of with another live path. **D1's "regime" conclusion, published earlier the same day, is withdrawn.** Recomputed, the model adds to 30h ATM (β +0.79, t +4.76). **New data:** `deribit_history_backfill.py` recovers BTC option trades with IV from 2024-11-21; `iv30_from_trades.py` rebuilds the 30h implied vol. **ENC2:** PASS on val (t +4.78), FAIL on test (QLIKE ratio 0.975 against 0.95). **STRAT1:** straddles, carry and trend net of costs, none passes. **STRAT2:** five weekly factors on all USDT perpetuals, delisted included, none passes (smallest p 0.031 against Holm's 0.010). **RT1:** a retrain with six more months does not beat the frozen model (ratio 1.007). **`02_train.py`:** `QUANTSYS_GPU_DATA=1` keeps the dataset on the GPU (27 → about 14 s per epoch, off by default; about 8 s of training since accumulated micro-batches are merged and AdamW is fused, same gradient up to rounding), and a sandbox without its own `pipeline_state` now stops instead of borrowing the production scaler. **`01_update_data.py`:** a full update no longer rebuilds the dataset with a directional target. Numbers: `THEORY.md` §12.3-bis.
