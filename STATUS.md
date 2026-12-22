@@ -32,6 +32,16 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — HV1: l'HMM ristimato ogni giorno migliora la varianza delle prossime 4 ore? · 2026-12-22 · PRE-REGISTRATION
+
+> Scritto PRIMA dei numeri · Written BEFORE the numbers. Giudice/judge: `scripts/research/hv1_judge.py`; costanti bloccate da / constants locked by `tests/test_hv1_judge.py`.
+
+🇮🇹 **Da dove viene.** Lettura secondaria di DIR1 su val 2024: aggiungere l'HMM all'HAR abbassa la QLIKE a 4 ore da 0.2425 a 0.2350 (t −2.8). Era esplorativa: qui si conferma o si chiude. **Due test, Holm m = 2.** T1: HAR + HMM contro HAR. T2: la stessa aggiunta contro un HAR più ricco, che riceve anche gli ingressi dell'HMM (varianza a 15, 60, 240 e 1440 minuti, volume relativo, rendimento assoluto, media dello slot a 180 giorni). T2 dice se conta lo **stato** o solo gli **ingressi**. **Disegno.** Previsione all'inizio di ogni slot di Roma (00, 04, …, 20), una regressione in log per lato, stimata prima del periodo di uscita. t giornaliero Newey-West. **Val (2024):** T1 è già visto, quindi vale come controllo (deve riprodurre i due valori entro 5·10⁻⁴); T2 avanza se t ≤ −1.645. **Test (2025-01→2026-10-21, mai letto per la volatilità a 4 ore):** PASS se significativo dopo Holm; almeno 2000 slot. **Adozione** solo con rapporto ≤ 0.95. **Prior:** T1 PASS ~75%, T2 ~30%, adozione ~10%. **FAIL →** idea chiusa, nessuna variante di stati, finestre o orizzonti.
+
+**EN** **Where it comes from.** A secondary DIR1 reading on val 2024: adding the HMM to HAR lowers 4-hour QLIKE from 0.2425 to 0.2350 (t −2.8). It was exploratory: here it is confirmed or closed. **Two tests, Holm m = 2.** T1: HAR + HMM vs HAR. T2: the same addition against a richer HAR that also receives the HMM's inputs (variance over 15, 60, 240 and 1440 minutes, relative volume, absolute return, 180-day slot mean). T2 tells whether the **state** matters or only the **inputs**. **Design.** Forecast at the start of each Rome slot (00, 04, …, 20), one log regression per side, fitted before the output period. Daily Newey-West t. **Val (2024):** T1 has been seen, so it serves as a control (it must reproduce both values within 5·10⁻⁴); T2 advances if t ≤ −1.645. **Test (2025-01→2026-10-21, never read for 4-hour volatility):** PASS if significant after Holm; at least 2000 slots. **Adoption** only with a ratio ≤ 0.95. **Prior:** T1 PASS ~75%, T2 ~30%, adoption ~10%. **FAIL →** idea closed, no variants of states, windows or horizons.
+
+---
+
 ## 🎯 PRE-REGISTRAZIONE GATE — CM1: il modello canonico riaddestrato su macro causali, con 20 semi · 2026-12-22 · PRE-REGISTRATION
 
 > Scritto PRIMA del training · Written BEFORE training. Giudice/judge: `scripts/vol/cm1_judge.py`; costanti bloccate da / constants locked by `tests/test_cm1_judge.py`.
