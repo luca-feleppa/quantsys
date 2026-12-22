@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.236, HAR-C 0.346, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T18:59:16Z">
+<meta property="article:modified_time" content="2026-12-22T19:29:43Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats HAR-C by 31.65% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486). Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-12-22 18:59 UTC · commit a997560
+  <p class="stamp">build 2026-12-22 19:29 UTC · commit 0b070c8
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -229,24 +229,24 @@ care as the positive one. A documented failure is what stops you from trying the
 again in six months having forgotten why it was abandoned.</li>
 </ol>
 
-<p>Across 23 registered experiments — 23 closed and 0
+<p>Across 24 registered experiments — 24 closed and 0
 still open, spread over 4 research lines — the outcomes distribute like this:</p>
 
 <div class="grid">
   <div class="card">
     <h3>threshold passed</h3>
     <div class="big ok">6</div>
-    <p>of 23 closed experiments · outcome «PASS»</p>
+    <p>of 24 closed experiments · outcome «PASS»</p>
   </div>
   <div class="card">
     <h3>threshold missed</h3>
-    <div class="big no">13</div>
-    <p>of 23 closed experiments · outcome «FAIL»</p>
+    <div class="big no">14</div>
+    <p>of 24 closed experiments · outcome «FAIL»</p>
   </div>
   <div class="card">
     <h3>measurement inconclusive</h3>
     <div class="big mid">4</div>
-    <p>of 23 closed experiments · outcome «NO CONCLUSION»</p>
+    <p>of 24 closed experiments · outcome «NO CONCLUSION»</p>
   </div>
 </div>
 
@@ -412,6 +412,13 @@ prior was falsified <i>in its direction</i>, that is said explicitly.</p>
   · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3-bis</p>
   <dl><dt>Question</dt><dd>Does adding the model to a forecast that already holds 30-hour implied vol and HAR-C reduce the out-of-sample error?</dd><dt>Declared prior</dt><dd>About 50% to pass validation.</dd><dt>Lever</dt><dd>none: 18 months of implied vol rebuilt from a public trade archive</dd><dt>Threshold</dt><dd>val: coefficient &gt; 0, p ≤ 0.05, control t ≥ 3. Test, once: QLIKE ratio ≤ 0.95 <b>and</b> p ≤ 0.05</dd><dt>Consequence</dt><dd>Validation passed (t 4.78), test did not: the gain has the right sign but is about half the threshold. With no option data the model matches the option market; added to the market it contributes little. ⚠ The FAIL bounds the size of the gain, it does not show it is zero.</dd></dl>
   <div class="nums"><span>QLIKE ratio with/without the model <b>0.9754</b></span><span>one-sided p <b>0.2101</b></span><span>QLIKE of implied vol alone <b>0.2203</b></span><span>QLIKE with the model <b>0.2153</b></span><div class="prov">read from the judges' report at this build</div></div>
+</div>
+<div class="exp no">
+  <h3>RT1 — does retraining on more recent data improve the model?</h3>
+  <p class="meta">1h volatility line · does this change improve the model? · pre-reg 2026-12-22 → closed 2026-12-22 · split test
+  · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3-bis</p>
+  <dl><dt>Question</dt><dd>The model in use saw data up to January 2025. Does moving the training end to July 2025 reduce the error on the following months?</dd><dt>Declared prior</dt><dd>About 70% FAIL: six months are little extra data.</dd><dt>Lever</dt><dd>the training end date only; same windows, scaler, recipe and 5 seeds</dd><dt>Threshold</dt><dd>QLIKE ratio new/frozen ≤ 0.95 <b>and</b> p ≤ 0.05</dd><dt>Consequence</dt><dd>The age of the model is not the constraint at this scale: no periodic retraining as a lever.</dd></dl>
+  <div class="nums"><span>QLIKE ratio new/frozen <b>1.0066</b></span><span>one-sided p <b>0.5886</b></span><span>correlation, new <b>0.6731</b></span><span>correlation, frozen <b>0.6636</b></span><div class="prov">read from the judges' report at this build</div></div>
 </div>
 <div class="exp no">
   <h3>STRAT1 — does any of five strategies earn net of costs?</h3>

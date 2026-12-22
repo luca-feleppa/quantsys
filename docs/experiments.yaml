@@ -622,6 +622,32 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: rt1
+    name: {it: "RT1 — riaddestrare con dati più recenti migliora il modello?",
+           en: "RT1 — does retraining on more recent data improve the model?"}
+    line: vol-1h
+    scope: leva
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Il modello in uso ha visto dati fino a gennaio 2025. Spostare la fine del training a luglio 2025 riduce l'errore sui mesi successivi?",
+               en: "The model in use saw data up to January 2025. Does moving the training end to July 2025 reduce the error on the following months?"}
+    prior: {it: "FAIL circa al 70%: sei mesi sono pochi dati in più.", en: "About 70% FAIL: six months are little extra data."}
+    lever: {it: "solo la data di fine del training; stesse finestre, scaler, ricetta e 5 seed", en: "the training end date only; same windows, scaler, recipe and 5 seeds"}
+    threshold: {it: "rapporto QLIKE nuovo/congelato ≤ 0.95 **e** p ≤ 0.05", en: "QLIKE ratio new/frozen ≤ 0.95 **and** p ≤ 0.05"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/retrain_rt1.json
+      keys:
+        - {label: {it: "rapporto QLIKE nuovo/congelato", en: "QLIKE ratio new/frozen"}, path: main.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: main.p_one_sided}
+        - {label: {it: "correlazione, nuovo", en: "correlation, new"}, path: corr.new}
+        - {label: {it: "correlazione, congelato", en: "correlation, frozen"}, path: corr.old}
+    consequence: {it: "L'età del modello non è il vincolo a questa scala: niente riaddestramento periodico come leva.",
+                  en: "The age of the model is not the constraint at this scale: no periodic retraining as a lever."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   - id: strat1
     name: {it: "STRAT1 — una di cinque strategie guadagna al netto dei costi?",
            en: "STRAT1 — does any of five strategies earn net of costs?"}

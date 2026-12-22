@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.236, HAR-C 0.346, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-22T18:59:16Z">
+<meta property="article:modified_time" content="2026-12-22T19:29:43Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte HAR-C del 31.65% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-22 18:59 UTC · commit a997560
+  <p class="stamp">build 2026-12-22 19:29 UTC · commit 0b070c8
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -234,7 +234,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 23 esperimenti registrati — 23 chiusi e 0 ancora
+<p>Su 24 esperimenti registrati — 24 chiusi e 0 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -242,17 +242,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">6</div>
-    <p>su 23 esperimenti chiusi · esito «PASS»</p>
+    <p>su 24 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">13</div>
-    <p>su 23 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">14</div>
+    <p>su 24 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 23 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 24 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -419,6 +419,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Aggiungere il modello a una previsione che contiene già vol implicita a 30 ore e HAR-C riduce l&#x27;errore fuori campione?</dd><dt>Prior dichiarato</dt><dd>Circa 50% di superare la validazione.</dd><dt>Leva</dt><dd>nessuna: 18 mesi di vol implicita ricostruiti da un archivio pubblico di trade</dd><dt>Soglia</dt><dd>val: coefficiente &gt; 0, p ≤ 0.05, controllo t ≥ 3. Test, una volta: rapporto QLIKE ≤ 0.95 <b>e</b> p ≤ 0.05</dd><dt>Conseguenza</dt><dd>Validazione superata (t 4.78), test no: il guadagno ha il segno giusto ma vale circa metà della soglia. Senza dati di opzioni il modello eguaglia il mercato delle opzioni; sommato al mercato aggiunge poco. ⚠ Il FAIL limita la dimensione del guadagno, non dimostra che sia zero.</dd></dl>
   <div class="nums"><span>rapporto QLIKE con/senza modello <b>0.9754</b></span><span>p a una coda <b>0.2101</b></span><span>QLIKE della sola implicita <b>0.2203</b></span><span>QLIKE con il modello <b>0.2153</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>RT1 — riaddestrare con dati più recenti migliora il modello?</h3>
+  <p class="meta">Linea volatilità 1h · questa modifica migliora il modello? · pre-reg 2026-12-22 → chiuso 2026-12-22 · split test
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Il modello in uso ha visto dati fino a gennaio 2025. Spostare la fine del training a luglio 2025 riduce l&#x27;errore sui mesi successivi?</dd><dt>Prior dichiarato</dt><dd>FAIL circa al 70%: sei mesi sono pochi dati in più.</dd><dt>Leva</dt><dd>solo la data di fine del training; stesse finestre, scaler, ricetta e 5 seed</dd><dt>Soglia</dt><dd>rapporto QLIKE nuovo/congelato ≤ 0.95 <b>e</b> p ≤ 0.05</dd><dt>Conseguenza</dt><dd>L&#x27;età del modello non è il vincolo a questa scala: niente riaddestramento periodico come leva.</dd></dl>
+  <div class="nums"><span>rapporto QLIKE nuovo/congelato <b>1.0066</b></span><span>p a una coda <b>0.5886</b></span><span>correlazione, nuovo <b>0.6731</b></span><span>correlazione, congelato <b>0.6636</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">
   <h3>STRAT1 — una di cinque strategie guadagna al netto dei costi?</h3>

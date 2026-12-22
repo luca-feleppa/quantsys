@@ -16,7 +16,7 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-05 · Do not use the model as a signal against implied vol.** *Evidence:* ENC2 test, ratio 0.975 against the required 0.95. *A consequence declared before the numbers.* For 30h options the reference forecaster is implied vol alone: HAR-C does not improve it (1.002).
 
-**D-06 · Recent retrain (RT1), sandboxed and pre-registered.** *Why:* the gain over implied vol is strong on val and weak 9-17 months after training. *Discarded:* new architectures before knowing whether model age matters.
+**D-06 · Recent retrain (RT1), sandboxed and pre-registered.** *Why:* the gain over implied vol is strong on val and weak 9-17 months after training. *Discarded:* new architectures before knowing whether model age matters. *Outcome:* FAIL, ratio 1.007. The frozen model stays in use; no periodic retrain.
 
 **D-07 · Speed up training by keeping the dataset on the GPU** (`QUANTSYS_GPU_DATA=1`, off by default). *Evidence:* 20.3 → 14.5 ms per step, 27 → about 13 s per epoch. *Limit:* the batch order changes, so runs are not bit-identical to the classic path.
 
@@ -28,4 +28,4 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-12 · Have the fixes checked by an independent review and by mutations.** An independent recomputation confirms ENC2 val and D1-bis and finds no lookahead. It also showed that the tests did not cover the call sites: 11 defects reintroduced on purpose are now all caught.
 
-**D-11 · VPS shutdown plan.** (1) Deploy the fix, if authorized: the last weeks then produce correct forecasts, as a separate sample. (2) One week before the end: stop `04b` right after a settlement, with no open position. (3) Full pull and comparison of per-day counts between VPS and home. (4) Delete credentials, keys and data from the VPS. (5) Revoke the testnet API key if no longer needed. After shutdown, candles, DVOL and option trades can still be downloaded later; the bid/ask chain and the L2 book **are lost**. The collectors are not moved to the home PC: they would have gaps at every power-off and no open experiment uses them.
+**D-11 · VPS shutdown plan.** (1) Deploy the fix, done on 12-22 at 19:23 UTC: the last weeks produce correct forecasts, as a separate sample. (2) One week before the end: stop `04b` right after a settlement, with no open position. (3) Full pull and comparison of per-day counts between VPS and home. (4) Delete credentials, keys and data from the VPS. (5) Revoke the testnet API key if no longer needed. After shutdown, candles, DVOL and option trades can still be downloaded later; the bid/ask chain and the L2 book **are lost**. The collectors are not moved to the home PC: they would have gaps at every power-off and no open experiment uses them.
