@@ -6,6 +6,15 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — FRED macro series are used from their publication date
+
+- **Defect:** the delay was counted from the first day of the period, so 34 of 90 macro columns were visible before release (up to ~3 months). The published band still contains this defect: CM1 re-expresses it.
+- **Fix:** `as_available` in `quantsys/macro` uses the first release (ALFRED vintages) or, where missing, the end of the period plus a conservative delay. It replaces `RELEASE_LAG_DAYS` and `SERIES_LAG_OVERRIDE`. Production files not regenerated.
+- **Secrets:** downloader errors no longer write the URL, which contains the key.
+- **Gates:** CM1 and TAB1 amended before any reading; WIN1 pre-registered (window ending on the last known bar).
+
+---
+
 ## 2026-12-22 — The directional backtest read the regime of the hour in progress (1-minute only)
 
 `03_backtest.py` joined regimes on the start-of-hour label: a 1-minute bar saw up to 59 minutes of the future. The regime is now used from the next hour on (`align_regimes`). At 1 hour the result is identical (6486 bars of 6486). The regime-gated 1-minute tests had already failed despite this advantage: the verdicts stand. Also, the live candle refresh covers the whole gap since the last candle, not only 48 hours (not yet on the VPS).

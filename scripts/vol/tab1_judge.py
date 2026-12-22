@@ -3,7 +3,8 @@
 #   G1  boosting on log RV (squared error)
 #   G2  boosting on RV / daily WLS HAR-C with gamma deviance, which is QLIKE up to a constant
 #   G3  log average of G2 and the network
-# The network is the 20-seed causal ensemble of CM1. Holm m = 3 against it.
+# The network is the 20-seed point-in-time ensemble of CM1. Holm m = 3 against it. Amended before any
+# reading: the network's window ends one bar before the label, so the trees are held to the same bar.
 #   python scripts/vol/tab1_judge.py fit    -> data/tab1/forecasts.parquet (no outcome is printed)
 #   python scripts/vol/tab1_judge.py val | test
 import argparse
@@ -66,26 +67,29 @@ def fit() -> dict:
     raw = pd.read_parquet("data/raw_candles.parquet").sort_values("open_time")
     rv = rv_features(pd.Series(raw["close"].astype(float).values, index=pd.to_datetime(raw["open_time"], utc=True).dt.tz_localize(None)))
     extra = rv.join(har[F3.HAR_C_COLS])
+    extra = extra.shift(1)
+    lag = har.assign(**{c: har[c].shift(1) for c in F3.HAR_C_COLS}).dropna(subset=F3.HAR_C_COLS)
     X = {s: np.column_stack([window_features(d[f"X_{s}"], names, n_dyn)[0], extra.reindex(t[s]).values]) for s in t}
     k = np.asarray(t["train"] >= FIRST)
     tr, eval_t = t["train"][k], t["val"].append(t["test"])
     y, out = har.loc[tr, "y"].values, np.concatenate([X["val"], X["test"]])
-    wls = F3.refit_har(har, tr.append(eval_t))["wls"]
+    wls, claim = F3.refit_har(lag, tr.append(eval_t))["wls"], F3.refit_har(har, eval_t)["wls"]
     g1, n1 = fit_predict(X["train"][k], y, tr, out, "squared_error")
     g2, n2 = fit_predict(X["train"][k], np.exp(y - wls.loc[tr].values), tr, out, "gamma")
     DATA.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"G1": g1, "G2": np.log(g2) + wls.loc[eval_t].values, "wls": wls.loc[eval_t].values}, index=eval_t).to_parquet(DATA)
+    pd.DataFrame({"G1": g1, "G2": np.log(g2) + wls.loc[eval_t].values, "wls": claim.loc[eval_t].values,
+                  "wls_lag": wls.loc[eval_t].values}, index=eval_t).to_parquet(DATA)
     return {"features": X["train"].shape[1], "train_rows": int(k.sum()), "trees": {"G1": n1, "G2": n2}}
 
 
 def read(split: str, wanted) -> dict:
     har, _, t = F3.load()
     y, f = har.loc[t[split], "y"].values, pd.read_parquet(DATA).loc[t[split]]
-    nn20 = CM.members("causal", split)
+    nn20 = CM.members("pit", split)
     nn, sv = nn20.mean(axis=0), F3.seed_var(y, nn20)
     F3.require(np.isfinite(f.values).all(), "missing forecasts")
     f["G3"] = (f["G2"].values + nn) / 2
-    res = {"nn_vs_wls": F3.compare(y, nn, f["wls"].values)}
+    res = {"nn_vs_wls": F3.compare(y, nn, f["wls"].values), "G2_vs_its_har": F3.compare(y, f["G2"].values, f["wls_lag"].values)}
     for r in wanted:
         res[r] = {**F3.compare(y, f[r].values, nn, extra_var=sv), "vs_wls": F3.compare(y, f[r].values, f["wls"].values)}
     return res
@@ -98,7 +102,7 @@ def report(stage: str) -> Path:
 def judge(stage: str) -> dict:
     if stage == "val":
         res = read("val", RULES)
-        F3.require(res["G2"]["vs_wls"]["ratio"] < 1.05, "G2 does not even follow the HAR it corrects")
+        F3.require(res["G2_vs_its_har"]["ratio"] < 1.05, "G2 does not even follow the HAR it corrects")
         adv = [r for r in RULES if res[r]["ratio"] <= SCREEN]
         same = [r for r in ("G1", "G2") if res[r]["ratio"] <= EQUIV]
         return {"verdict": "ADVANCE" if adv or same else "STOP", "advanced": adv, "as_good_as_network": same, **res}
@@ -121,6 +125,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="TAB1: tree models against the network on 30h log-RV")
     ap.add_argument("stage", choices=["fit", "val", "test"])
     stage = ap.parse_args().stage
+    band = CM.report("band")
+    if stage != "fit" and (not band.exists() or json.loads(band.read_text(encoding="utf-8"))["verdict"] == "NO_CONCLUSION"):
+        raise SystemExit("TAB1 is read only after CM1 has a band")
     if report(stage).exists():
         raise SystemExit(f"{report(stage)} already exists: the stage is read once")
     try:

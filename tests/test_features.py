@@ -424,49 +424,14 @@ class TestStudentTNLL:
         assert torch.isfinite(loss), f"NLL non finita: {loss.item()}"
 
 
-# IT: TEST 7 — Lag di pubblicazione macro: previene il look-ahead bias.
-# EN: TEST 7 — Macro release lag: prevents look-ahead bias.
+# TEST 7 — Macro release delay (monthly and quarterly series: tests/test_macro_release_dates.py).
 
 class TestReleaseLag:
 
-    # IT: Dopo il lag, la data effettiva di disponibilità è posticipata.
-    # EN: After the lag, the effective availability date is shifted forward.
-    def test_lag_shifts_dates_forward(self):
-        """
-        Dopo il lag, le date di ogni serie devono essere spostate in avanti.
-        Verifica che un dato con observation_date=2024-01-31 e lag=35 giorni
-        risulti disponibile da 2024-03-06 (non da 2024-02-01).
-        """
-        import pandas as pd
-        from quantsys.macro import RELEASE_LAG_DAYS
-
-        # IT: serie mensile, osservazione al 1° del mese | EN: monthly series, obs on 1st
-        dates  = pd.date_range("2024-01-01", periods=3, freq="MS")
-        series = pd.Series([312.0, 313.5, 315.1], index=dates, name="cpi")
-
-        lag    = RELEASE_LAG_DAYS["M"]   # IT: 35 giorni | EN: 35 days
-        shifted = series.copy()
-        shifted.index = shifted.index + pd.Timedelta(days=lag)
-
-        # IT: 2024-01-01 + 35d = 2024-02-05 → non disponibile al 2024-01-15.
-        # EN: 2024-01-01 + 35d = 2024-02-05 → not available at 2024-01-15.
-        assert pd.Timestamp("2024-01-15") not in shifted.index, \
-            "Dato mensile disponibile prima del lag — look-ahead bias!"
-
-        # IT: la prima data laggata deve cadere oltre fine gennaio.
-        # EN: the first lagged date must fall past the end of January.
-        first_available = shifted.index[0]
-        assert first_available > pd.Timestamp("2024-01-31"), \
-            f"Dato disponibile troppo presto: {first_available}"
-
-    # IT: Le serie giornaliere (breakeven, Treasury) hanno lag=1 giorno.
-    # EN: Daily series (breakeven, Treasury) have a 1-day release lag.
-    def test_daily_series_lag_is_one(self):
-        """Le serie giornaliere (breakeven, Treasury) devono avere lag=1."""
-        from quantsys.macro import RELEASE_LAG_DAYS, SERIES_LAG_OVERRIDE
-        # IT: breakeven disponibili il giorno dopo | EN: breakeven available next day
-        assert RELEASE_LAG_DAYS["D"] == 1
-        assert SERIES_LAG_OVERRIDE.get("infl_exp_5y", RELEASE_LAG_DAYS["D"]) == 1
+    def test_daily_series_are_usable_the_next_day(self):
+        from quantsys.macro import FRED_SERIES, RELEASE_DELAY, SERIES_DELAY
+        daily = [n for n, (_, _, f) in FRED_SERIES.items() if f == "D"]
+        assert daily and all(SERIES_DELAY.get(n, RELEASE_DELAY["D"]) == 1 for n in daily)
 
 
 # IT: TEST 8 — Persistenza PipelineState: save → load conserva tutto.

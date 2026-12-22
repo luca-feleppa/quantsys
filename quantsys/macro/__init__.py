@@ -29,38 +29,49 @@ import requests
 
 log = logging.getLogger("quantsys.macro")
 
-# Conservative per-frequency lags (prevents look-ahead in ffill).
-RELEASE_LAG_DAYS: dict[str, int] = {
-    "D": 1,    # T+1
-    "W": 4,    # pub. Thu of next week
-    "M": 35,   # ~5 weeks
-    "Q": 35,   # advance estimate ~30d
+# WHEN A FRED VALUE BECOMES USABLE. FRED dates an observation at the START of its period: the
+# January CPI is 2024-01-01 and came out on 2024-02-13. Until 2026-12-22 the lag was counted from
+# that date, so 34 derived columns appeared before publication (GDPNow: the final nowcast of a
+# quarter was visible from its second day). Now a value is usable from the day after its first
+# release, read from the ALFRED vintages; where no vintage exists, from the END of the period plus
+# a conservative delay in days. Values other than FIRST_VALUE are the latest revision.
+RELEASE_DELAY: dict[str, int] = {"D": 1, "W": 6, "M": 18, "Q": 32}
+SERIES_DELAY: dict[str, int] = {
+    "nfp_level": 11, "unemployment": 11, "avg_hourly_earn": 11, "participation": 11,   # first Friday
+    "pce_yoy": 32, "core_pce_yoy": 32, "m2": 30, "jolts_openings": 43, "jolts_quits": 43, "lei": 60,
+    "treasury_2y": 4, "treasury_5y": 4, "treasury_10y": 4, "treasury_30y": 4, "fed_funds": 4,
+    "continued_claims": 13,                                           # released 12 days after the week
+    "gdpnow": 32,                                                     # the stored value is the last nowcast
 }
+# Revised values with a first-release date would leak the revision: these use the first value printed.
+FIRST_VALUE = {"gdp_growth", "unemployment", "participation", "nfci", "initial_claims", "continued_claims",
+               "infl_exp_1y", "consumer_conf", "fed_funds", "treasury_2y", "treasury_5y", "treasury_10y", "treasury_30y"}
+NO_VINTAGE = {"gdpnow"}
+MAX_DELAY_D = 120              # a longer delay means the vintage archive starts after the release
 
-# Overrides for series with known lags (e.g. NFP first Friday).
-SERIES_LAG_OVERRIDE: dict[str, int] = {
-    "nfp_level":       10,   # first Friday
-    "initial_claims":   5,   # Thu of next week
-    "continued_claims": 5,
-    "jolts_openings":  42,   # ~6-week lag
-    "jolts_quits":     42,
-    "fed_funds_upper":  1,   # announced immediately
-    "fed_funds_lower":  1,
-    "infl_exp_5y":      1,   # daily breakeven market data
-    "infl_exp_10y":     1,
-    "tips_5y5y":        1,
-    "yield_curve_2_10": 1,
-    "yield_curve_3m_10":1,
-    "real_rate_10y":    1,
-    "repo_rate":        1,
-    "credit_spread_hy": 1,
-    "credit_spread_ig": 1,
-    "gdpnow":           1,
-    "treasury_2y":      1,
-    "treasury_5y":      1,
-    "treasury_10y":     1,
-    "treasury_30y":     1,
-}
+
+# Last day covered by each observation.
+def period_end(dates: pd.DatetimeIndex, freq: str) -> pd.DatetimeIndex:
+    return pd.DatetimeIndex(dates) + (pd.offsets.MonthEnd(0) if freq == "M" else pd.offsets.QuarterEnd(0) if freq == "Q" else pd.Timedelta(0))
+
+
+# Observations re-indexed by the first day they can be used. `first` holds the first releases
+# (columns value, released; index = observation date) or is None.
+def as_available(s: pd.Series, name: str, freq: str, first: "pd.DataFrame | None" = None) -> pd.Series:
+    s = s.sort_index()
+    end = period_end(s.index, freq)
+    usable = pd.Series(end + pd.Timedelta(days=SERIES_DELAY.get(name, RELEASE_DELAY[freq])), index=s.index)
+    if first is not None and len(first):
+        f = first.reindex(s.index)
+        delay = (f["released"] - pd.Series(end, index=s.index)).dt.days
+        known = f["released"].notna() & (delay <= MAX_DELAY_D)
+        usable = usable.where(~known, f["released"] + pd.Timedelta(days=1))
+        if name in FIRST_VALUE:
+            s = s.where(~known, f["value"])
+    # after a delayed calendar two periods can come out together: the later one wins
+    out = pd.Series(s.values, index=pd.DatetimeIndex(usable.cummax()), name=s.name)
+    return out[~out.index.duplicated(keep="last")]
+
 
 # FRED series catalog: {name: (FRED_ID, desc, freq)}.
 FRED_SERIES = {
@@ -101,7 +112,7 @@ FRED_SERIES = {
     # Growth expectations (leading indicators)
     "lei":              ("USSLIND",    "Leading Economic Index (CB)","M"),
     "indpro":           ("INDPRO",     "Industrial Production Index","M"),
-    "gdpnow":           ("GDPNOW",    "Atlanta Fed GDPNow",        "D"),
+    "gdpnow":           ("GDPNOW",    "Atlanta Fed GDPNow",        "Q"),
     # NAPM and NMFCI (ISM PMI) removed from FRED in 2016 — INDPRO is the best proxy
 
     # ── LABOR MARKET ────────────────────────────────────────────────────────
@@ -165,18 +176,23 @@ class FREDDownloader:
 
     # Downloads a single FRED series as a pd.Series (retries on 429).
     def fetch(self, series_id: str, start: str = "2018-01-01",
-              max_retries: int = 3, retry_wait: float = 15.0) -> pd.Series:
+              max_retries: int = 3, retry_wait: float = 15.0, first_release: bool = False):
         """
         Download one FRED series and return it as a pd.Series with a DatetimeIndex.
         '.' (missing) values are converted to NaN.
         On a 429 error (rate limit) waits retry_wait seconds and retries.
+        first_release=True returns instead the first value printed for each observation and
+        its publication date (ALFRED), as columns value and released; None if unavailable.
         """
+        empty = None if first_release else pd.Series(dtype=float, name=series_id)
         params = {
             "series_id":        series_id,
             "observation_start": start,
             "file_type":        "json",
             "sort_order":       "asc",
         }
+        if first_release:
+            params.update(output_type=4, realtime_start="1776-07-04", realtime_end="9999-12-31")
         if self.api_key:
             params["api_key"] = self.api_key
         else:
@@ -199,21 +215,26 @@ class FREDDownloader:
                 break
             except requests.exceptions.HTTPError as e:
                 if attempt < max_retries:
-                    log.warning(f"  FRED {series_id}: {e} — retry {attempt}/{max_retries}")
+                    log.warning(f"  FRED {series_id}: HTTP {e.response.status_code} — retry {attempt}/{max_retries}")
                     time.sleep(retry_wait)
                 else:
-                    log.warning(f"  FRED {series_id}: {e}")
-                    return pd.Series(dtype=float, name=series_id)
-            except Exception as e:
-                log.warning(f"  FRED {series_id}: {e}")
-                return pd.Series(dtype=float, name=series_id)
+                    log.warning(f"  FRED {series_id}: HTTP {e.response.status_code}")
+                    return empty
+            except Exception as e:                          # the message would contain the URL and its key
+                log.warning(f"  FRED {series_id}: {type(e).__name__}")
+                return empty
         else:
             log.warning(f"  FRED {series_id}: tutti i retry esauriti")
-            return pd.Series(dtype=float, name=series_id)
+            return empty
 
         if not obs:
-            return pd.Series(dtype=float, name=series_id)
+            return empty
 
+        if first_release:
+            f = pd.DataFrame({"value": pd.to_numeric([o["value"] for o in obs], errors="coerce"),
+                              "released": pd.to_datetime([o["realtime_start"] for o in obs])},
+                             index=pd.to_datetime([o["date"] for o in obs]))
+            return f.dropna()
         dates  = pd.to_datetime([o["date"] for o in obs])
         values = pd.to_numeric([o["value"] for o in obs], errors="coerce")
         s = pd.Series(values, index=dates, name=series_id)
@@ -227,13 +248,8 @@ class FREDDownloader:
         Download all series and align them on a daily index.
 
         LOOK-AHEAD BIAS CORRECTION:
-          Each value becomes available only after its typical release lag.
-          E.g.: January CPI (obs_date=2024-01-31) → available from 2024-03-06
-                (35 days later), not from 2024-02-01.
-
-          In practice: we shift each observation's index forward by
-          `lag` days before reindexing on the daily calendar.
-          The ffill then only propagates data already "published" at that date.
+          A value can be used from the day after its first release (see as_available);
+          the ffill then only propagates data already published at that date.
         """
         frames = {}
         total  = len(series_dict)
@@ -263,12 +279,13 @@ class FREDDownloader:
                     f"Le prime {gap} giorni di dati macro avranno bfill nel merge."
                 )
 
-            # Lag for this series (override > default for freq).
-            lag_days = SERIES_LAG_OVERRIDE.get(name, RELEASE_LAG_DAYS.get(freq, 35))
-
-            # Forward-shifts observation dates = availability date.
-            s.index = s.index + pd.Timedelta(days=lag_days)
-            frames[name] = s
+            first = None
+            if freq != "D" and name not in NO_VINTAGE:
+                time.sleep(sleep)
+                first = self.fetch(fred_id, start=start, first_release=True)
+                if first is None or first.empty:
+                    log.warning(f"  FRED {fred_id} ({name}): no vintages, using the conservative delay")
+            frames[name] = as_available(s, name, freq, first)
             time.sleep(sleep)  # rate-limit safety
 
         if skipped_series:
@@ -327,7 +344,7 @@ def fetch_yfinance(tickers: dict, start: str = "2018-01-01") -> pd.DataFrame:
     df = pd.DataFrame(clean_frames)
     # The close of day D exists only when D is over: index by availability date (D+1), as
     # FRED series already are. Without it every bar of day D saw its own future close.
-    df.index = pd.to_datetime(df.index) + pd.Timedelta(days=RELEASE_LAG_DAYS["D"])
+    df.index = pd.to_datetime(df.index) + pd.Timedelta(days=RELEASE_DELAY["D"])
     df = df.reindex(idx).ffill()
     return df
 

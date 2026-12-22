@@ -20,7 +20,7 @@ Questo progetto pone due domande su Bitcoin. La prima: una rete neurale può pre
 
 | | |
 |---|---|
-| ✅ **Funziona** | Prevedere **quanto ampie** saranno le oscillazioni di BTC nelle prossime 30 ore. La rete batte la baseline econometrica più forte fra quelle testate — **HAR-C ristimato ogni giorno** — del **21.60%** in QLIKE sullo split di test fuori campione (n = 6.486) e del 21.30% su val. |
+| ✅ **Funziona** | Prevedere **quanto ampie** saranno le oscillazioni di BTC nelle prossime 30 ore. La rete batte la baseline econometrica più forte fra quelle testate — **HAR-C ristimato ogni giorno** — del **21.60%** in QLIKE sullo split di test fuori campione (n = 6.486) e del 21.30% su val. ⚠ Numero in revisione: parte degli ingressi macro anticipava la pubblicazione (`THEORY.it.md` §12.2, errata 2). |
 | ❌ **Non funziona** | Trasformare quella previsione in profitto **vendendo volatilità**. Due gate pre-registrati su un forward test in Deribit testnet: v1 **FAIL 0/3**, v2 delta-hedged **FAIL 2/3** — il premio di varianza esiste, le regole provate non lo monetizzano. |
 | ⬜ **Non ha mai funzionato** | Prevedere la **direzione**. Nessun alpha fuori campione a nessun timeframe testato; il codice resta vivo come **controllo negativo** documentato. |
 

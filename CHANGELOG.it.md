@@ -6,6 +6,15 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — Le macro FRED si usano dalla data di pubblicazione
+
+- **Difetto:** il ritardo si contava dal primo giorno del periodo, quindi 34 colonne macro su 90 erano visibili prima dell'uscita (fino a ~3 mesi). La banda pubblicata contiene ancora questo difetto: la riesprime CM1.
+- **Correzione:** `as_available` in `quantsys/macro` usa la prima pubblicazione (vintage ALFRED) o, dove manca, la fine del periodo più un ritardo prudente. Sostituisce `RELEASE_LAG_DAYS` e `SERIES_LAG_OVERRIDE`. File di produzione non rigenerati.
+- **Segreti:** gli errori del downloader non scrivono più l'URL, che contiene la chiave.
+- **Gate:** CM1 e TAB1 emendati prima di ogni lettura; WIN1 pre-registrato (finestra che finisce sull'ultima barra nota).
+
+---
+
 ## 2026-12-22 — Il backtest direzionale leggeva il regime dell'ora in corso (solo a 1 minuto)
 
 `03_backtest.py` univa i regimi sull'etichetta di inizio ora: una barra a 1 minuto vedeva fino a 59 minuti di futuro. Ora il regime si usa dall'ora successiva (`align_regimes`). A 1 ora il risultato è identico (6486 barre su 6486). I test a 1 minuto filtrati per regime erano già falliti pur avendo questo vantaggio: i verdetti restano. Inoltre il refresh live delle candele copre tutto il buco dall'ultima candela, non solo 48 ore (non ancora sul VPS).

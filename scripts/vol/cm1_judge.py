@@ -1,6 +1,8 @@
 # CM1 (pre-reg 2026-12-22): the canonical recipe retrained on causal macro inputs, 20 seeds per arm.
-#   build      sandbox datasets: "causal" = market closes lagged one day and macro scaler fitted on
-#              training days only; "none" = macro block set to zero. Everything else is unchanged.
+#   build      sandbox datasets: "pit" = macro values from the day after publication and macro scaler
+#              fitted on training days only; "none" = macro block set to zero; "fresh" = "none" with
+#              the input window ending on the label bar (WIN1). Everything else is unchanged.
+#              Amended before any reading: the first version lagged market closes only.
 #   band       ratio to the daily WLS HAR-C on val and test, over four disjoint 5-seed ensembles.
 #              Published whatever it says; the superiority claim falls if a mean ratio exceeds 0.95.
 #   macro-val  does the macro block earn its place? causal / none <= 0.97 to go on
@@ -31,7 +33,7 @@ def _load(name):
 
 
 F3, LAG = _load("fam3_judge"), _load("macro_lag_audit")
-SANDBOX, ARMS = Path("data/sandbox_cm1"), ("causal", "none")
+SANDBOX, ARMS = Path("data/sandbox_cm1"), ("pit", "none")
 SEEDS, GROUP, CLAIM, SCREEN, ALPHA = 20, 5, 0.95, 0.97, 0.05
 CLIP = 5.0
 OUT = Path("results/vols")
@@ -42,6 +44,31 @@ def fit_scaler(m: pd.DataFrame, last_train_day: pd.Timestamp):
     from sklearn.preprocessing import RobustScaler                      # noqa: PLC0415
     rows = m[m.index <= last_train_day].fillna(0.0).values.astype(np.float32)
     return RobustScaler().fit(np.clip(rows, -1e6, 1e6))
+
+
+# Daily macro features from the raw series; `shift` moves the market closes, stored on their own day.
+def macro_frame(fred: str, shift: int) -> pd.DataFrame:
+    from quantsys.macro import MacroFeatureBuilder                      # noqa: PLC0415
+    yf = pd.read_parquet("data/macro_yfinance.parquet")
+    yf.index = yf.index + pd.Timedelta(days=shift)
+    fr = pd.read_parquet(fred)
+    m = MacroFeatureBuilder().build(fr, yf.reindex(fr.index).ffill())
+    m.index = pd.to_datetime(m.index).tz_localize(None).normalize()
+    return m
+
+
+# Same rows and targets, window one bar later: row i takes the window of row i+1, across splits.
+# A row whose successor is not one bar later (3 in training, plus the last one) keeps its own.
+def align_windows(X: dict) -> dict:
+    out, names = {}, list(X)
+    for i, s in enumerate(names):
+        nxt = X[names[i + 1]][:1] if i + 1 < len(names) else X[s][-1:]
+        out[s] = np.concatenate([X[s][1:], nxt])
+        stays = np.flatnonzero((out[s][:, :-1] != X[s][:, 1:]).any(axis=(1, 2)))
+        if len(stays) > (3 if s == "train" else 0) + (i + 1 == len(names)):
+            raise SystemExit(f"windows of {s} do not advance one row at a time: {len(stays)} breaks")
+        out[s][stays] = X[s][stays]
+    return out
 
 
 def build() -> dict:
@@ -56,23 +83,29 @@ def build() -> dict:
     for s in t:                                                         # the builder must reproduce the dataset at lag 0
         if not np.array_equal(LAG.macro_block(mf, cols, old, t[s], 0), d[f"X_macro_{s}"]):
             raise SystemExit("the rebuilt macro block is not the one in the dataset")
-    m = mf[cols].copy()
-    mkt = cols[cols.index(LAG.FIRST_MARKET):]
-    m[mkt] = m[mkt].shift(1)
+    same = macro_frame("data/macro_fred.parquet", 0)[cols]              # and the feature code the stored features
+    if not np.allclose(same.values, mf.loc[same.index, cols].values, rtol=1e-9, atol=1e-9, equal_nan=True):
+        raise SystemExit("the macro features are not reproduced from the raw series")
+    m = macro_frame("data/sandbox_cm1/macro_fred_pit.parquet", 1)[cols]
+    fresh = align_windows({s: d[f"X_{s}"] for s in t})
     scaler = fit_scaler(m, t["train"].max().normalize())
     info = {}
-    for arm in ARMS:
+    for arm in (*ARMS, "fresh"):
+        if (SANDBOX / arm / "lstm_dataset.npz").exists():
+            continue                                                    # never replace the data of a trained arm
         out = {k: d[k] for k in d.files}
         for s in t:
-            x = LAG.macro_block(mf, cols, scaler, t[s], 1)
-            out[f"X_macro_{s}"] = x if arm == "causal" else np.zeros_like(x)
+            x = LAG.macro_block(m, cols, scaler, t[s], 0)
+            out[f"X_macro_{s}"] = x if arm == "pit" else np.zeros_like(x)
+            if arm == "fresh":
+                out[f"X_{s}"] = fresh[s]
             info[f"{arm}_{s}_share_at_clip"] = float((np.abs(out[f"X_macro_{s}"]) >= CLIP).mean())
         dst = SANDBOX / arm / "models" / "itransformer"
         dst.mkdir(parents=True, exist_ok=True)
         np.savez(SANDBOX / arm / "lstm_dataset.npz", **out)
         shutil.copy2("models/canonical_1h_vols/pipeline_state.pkl", dst / "pipeline_state.pkl")
     with open(SANDBOX / "macro_scaler_train_only.pkl", "wb") as f:
-        pickle.dump({"scaler": scaler, "feature_cols": cols, "lagged": mkt, "last_day": str(t["train"].max().date())}, f)
+        pickle.dump({"scaler": scaler, "feature_cols": cols, "last_day": str(t["train"].max().date())}, f)
     return info
 
 
@@ -83,6 +116,8 @@ def members(arm: str, split: str) -> np.ndarray:
     from quantsys.model.ensemble import EnsembleModel                   # noqa: PLC0415
     from quantsys.utils import PipelineState, assert_model_dataset_scaler  # noqa: PLC0415
     mdir, npz = SANDBOX / arm / "models" / "itransformer", SANDBOX / arm / "lstm_dataset.npz"
+    if len(list(mdir.glob("best_model_*.pt"))) != SEEDS:                # training not finished: stop without writing a report
+        raise SystemExit(f"arm {arm} does not have its {SEEDS} members yet")
     d = np.load(npz, allow_pickle=True)
     ps = PipelineState.load(str(mdir / "pipeline_state.pkl"))
     assert_model_dataset_scaler(ps, model_dir=mdir, arch="itransformer", npz=npz, allow_mismatch=False,
@@ -110,7 +145,7 @@ def band() -> dict:
     for s in ("val", "test"):
         y, w = har.loc[t[s], "y"].values, wls.loc[t[s]].values
         F3.check_known(y, har.loc[t[s], "harc"].values, "harc", s)
-        f = members("causal", s)
+        f = members("pit", s)
         g = [F3.compare(y, x, w) for x in groups(f)]
         r = np.array([x["ratio"] for x in g])
         res[s] = {"ratio_mean": float(r.mean()), "ratio_min": float(r.min()), "ratio_max": float(r.max()),
@@ -124,12 +159,12 @@ def macro(split: str) -> dict:
     har, _, t = F3.load()
     y = har.loc[t[split], "y"].values
     f = {a: members(a, split) for a in ARMS}
-    main_ = F3.compare(y, f["causal"].mean(axis=0), f["none"].mean(axis=0), extra_var=sum(F3.seed_var(y, v) for v in f.values()))
+    main_ = F3.compare(y, f["pit"].mean(axis=0), f["none"].mean(axis=0), extra_var=sum(F3.seed_var(y, v) for v in f.values()))
     if split == "val":
         v = "ADVANCE" if main_["ratio"] <= SCREEN else "NOT_SHOWN"
     else:
         v = "PASS" if main_["ratio"] < 1 and main_["p_one_sided"] <= ALPHA else "NOT_SHOWN"
-    pairs = [F3.compare(y, a, b)["ratio"] for a, b in zip(groups(f["causal"]), groups(f["none"]))]
+    pairs = [F3.compare(y, a, b)["ratio"] for a, b in zip(groups(f["pit"]), groups(f["none"]))]
     return {"verdict": v, "main": main_, "group_ratios": pairs, "seed_se": {a: F3.seed_var(y, v_) ** .5 for a, v_ in f.items()}}
 
 
@@ -141,7 +176,7 @@ def report(stage: str) -> Path:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="CM1: canonical recipe on causal macro, 20 seeds per arm")
+    ap = argparse.ArgumentParser(description="CM1: canonical recipe on point-in-time macro, 20 seeds per arm")
     ap.add_argument("stage", choices=list(STAGES))
     stage = ap.parse_args().stage
     if report(stage).exists():

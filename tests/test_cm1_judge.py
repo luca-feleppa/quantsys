@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 _s = importlib.util.spec_from_file_location("cm1_judge", ROOT / "scripts/vol/cm1_judge.py")
@@ -35,6 +36,24 @@ def test_market_block_uses_the_previous_day():
     t = pd.DatetimeIndex(["2024-01-04 00:00", "2024-01-04 23:00"])
     x = J.LAG.macro_block(mf, list(mf.columns), Same, t, 1)
     assert (x[:, 0] == 3).all() and (x[:, 1] == 2).all()
+
+
+def test_aligned_windows_end_one_bar_later_with_the_same_rows():
+    rows = np.arange(40.0)[:, None]
+    w = np.stack([rows[i:i + 5] for i in range(30)])
+    X = {"train": w[:18], "val": w[18:25], "test": w[25:]}
+    a = J.align_windows(X)
+    assert all(a[s].shape == X[s].shape for s in X)
+    assert np.array_equal(np.concatenate(list(a.values()))[:-1], w[1:]) and np.array_equal(a["test"][-1], w[-1])
+    X["val"] = np.delete(X["val"], 3, axis=0)                           # a hole is not tolerated outside training
+    with pytest.raises(SystemExit):
+        J.align_windows(X)
+
+
+def test_an_unfinished_arm_stops_without_a_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(J, "SANDBOX", tmp_path)
+    with pytest.raises(SystemExit):
+        J.members("pit", "val")
 
 
 def test_seed_groups_are_disjoint_and_complete():

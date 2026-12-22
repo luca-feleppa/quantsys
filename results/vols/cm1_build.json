@@ -1,8 +1,8 @@
 {
-  "causal_train_share_at_clip": 0.02636152979624704,
-  "causal_val_share_at_clip": 0.004536965647220081,
-  "causal_test_share_at_clip": 0.0028334532497344706,
-  "none_train_share_at_clip": 0.0,
-  "none_val_share_at_clip": 0.0,
-  "none_test_share_at_clip": 0.0
+  "pit_train_share_at_clip": 0.027419486098796842,
+  "pit_val_share_at_clip": 0.0046192067163539794,
+  "pit_test_share_at_clip": 0.0026689964710316237,
+  "fresh_train_share_at_clip": 0.0,
+  "fresh_val_share_at_clip": 0.0,
+  "fresh_test_share_at_clip": 0.0
 }
