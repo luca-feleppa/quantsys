@@ -24,6 +24,16 @@
 
 ---
 
+## 🎯 PRE-REGISTRAZIONE GATE — STRAT2: cinque fattori settimanali su tutti i perpetual · 2026-12-22 · PRE-REGISTRATION
+
+> Scritto PRIMA di scaricare i prezzi · Written BEFORE downloading prices. Giudice/judge: `scripts/research/xs2_factors.py`; costanti bloccate da / constants locked by `tests/test_xs2_factors.py`.
+
+🇮🇹 **Perché non è un re-test.** Il probe cross-sectional chiuso il 06/06 ordinava 16 monete con il modello direzionale BTC a 30 minuti. Qui ci sono regole classiche a orizzonte settimanale, senza modello, dove il costo pesa poco sul movimento. **Universo.** I 40 perpetual USDT più scambiati a ogni data (volume mediano a 30 giorni, almeno 90 giorni di storia), **delistati inclusi**: nessun survivorship bias. **Regole, fisse e senza ottimizzazione:** X1 carry (long funding basso, short alto), X2 momentum a 28 giorni, X3 trend di ogni moneta, X4 bassa volatilità, X5 media delle quattro. Pesi inversi alla volatilità, esposizione lorda 1, decisione sulla chiusura di domenica, 10 bps per unità di turnover, funding reale. **Statistica:** alpha contro il rendimento medio dell'universo, HAC 10, una coda. **PASS (entrambe):** Holm m = 5 sul campione 2021-01→2026-10-21 **e**, dal 2025-01, alpha > 0 con t ≥ 1. Una lettura sola. **Potenza:** Sharpe minimo rilevabile circa 1.3. **Prior:** 1 su 5 passa, con probabilità ~35%; X1 e X2 favorite. ⚠ Sono fattori noti in letteratura, quindi la storia fino al 2022 circa non è vergine: per questo serve la seconda condizione. È la **seconda** famiglia della giornata dopo STRAT1 (0 su 5): un PASS marginale va letto sapendolo. **PASS →** conferma sul campione riservato dal 22/10/2026 e controllo dei costi reali sulle monete meno liquide. **FAIL →** famiglia chiusa, nessuna variante di parametri.
+
+**EN** **Why this is not a re-test.** The cross-sectional probe closed on 06-06 ranked 16 coins with the 30-minute BTC directional model. These are classic weekly rules, with no model, where cost is small relative to the move. **Universe.** The 40 most traded USDT perpetuals at each date (30-day median volume, at least 90 days of history), **delisted ones included**: no survivorship bias. **Rules, fixed and untuned:** X1 carry (long low funding, short high), X2 28-day momentum, X3 per-coin trend, X4 low volatility, X5 average of the four. Inverse-volatility weights, gross exposure 1, decided on the Sunday close, 10 bps per unit of turnover, real funding. **Statistic:** alpha vs the universe's mean return, HAC 10, one-sided. **PASS (both):** Holm m = 5 on 2021-01→2026-10-21 **and**, from 2025-01, alpha > 0 with t ≥ 1. Read once. **Power:** minimum detectable Sharpe about 1.3. **Prior:** ~35% that one of five passes; X1 and X2 favoured. ⚠ These factors are known in the literature, so history up to about 2022 is not virgin: hence the second condition. This is the **second** family of the day after STRAT1 (0 of 5): a marginal PASS must be read knowing that. **PASS →** confirmation on the sample reserved from 2026-10-22 and a check of real costs on the less liquid coins. **FAIL →** family closed, no parameter variants.
+
+---
+
 ## 🎯 PRE-REGISTRAZIONE GATE — RT1: un riaddestramento recente batte il modello congelato? · 2026-12-22 · PRE-REGISTRATION
 
 > Scritto PRIMA del training · Written BEFORE training. Giudice/judge: `scripts/vol/retrain_judge.py`.
