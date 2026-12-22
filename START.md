@@ -35,7 +35,7 @@ python scripts/99_replay_live_vs_training.py         # diagnostica parity live �
 ### 0.2 System status
 
 - **Production = the 1h vol line** (`features.target_type: log_rv`, **5-member** iTransformer in `models/itransformer/`): the project's only **OOS PASS** signal.
-- **Short-vol arm** in forward test on Deribit testnet via `04b_vol_paper.py` — a **systemd service on the 24/7 VPS**, never at home (§5.3). Gate v1 (n=20) **FAILED 0/3 on 2026-07-18**; later gates are still accumulating sample.
+- **Short-vol arm** in forward test on Deribit testnet via `04b_vol_paper.py` — a **systemd service on the 24/7 VPS**, never at home (§5.3). Gate v1 (n=20) **FAILED 0/3 on 2026-07-18**. ⚠ Forecasts recorded before the 2026-12-22 fix are 30 hours stale: never pool them with later ones.
 - **Directional line** (`target_type: ret`, `03_backtest.py`/`04_live_signals.py`): **no OOS alpha at any timeframe** — code alive and bit-invariant, kept as a scientific *negative control*. Paper-only, no real orders.
 - **z-score invariant:** every new entry point must call `PipelineState.denormalize_predictions(mu, sigma)` before the trading layer; with the `log_rv` target the full inversion is `μ·IQR + center`. Derivation in `THEORY.md` (§ *Critical invariant*).
 - ⚠ **Current status, open gates and "resume here": `STATUS.md`** (current period + open gates; pre-2026-07-08 history in `docs/STATUS_ARCHIVE_2026H1.md`, read-only). This guide does **not** keep the experiment log.

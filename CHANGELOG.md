@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-22 — The live model was reading 30-hour-old data; D1 withdrawn, five strategies tested, none passes
+
+**Defect:** `FeatureBuilder.build()` dropped the rows without a target at inference too, so every live forecast and every replay used a window ending 30 hours before the last candle. New `keep_unlabeled` parameter (training default unchanged), `assert_window_is_current` stops a stale forecast, and `tests/test_live_window_is_current.py` compares the live window with the training dataset instead of with another live path. **D1's "regime" conclusion, published earlier the same day, is withdrawn.** Recomputed, the model adds to 30h ATM (β +0.79, t +4.76). **New data:** `deribit_history_backfill.py` recovers BTC option trades with IV from 2024-11-21; `iv30_from_trades.py` rebuilds the 30h implied vol. **ENC2:** PASS on val (t +4.78), FAIL on test (QLIKE ratio 0.975 against 0.95). **STRAT1:** straddles, carry and trend net of costs, none passes. Numbers: `THEORY.md` §12.3-bis.
+
+---
+
 ## 2026-12-22 — D1 closed (regime) and forward test unblocked after 72 days
 
 **D1:** on the 2026 live ticks the model adds nothing to 30h ATM (β −0.047, p 0.68) and does not clear Holm against DVOL (β +0.302, p 0.029 > 0.0167); live-replay parity 0.0082. Pipeline, model and comparator are excluded, regime remains by elimination (`THEORY.md` §12.3-bis, card `d1`, judge `scripts/vol/divergence_judge.py`). **Forward test:** the Deribit testnet never published the 2026-10-11 delivery price, and `04b` waited on that expired position from 10-11 to 12-22 without opening others, while fresh forecasts kept the health check green. Now delivery prices are paged, a proven skip settles on the mainnet price (declared as `delivery_source`), and both the health check and the merge heartbeat flag a position expired for more than 30h. Deployed on the VPS on 12-22. **FT1 (not started):** DVOL age is measured from the poll instead of the candle open, which would have voided 16 Fridays out of 22.

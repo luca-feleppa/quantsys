@@ -35,7 +35,7 @@ python scripts/99_replay_live_vs_training.py         # diagnostica parity live �
 ### 0.2 Stato del sistema
 
 - **Production = linea vol-1h** (`features.target_type: log_rv`, iTransformer **5 membri** in `models/itransformer/`): unico segnale **PASS OOS** del progetto.
-- **Braccio short-vol** in forward test su Deribit testnet via `04b_vol_paper.py` — servizio **systemd sul VPS 24/7**, non a casa (§5.3). Gate v1 (n=20) **FAIL 0/3 il 2026-07-18**; i gate successivi sono in accumulo di campione.
+- **Braccio short-vol** in forward test su Deribit testnet via `04b_vol_paper.py` — servizio **systemd sul VPS 24/7**, non a casa (§5.3). Gate v1 (n=20) **FAIL 0/3 il 2026-07-18**; ⚠ Le previsioni registrate prima del fix del 22/12/2026 sono vecchie di 30 ore: non vanno mai unite a quelle successive.
 - **Linea direzionale** (`target_type: ret`, `03_backtest.py`/`04_live_signals.py`): **nessun alpha OOS a nessun timeframe** — codice vivo e bit-invariato, tenuto come *negative-control* scientifico. Paper-only, nessun ordine reale.
 - **Invariante z-score:** ogni nuovo entry-point deve chiamare `PipelineState.denormalize_predictions(mu, sigma)` prima del trading layer; con target `log_rv` serve l'inversione completa `μ·IQR + centro`. Derivazione in `THEORY.it.md` (§ *Invariante critico*).
 - ⚠ **Stato corrente, gate aperti e "riparti da qui": `STATUS.md`** (periodo corrente + gate aperti; lo storico ante 2026-07-08 è in `docs/STATUS_ARCHIVE_2026H1.md`, read-only). Questa guida **non** tiene lo storico degli esperimenti.

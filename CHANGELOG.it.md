@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-22 — Il modello live leggeva dati vecchi di 30 ore; D1 ritirato, cinque strategie provate, nessuna passa
+
+**Difetto:** `FeatureBuilder.build()` scartava le righe senza target anche in inferenza, quindi ogni previsione live e ogni replay usavano una finestra che finiva 30 ore prima dell'ultima candela. Nuovo parametro `keep_unlabeled` (default di training invariato), `assert_window_is_current` ferma una previsione non aggiornata, e `tests/test_live_window_is_current.py` confronta la finestra live con il dataset di training invece che con un altro percorso live. **La conclusione «regime» di D1, pubblicata lo stesso giorno, è ritirata.** Ricalcolato, il modello aggiunge informazione all'ATM a 30h (β +0.79, t +4.76). **Nuovi dati:** `deribit_history_backfill.py` recupera i trade di opzioni BTC con IV dal 21/11/2024; `iv30_from_trades.py` ricostruisce la vol implicita a 30h. **ENC2:** PASS su val (t +4.78), FAIL su test (rapporto QLIKE 0.975 contro 0.95). **STRAT1:** straddle, carry e trend al netto dei costi, nessuna passa. Numeri: `THEORY.it.md` §12.3-bis.
+
+---
+
 ## 2026-12-22 — D1 chiuso (regime) e forward test sbloccato dopo 72 giorni
 
 **D1:** sui tick live del 2026 il modello non aggiunge nulla all'ATM a 30h (β −0.047, p 0.68) e non supera Holm contro il DVOL (β +0.302, p 0.029 > 0.0167); parità live-replay 0.0082. Pipeline, modello e comparatore sono esclusi, resta il regime per eliminazione (`THEORY.it.md` §12.3-bis, scheda `d1`, giudice `scripts/vol/divergence_judge.py`). **Forward test:** il testnet Deribit non ha mai pubblicato il delivery price dell'11/10/2026, e `04b` ha atteso su quella posizione scaduta dall'11/10 al 22/12 senza aprirne altre, mentre i forecast freschi tenevano verde l'health check. Ora i delivery price sono paginati, un salto dimostrato si regola al prezzo mainnet (dichiarato come `delivery_source`), e sia l'health check sia l'heartbeat del merge segnalano una posizione scaduta da più di 30h. Deployato sul VPS il 22/12. **FT1 (non avviato):** l'età del DVOL si misura dal poll e non dall'apertura della candela, che avrebbe annullato 16 venerdì su 22.

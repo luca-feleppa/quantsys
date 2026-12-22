@@ -398,8 +398,8 @@ experiments:
         - {label: {it: "criterio 2 — batte le baseline", en: "criterion 2 — beats the baselines"}, path: gates.g2_nn_beats_both_baselines}
         # list form: the key itself contains a dot
         - {label: {it: "criterio 3 — hit rate > 0.5", en: "criterion 3 — hit rate > 0.5"}, path: [gates, "g3_real_hit_rate_gt_0.5"]}
-    consequence: {it: "FAIL 0/3, e i due campioni concordano. Ma la baseline che vende sempre volatilità è **positiva**: il premio di rischio c'è, la regola non lo monetizza. Distinzione permanente del progetto — *skill predittiva misurata* ≠ *monetizzazione*.",
-                  en: "FAIL 0/3, with both samples agreeing. Yet the always-sell-volatility baseline is **positive**: the risk premium exists, the rule does not monetize it. A permanent project distinction — *measured predictive skill* ≠ *monetization*."}
+    consequence: {it: "FAIL 0/3, e i due campioni concordano. Ma la baseline che vende sempre volatilità è **positiva**: il premio di rischio c'è, la regola non lo monetizza. Distinzione permanente del progetto — *skill predittiva misurata* ≠ *monetizzazione*. ⚠ Errata 22/12/2026: le previsioni live usavano una finestra vecchia di 30 ore. L'esito descrive il sistema com'era in esecuzione, non il modello.",
+                  en: "FAIL 0/3, with both samples agreeing. Yet the always-sell-volatility baseline is **positive**: the risk premium exists, the rule does not monetize it. A permanent project distinction — *measured predictive skill* ≠ *monetization*. ⚠ Erratum 2026-12-22: live forecasts used a window 30 hours stale. The outcome describes the system as it was running, not the model."}
     teoria: "12.2"
     data_state: non-rigenerabile
     data_note: {it: "Forward test su testnet: i trade non sono ricostruibili a posteriori dall'API.",
@@ -431,8 +431,8 @@ experiments:
         - {label: {it: "funding totale (BTC)", en: "total funding (BTC)"}, path: aggregates.funding_paid_total}
         - {label: {it: "① varianza", en: "① variance"}, path: ["conditions", "1_var_ratio_le_0.6"]}
         - {label: {it: "② costo", en: "② cost"}, path: conditions.2_mean_drag_le_quarter_se}
-    consequence: {it: "FAIL 2/3. La varianza scende del 55% — l'hedge fa esattamente ciò che la teoria prometteva — ma il costo è 2.6× il budget, e **per il 76% sono fee del perpetuo**: il funding, l'incognita dichiarata, pesa meno dell'1%. L'ipotesi muore sul **costo di realizzazione, non sulla teoria**. ⚠ Il criterio ② è un budget, non un test di significatività: il drag non è dimostrato negativo in popolazione. La versione senza hedge resta il design di produzione.",
-                  en: "FAIL 2/3. Variance drops by 55% — the hedge does exactly what theory promised — but the cost is 2.6× the budget, and **76% of it is perpetual fees**: funding, the declared unknown, weighs under 1%. The hypothesis dies on **realization cost, not on theory**. ⚠ Criterion ② is a budget, not a significance test: the drag is not shown to be negative in population. The unhedged version remains the production design."}
+    consequence: {it: "FAIL 2/3. La varianza scende del 55% — l'hedge fa esattamente ciò che la teoria prometteva — ma il costo è 2.6× il budget, e **per il 76% sono fee del perpetuo**: il funding, l'incognita dichiarata, pesa meno dell'1%. L'ipotesi muore sul **costo di realizzazione, non sulla teoria**. ⚠ Il criterio ② è un budget, non un test di significatività: il drag non è dimostrato negativo in popolazione. La versione senza hedge resta il design di produzione. ⚠ Errata 22/12/2026: le previsioni live usavano una finestra vecchia di 30 ore. L'esito descrive il sistema com'era in esecuzione, non il modello.",
+                  en: "FAIL 2/3. Variance drops by 55% — the hedge does exactly what theory promised — but the cost is 2.6× the budget, and **76% of it is perpetual fees**: funding, the declared unknown, weighs under 1%. The hypothesis dies on **realization cost, not on theory**. ⚠ Criterion ② is a budget, not a significance test: the drag is not shown to be negative in population. The unhedged version remains the production design. ⚠ Erratum 2026-12-22: live forecasts used a window 30 hours stale. The outcome describes the system as it was running, not the model."}
     teoria: "12.2"
     data_state: non-rigenerabile
     data_note: {it: "Forward test su testnet: fill e ribilanciamenti non sono ricostruibili a posteriori.",
@@ -463,8 +463,8 @@ experiments:
         - {label: {it: "Δρ prima metà", en: "Δρ first half"}, path: delta_rho_half1}
         - {label: {it: "Δρ seconda metà", en: "Δρ second half"}, path: delta_rho_half2}
         - {label: {it: "cuneo log-varianza, mediana", en: "log-variance wedge, median"}, path: descr_log_wedge_median}
-    consequence: {it: "FAIL, previsto dalla pre-registrazione stessa: il cuneo è **grande ma quasi costante**, e l'invarianza di rango lo rende invisibile a una correlazione di rango. Il comparatore live resta l'ATM; la MFIV resta colonna diagnostica. Il valore permanente è descrittivo: la MFIV prezza la varianza circa il 22% sopra l'ATM, quindi il margine di sicurezza del braccio short-vol è più largo di quanto l'ATM suggerisse — **non** è PnL in più, perché la posizione vende lo straddle ATM.",
-                  en: "FAIL, predicted by the pre-registration itself: the wedge is **large but nearly constant**, and rank invariance makes it invisible to a rank correlation. The live comparator stays ATM; MFIV remains a diagnostic column. The permanent value is descriptive: MFIV prices variance about 22% above ATM, so the short-vol arm's cushion is wider than ATM suggested — **not** extra PnL, since the position sells the ATM straddle."}
+    consequence: {it: "FAIL, previsto dalla pre-registrazione stessa: il cuneo è **grande ma quasi costante**, e l'invarianza di rango lo rende invisibile a una correlazione di rango. Il comparatore live resta l'ATM; la MFIV resta colonna diagnostica. Il valore permanente è descrittivo: la MFIV prezza la varianza circa il 22% sopra l'ATM, quindi il margine di sicurezza del braccio short-vol è più largo di quanto l'ATM suggerisse — **non** è PnL in più, perché la posizione vende lo straddle ATM. ⚠ Errata 22/12/2026: le previsioni live usavano una finestra vecchia di 30 ore. L'esito descrive il sistema com'era in esecuzione, non il modello.",
+                  en: "FAIL, predicted by the pre-registration itself: the wedge is **large but nearly constant**, and rank invariance makes it invisible to a rank correlation. The live comparator stays ATM; MFIV remains a diagnostic column. The permanent value is descriptive: MFIV prices variance about 22% above ATM, so the short-vol arm's cushion is wider than ATM suggested — **not** extra PnL, since the position sells the ATM straddle. ⚠ Erratum 2026-12-22: live forecasts used a window 30 hours stale. The outcome describes the system as it was running, not the model."}
     teoria: "12.2"
     data_state: non-rigenerabile
     data_note: {it: "Catena di opzioni raccolta in avanti: non ricostruibile a posteriori.",
@@ -496,8 +496,8 @@ experiments:
         - {label: {it: "QLIKE modello (controllo)", en: "model QLIKE (control)"}, path: positive_control.qlike_nn}
         - {label: {it: "QLIKE persistenza (controllo)", en: "naive QLIKE (control)"}, path: positive_control.qlike_naive}
         - {label: {it: "p DM del controllo", en: "control DM p-value"}, path: positive_control.dm.p_value}
-    consequence: {it: "Il controllo positivo fallisce **per potenza, non per disegno**: il modello batte la persistenza del 39% in QLIKE, ma a campione effettivo 20 la differenza non è significativa — quindi le due statistiche principali restano **ininterpretabili**. È il caso speculare di B1: lì la baseline perdeva, qui vince senza poterlo dimostrare. Il difetto è nella pre-registrazione, che dimensionò la potenza delle statistiche principali e mai quella del controllo. ⚠ Il segno negativo non autorizza a invertire la regola.",
-                  en: "The positive control fails **on power, not on design**: the model beats persistence by 39% in QLIKE, but at an effective sample of 20 the difference is not significant — so the two primary statistics stay **uninterpretable**. It is B1's mirror case: there the baseline lost, here it wins without being able to show it. The defect is in the pre-registration, which sized the power of the primary statistics and never that of the control. ⚠ The negative sign does not license inverting the rule."}
+    consequence: {it: "Il controllo positivo fallisce **per potenza, non per disegno**: il modello batte la persistenza del 39% in QLIKE, ma a campione effettivo 20 la differenza non è significativa — quindi le due statistiche principali restano **ininterpretabili**. È il caso speculare di B1: lì la baseline perdeva, qui vince senza poterlo dimostrare. Il difetto è nella pre-registrazione, che dimensionò la potenza delle statistiche principali e mai quella del controllo. ⚠ Il segno negativo non autorizza a invertire la regola. ⚠ Errata 22/12/2026: le previsioni live usavano una finestra vecchia di 30 ore. L'esito descrive il sistema com'era in esecuzione, non il modello.",
+                  en: "The positive control fails **on power, not on design**: the model beats persistence by 39% in QLIKE, but at an effective sample of 20 the difference is not significant — so the two primary statistics stay **uninterpretable**. It is B1's mirror case: there the baseline lost, here it wins without being able to show it. The defect is in the pre-registration, which sized the power of the primary statistics and never that of the control. ⚠ The negative sign does not license inverting the rule. ⚠ Erratum 2026-12-22: live forecasts used a window 30 hours stale. The outcome describes the system as it was running, not the model."}
     teoria: "12.3-bis"
     data_state: non-rigenerabile
     data_note: {it: "Previsioni e varianza implicita registrate in avanti: non ricostruibili a posteriori.",
@@ -549,7 +549,7 @@ experiments:
     threshold: {it: "coefficiente del modello > 0 a comparatore noto (HAC, Holm su 3 test) **e** controllo positivo sul solo comparatore, t ≥ 3; parità live-replay entro 0.05 in log",
                 en: "model coefficient > 0 given the comparator (HAC, Holm over 3 tests) **and** a comparator-only positive control, t ≥ 3; live-replay parity within 0.05 in log"}
     split: forward
-    verdict: FAIL
+    verdict: NESSUNA CONCLUSIONE
     numbers:
       source: results/vols/divergence_d1.json
       keys:
@@ -559,12 +559,95 @@ experiments:
         - {label: {it: "t del controllo ATM", en: "ATM control t"}, path: controls.atm.atm.t_hac}
         - {label: {it: "t del controllo DVOL", en: "DVOL control t"}, path: controls.dvol.dvol.t_hac}
         - {label: {it: "scarto mediano live-replay (log)", en: "median live-replay gap (log)"}, path: parity.median_abs_dlog}
-    consequence: {it: "Pipeline, modello e comparatore sono esclusi dalla regola pre-registrata: resta il **regime**, per eliminazione. Il comportamento del 2025 non persiste nel 2026. ⚠ Contro il DVOL un contributo di circa 0.3 non è né dimostrato né escluso a questo campione; contro l'ATM a 30 ore l'assenza è misurata. Il passo successivo dichiarato è una nuova pre-registrazione: riaddestramento recente contro una baseline mobile che contiene l'implicita.",
-                  en: "The pre-registered rule excludes pipeline, model and comparator: **regime** remains, by elimination. The 2025 behaviour does not persist in 2026. ⚠ Against DVOL a contribution of about 0.3 is neither shown nor excluded at this sample; against 30-hour ATM the absence is measured. The declared next step is a new pre-registration: a recent retrain against a rolling baseline that contains implied vol."}
+    consequence: {it: "**RITIRATA.** Le previsioni confrontate usavano una finestra vecchia di 30 ore, sia nel live sia nei replay: per questo la parità fra i due passava. La conclusione «regime» descriveva quel difetto. Rifatto sulla finestra corretta (scheda D1-bis), il modello aggiunge informazione alla vol implicita anche nel 2026.",
+                  en: "**WITHDRAWN.** The compared forecasts used a window 30 hours stale, both live and in the replays, which is why parity between the two passed. The \"regime\" conclusion described that defect. Redone on the correct window (card D1-bis), the model adds information to implied vol in 2026 too."}
     teoria: "12.3-bis"
     data_state: non-rigenerabile
     data_note: {it: "Previsioni e varianza implicita registrate in avanti: non ricostruibili a posteriori.",
                 en: "Forecasts and implied variance recorded forward: not reconstructible afterwards."}
+
+  - id: d1bis
+    name: {it: "D1-bis — con la finestra corretta, il modello aggiunge qualcosa alla vol implicita nel 2026?",
+           en: "D1-bis — on the correct window, does the model add to implied vol in 2026?"}
+    line: vol-1h
+    scope: metodo
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Stesso disegno di D1, con le previsioni ricalcolate sulle candele fino all'istante della decisione invece che fino a 30 ore prima.",
+               en: "Same design as D1, with forecasts recomputed on candles up to the decision time instead of 30 hours earlier."}
+    prior: {it: "Nessuna direzione dichiarata.", en: "No declared direction."}
+    lever: {it: "correzione di un difetto della pipeline live", en: "fix of a defect in the live pipeline"}
+    threshold: {it: "coefficiente del modello > 0 a comparatore noto (HAC, Holm su 2 test) **e** controllo sul solo comparatore, t ≥ 3",
+                en: "model coefficient > 0 given the comparator (HAC, Holm over 2 tests) **and** comparator-only control, t ≥ 3"}
+    split: forward
+    verdict: PASS
+    numbers:
+      source: results/vols/enc2_d1bis.json
+      keys:
+        - {label: {it: "coefficiente contro ATM 30h", en: "coefficient vs 30h ATM"}, path: fits.atm.b_x.coef}
+        - {label: {it: "t contro ATM 30h", en: "t vs 30h ATM"}, path: fits.atm.b_x.t_hac}
+        - {label: {it: "coefficiente contro DVOL", en: "coefficient vs DVOL"}, path: fits.dvol.b_x.coef}
+        - {label: {it: "R² della sola previsione", en: "R² of the forecast alone"}, path: nn_only._r2}
+    consequence: {it: "La divergenza fra 2025 e 2026 era un difetto della pipeline live. Lezione: la parità fra due percorsi prova che sono uguali, non che sono giusti; il riferimento deve essere il dataset di training.",
+                  en: "The 2025-2026 divergence was a defect of the live pipeline. Lesson: parity between two paths proves they are equal, not that they are right; the reference must be the training dataset."}
+    teoria: "12.3-bis"
+    data_state: non-rigenerabile
+    data_note: {it: "La vol implicita del comparatore è registrata in avanti.", en: "The comparator's implied vol is recorded forward."}
+
+  - id: enc2
+    name: {it: "ENC2 — il modello migliora la vol implicita a 30 ore?",
+           en: "ENC2 — does the model improve on 30-hour implied vol?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Aggiungere il modello a una previsione che contiene già vol implicita a 30 ore e HAR-C riduce l'errore fuori campione?",
+               en: "Does adding the model to a forecast that already holds 30-hour implied vol and HAR-C reduce the out-of-sample error?"}
+    prior: {it: "Circa 50% di superare la validazione.", en: "About 50% to pass validation."}
+    lever: {it: "nessuna: 18 mesi di vol implicita ricostruiti da un archivio pubblico di trade",
+            en: "none: 18 months of implied vol rebuilt from a public trade archive"}
+    threshold: {it: "val: coefficiente > 0, p ≤ 0.05, controllo t ≥ 3. Test, una volta: rapporto QLIKE ≤ 0.95 **e** p ≤ 0.05",
+                en: "val: coefficient > 0, p ≤ 0.05, control t ≥ 3. Test, once: QLIKE ratio ≤ 0.95 **and** p ≤ 0.05"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/enc2_enc2-test.json
+      keys:
+        - {label: {it: "rapporto QLIKE con/senza modello", en: "QLIKE ratio with/without the model"}, path: main.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: main.p_one_sided}
+        - {label: {it: "QLIKE della sola implicita", en: "QLIKE of implied vol alone"}, path: qlike.iv}
+        - {label: {it: "QLIKE con il modello", en: "QLIKE with the model"}, path: qlike.hariv_nn}
+    consequence: {it: "Validazione superata (t 4.78), test no: il guadagno ha il segno giusto ma vale circa metà della soglia. Senza dati di opzioni il modello eguaglia il mercato delle opzioni; sommato al mercato aggiunge poco. ⚠ Il FAIL limita la dimensione del guadagno, non dimostra che sia zero.",
+                  en: "Validation passed (t 4.78), test did not: the gain has the right sign but is about half the threshold. With no option data the model matches the option market; added to the market it contributes little. ⚠ The FAIL bounds the size of the gain, it does not show it is zero."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
+  - id: strat1
+    name: {it: "STRAT1 — una di cinque strategie guadagna al netto dei costi?",
+           en: "STRAT1 — does any of five strategies earn net of costs?"}
+    line: short-vol
+    scope: realizzazione
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-22}
+    question: {it: "Straddle a 30 ore venduto sempre, filtrato dal modello o filtrato senza modello; carry spot-perp; trend settimanale. Una sola famiglia, una sola lettura del test.",
+               en: "30-hour straddle always sold, filtered by the model, or filtered without it; spot-perp carry; weekly trend. One family, one reading of the test."}
+    prior: {it: "Straddle sfavorevole: il costo è pari al premio atteso. Carry e trend sono strategie note, quindi conta solo il test.",
+            en: "Straddle unfavourable: its cost equals the expected premium. Carry and trend are known strategies, so only the test counts."}
+    lever: {it: "cinque regole fissate prima dei numeri", en: "five rules fixed before any number"}
+    threshold: {it: "sviluppo: media netta > 0 e t ≥ 1. Test: Holm a una coda su 5",
+                en: "development: net mean > 0 and t ≥ 1. Test: one-sided Holm over 5"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/enc2_strat-test.json
+      keys:
+        - {label: {it: "t del carry", en: "carry t"}, path: results.S4_carry.t}
+        - {label: {it: "t dell'alpha del trend", en: "trend alpha t"}, path: results.S5_trend.t}
+        - {label: {it: "premio lordo dello straddle (frazione)", en: "gross straddle premium (fraction)"}, path: gross_short_premium.mean}
+    consequence: {it: "Nessuna passa. Vendere lo straddle rende circa il 2% lordo contro l'11% di costo; nel 2025-26 il funding paga meno del tasso privo di rischio; l'alpha del trend non si distingue da zero. La famiglia non si allarga a numeri visti.",
+                  en: "None passes. Selling the straddle earns about 2% gross against an 11% cost; in 2025-26 funding pays less than the risk-free rate; the trend alpha cannot be told from zero. The family is not widened after seeing the numbers."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
 
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
