@@ -84,3 +84,22 @@ def test_forecast_refuses_a_builder_that_returns_a_stale_tail(monkeypatch):
     monkeypatch.setattr(V, "fetch_funding_rate", lambda *a: None)
     with pytest.raises(RuntimeError, match="forecast refused"):
         f.forecast()
+
+
+# The refresh asks for every candle missing since the last one held, not a fixed 48.
+@pytest.mark.parametrize("hours,at_least", [(3, 48), (100, 101)])
+def test_refresh_covers_the_whole_gap(monkeypatch, hours, at_least):
+    from types import SimpleNamespace
+    from quantsys.model import vol_forecaster as V
+    now = pd.Timestamp.now(tz="UTC").floor("h")
+    held = pd.DataFrame({"open_time": pd.date_range(end=now - pd.Timedelta(hours=hours), periods=200, freq="h"), "close": 1.0})
+    f, asked = object.__new__(V.VolForecaster), []
+
+    def fetch(symbol, interval, limit):
+        asked.append(limit)
+        return pd.DataFrame({"open_time": pd.date_range(end=now, periods=limit, freq="h"), "close": 2.0})
+    f.candles, f.symbol, f.ps, f.cfg = held, "X", SimpleNamespace(interval_minutes=60), {"data": {"interval": "1h"}}
+    monkeypatch.setattr(V, "fetch_klines", fetch)
+    f._refresh_candles()
+    assert asked[0] >= at_least
+    assert (f.candles["open_time"].diff().dropna() == pd.Timedelta(hours=1)).all() and f.candles["open_time"].iloc[-1] < now

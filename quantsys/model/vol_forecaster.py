@@ -204,9 +204,11 @@ class VolForecaster:
         log.info(f"bootstrap: {len(self.candles):,} candele 1h, {len(self.funding):,} funding obs")
 
     def _refresh_candles(self):
-        # REST delta (48 candles cover any short gap), dedup merge, drop the
-        # unfinished current candle. Does not rewrite the on-disk parquet.
-        fresh = fetch_klines(self.symbol, self.cfg["data"]["interval"], limit=48)
+        # REST delta, dedup merge, drop the unfinished current candle. Does not rewrite the
+        # on-disk parquet. The request covers the whole gap since the last candle held.
+        last = pd.to_datetime(self.candles["open_time"].iloc[-1], utc=True)
+        gap = int((pd.Timestamp.now(tz="UTC") - last).total_seconds() // (60 * int(self.ps.interval_minutes)))
+        fresh = fetch_klines(self.symbol, self.cfg["data"]["interval"], limit=max(48, gap + 2))
 
         # everything tz-aware UTC (like the training path: raw parquet + funding).
         def _to_utc(s: pd.Series) -> pd.Series:
