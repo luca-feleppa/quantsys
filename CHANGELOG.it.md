@@ -11,6 +11,7 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 - **CM1:** riaddestrata la ricetta canonica su macro alle date di pubblicazione, 20 semi. Contro l'HAR-C giornaliero la media è −21.0% su test (da −18.8% a −24.5%) e −18.8% su val. Le 90 macro non sono dimostrate utili (0.978, p 0.37).
 - **TAB1:** gli alberi su CPU eguagliano la rete (0.972 su test); la media dei due la batte (0.934, p 0.0162, soglia 0.0167). Candidato per il campione riservato, nessuna promozione.
 - **WIN1:** far finire la finestra sull'ultima barra nota non dà un vantaggio dimostrato (1.002 su val, soglia 0.99). Test non letto, `create_windows` invariato.
+- **DIR2:** i segnali direzionali di DIR1 con ordini passivi e fee maker nulle: FAIL sul test (+1.66 bps netti, t 0.75). Direzione intraday chiusa.
 - Sito, figure e anteprime leggono ora la banda da `results/vols/cm1_band.json`.
 
 ---

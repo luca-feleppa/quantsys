@@ -475,6 +475,31 @@ experiments:
     teoria: "12.3"
     data_state: report-su-disco
 
+  - id: dir2
+    name: {it: "DIR2 — con ordini passivi la direzione diventa negoziabile?",
+           en: "DIR2 — do resting orders make direction tradable?"}
+    line: direzionale
+    scope: realizzazione
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-23}
+    question: {it: "I segnali di DIR1 valgono pochi punti base lordi. Con fee maker nulle e un modello di esecuzione prudente resta un guadagno?",
+               en: "DIR1 signals are worth a few basis points gross. With zero maker fees and a strict fill model, is there a profit left?"}
+    prior: {it: "PASS ~8%.", en: "PASS ~8%."}
+    lever: {it: "ordine a riposo per 5 minuti, eseguito solo se il prezzo lo attraversa", en: "order resting for 5 minutes, filled only if price trades through it"}
+    threshold: {it: "test: netto positivo e significativo con Holm su 6", en: "test: net positive and significant with Holm over 6"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/dir2_test.json
+      keys:
+        - {label: {it: "netto per trade (bps)", en: "net per trade (bps)"}, path: rules.H2_60.main.net_bps}
+        - {label: {it: "t del netto", en: "net t"}, path: rules.H2_60.main.t}
+        - {label: {it: "netto con fee standard (bps)", en: "net at standard fees (bps)"}, path: rules.H2_60.standard_fees.net_bps}
+    consequence: {it: "Cinque regole su sei perdono su val anche a fee nulle; la sesta non è significativa sul test. La direzione intraday è **chiusa** anche per l'esecuzione passiva.",
+                  en: "Five of six rules lose on val even at zero fees; the sixth is not significant on test. Intraday direction is **closed** for passive execution too."}
+    teoria: "12.3"
+    data_state: report-su-disco
+
   - id: hv1
     name: {it: "HV1 — il regime ristimato ogni giorno aiuta la varianza a 4 ore?",
            en: "HV1 — does the daily-refitted regime help 4-hour variance?"}

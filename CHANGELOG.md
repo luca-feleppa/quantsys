@@ -11,6 +11,7 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 - **CM1:** canonical recipe retrained on macro at publication dates, 20 seeds. Against the daily HAR-C the mean is −21.0% on test (from −18.8% to −24.5%) and −18.8% on val. The 90 macro inputs are not shown to help (0.978, p 0.37).
 - **TAB1:** trees on a CPU match the network (0.972 on test); the average of the two beats it (0.934, p 0.0162, threshold 0.0167). Candidate for the reserved sample, no promotion.
 - **WIN1:** ending the window on the last known bar shows no advantage (1.002 on val, threshold 0.99). Test not read, `create_windows` unchanged.
+- **DIR2:** DIR1 directional signals with resting orders and zero maker fees: FAIL on test (+1.66 bps net, t 0.75). Intraday direction is closed.
 - Site, figures and previews now read the band from `results/vols/cm1_band.json`.
 
 ---
