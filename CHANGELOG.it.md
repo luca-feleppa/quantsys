@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-23 — OPTCOST: quotare opzioni BTC non rende
+
+Su 678 mila scambi il maker medio perde il 3.8% del premio (val) dopo selezione avversa e fee: filone chiuso. Il taker paga di spread l'1.7% del premio (test) e non il 7% assunto finora, ma con la fee il costo resta triplo del premio lordo.
+
+---
+
 ## 2026-12-23 — UNI1: su monete mai viste il modello comune non batte l'HAR-C
 
 Una lettura, crollo di ottobre 2025 compreso: rapporto 1.044 (p 0.72). Nei mesi ordinari il modello fa meglio (0.94 e 0.97, fuori gate), ma 314 ore di crollo cancellano il guadagno. Il risultato di PAN1 resta limitato alle monete del training e ai mercati ordinari.

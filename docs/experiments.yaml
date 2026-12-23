@@ -973,6 +973,30 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: optcost
+    name: {it: "OPTCOST — chi quota opzioni BTC guadagna, e quanto paga davvero un taker?",
+           en: "OPTCOST — do option market makers earn, and what do takers really pay?"}
+    line: short-vol
+    scope: realizzazione
+    status: chiuso
+    dates: {prereg: 2026-12-23, closed: 2026-12-23}
+    question: {it: "Sulle opzioni BTC a 12-48 ore il maker medio conserva un margine un'ora dopo lo scambio, tolta la fee? E il taker paga davvero il 7% del premio di spread?",
+               en: "On 12-48 hour BTC options, does the average maker keep a margin one hour after the trade, net of the fee? And does the taker really pay 7% of premium in spread?"}
+    prior: {it: "Margine del maker positivo ~35%, materiale ~12%; costo del taker sotto il 5.6% ~80%.", en: "Positive maker margin ~35%, material ~12%; taker cost below 5.6% ~80%."}
+    lever: {it: "nessuna: misura sugli scambi pubblici", en: "none: a measurement on public trades"}
+    threshold: {it: "maker ≥ 2% del premio, chiuso se ≤ 0 su val; taker ≤ 5.6%; Holm su 2", en: "maker ≥ 2% of premium, closed if ≤ 0 on val; taker ≤ 5.6%; Holm over 2"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/optcost_test.json
+      keys:
+        - {label: {it: "margine del maker (frazione del premio)", en: "maker margin (fraction of premium)"}, path: H1_maker_net.mean}
+        - {label: {it: "costo di spread del taker (frazione)", en: "taker spread cost (fraction)"}, path: H2_taker_half_spread.mean}
+    consequence: {it: "**Quotare opzioni non rende:** il maker medio perde, quasi tutto in fee, e il filone è chiuso. Il costo di spread del taker è molto più basso di quanto assunto (PASS), ma con la fee resta il triplo del premio lordo.",
+                  en: "**Quoting options does not pay:** the average maker loses, almost all of it in fees, and the road is closed. The taker's spread cost is far below what was assumed (PASS), but with the fee it is still three times the gross premium."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   - id: strat2
     name: {it: "STRAT2 — uno di cinque fattori settimanali sui perpetual guadagna al netto dei costi?",
            en: "STRAT2 — does any of five weekly factors on perpetuals earn net of costs?"}

@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-23 — OPTCOST: quoting BTC options does not pay
+
+Over 678 thousand trades the average maker loses 3.8% of premium (val) after adverse selection and fees: road closed. The taker pays 1.7% of premium in spread (test), not the 7% assumed so far, but with the fee the cost is still three times the gross premium.
+
+---
+
 ## 2026-12-23 — UNI1: on coins never seen the common model does not beat HAR-C
 
 One reading, October 2025 crash included: ratio 1.044 (p 0.72). In ordinary months the model does better (0.94 and 0.97, off gate), but 314 crash hours erase the gain. PAN1's result stays limited to the training coins and to ordinary markets.

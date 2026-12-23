@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-23T21:07:15Z">
+<meta property="article:modified_time" content="2026-12-23T22:43:41Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-23 21:07 UTC · commit 34af545
+  <p class="stamp">build 2026-12-23 22:43 UTC · commit f89c9c6
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -237,7 +237,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 37 esperimenti registrati — 36 chiusi e 1 ancora
+<p>Su 38 esperimenti registrati — 37 chiusi e 1 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -245,17 +245,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">10</div>
-    <p>su 36 esperimenti chiusi · esito «PASS»</p>
+    <p>su 37 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">22</div>
-    <p>su 36 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">23</div>
+    <p>su 37 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 36 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 37 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -513,6 +513,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Straddle a 30 ore venduto sempre, filtrato dal modello o filtrato senza modello; carry spot-perp; trend settimanale. Una sola famiglia, una sola lettura del test.</dd><dt>Prior dichiarato</dt><dd>Straddle sfavorevole: il costo è pari al premio atteso. Carry e trend sono strategie note, quindi conta solo il test.</dd><dt>Leva</dt><dd>cinque regole fissate prima dei numeri</dd><dt>Soglia</dt><dd>sviluppo: media netta &gt; 0 e t ≥ 1. Test: Holm a una coda su 5</dd><dt>Conseguenza</dt><dd>Nessuna passa. Vendere lo straddle rende circa il 2% lordo contro l&#x27;11% di costo; nel 2025-26 il funding paga meno del tasso privo di rischio; l&#x27;alpha del trend non si distingue da zero. La famiglia non si allarga a numeri visti.</dd></dl>
   <div class="nums"><span>t del carry <b>-1.3122</b></span><span>t dell&#x27;alpha del trend <b>0.6849</b></span><span>premio lordo dello straddle (frazione) <b>0.0252</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>OPTCOST — chi quota opzioni BTC guadagna, e quanto paga davvero un taker?</h3>
+  <p class="meta">Braccio short-vol · la regola monetizza il segnale? · pre-reg 2026-12-23 → chiuso 2026-12-23 · split test
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Sulle opzioni BTC a 12-48 ore il maker medio conserva un margine un&#x27;ora dopo lo scambio, tolta la fee? E il taker paga davvero il 7% del premio di spread?</dd><dt>Prior dichiarato</dt><dd>Margine del maker positivo ~35%, materiale ~12%; costo del taker sotto il 5.6% ~80%.</dd><dt>Leva</dt><dd>nessuna: misura sugli scambi pubblici</dd><dt>Soglia</dt><dd>maker ≥ 2% del premio, chiuso se ≤ 0 su val; taker ≤ 5.6%; Holm su 2</dd><dt>Conseguenza</dt><dd><b>Quotare opzioni non rende:</b> il maker medio perde, quasi tutto in fee, e il filone è chiuso. Il costo di spread del taker è molto più basso di quanto assunto (PASS), ma con la fee resta il triplo del premio lordo.</dd></dl>
+  <div class="nums"><span>margine del maker (frazione del premio) <b>-0.0361</b></span><span>costo di spread del taker (frazione) <b>0.0172</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">
   <h3>STRAT2 — uno di cinque fattori settimanali sui perpetual guadagna al netto dei costi?</h3>
