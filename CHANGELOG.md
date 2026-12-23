@@ -13,7 +13,7 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 - **WIN1:** ending the window on the last known bar shows no advantage (1.002 on val, threshold 0.99). Test not read, `create_windows` unchanged.
 - **DIR2:** DIR1 directional signals with resting orders and zero maker fees: FAIL on test (+1.66 bps net, t 0.75). Intraday direction is closed.
 - **Fix, macro:** DFII10, BAA10Y and AAA10Y are printed on the next business day and were used a day early. Effect at unchanged weights: QLIKE +0.2% on val, +0.02% on test; the published band does not change on test and goes from −18.8% to −18.7% on val.
-- **Fix, funding:** the incremental refresh could skip an observation, because Binance stamps jitter by a few milliseconds. 12 rows out of 7513 were missing, all from June 2026; effect on test QLIKE ~0.01%, no published number changes. The VPS service is not updated.
+- **Fix, funding:** the incremental refresh could skip an observation, because Binance stamps jitter by a few milliseconds. 12 rows out of 7513 were missing, all from June 2026; effect on test QLIKE ~0.01%, no published number changes. VPS service updated and restarted on 12-23 at 01:24 UTC.
 - **CONF1 (pre-registered):** candidate frozen and confirmation on the reserved sample, read once in October 2027. `conf1_judge.py` rebuilds the forecasts from raw data and finds the published ones.
 - Site, figures and previews now read the band from `results/vols/cm1_band.json`.
 
