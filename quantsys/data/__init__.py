@@ -306,8 +306,9 @@ def fetch_funding_rate(symbol: str, start_time: str, output_dir: str) -> pd.Data
     if out_path.exists():
         df_existing = pd.read_parquet(out_path)
         last_ts     = df_existing["open_time"].max()
-        # Next observation expected 8h after the last (funding cadence).
-        next_ts     = last_ts + pd.Timedelta("8h")
+        # Resume right after the last one, not 8h later: fundingTime jitters by a few
+        # milliseconds, so "last + 8h" can fall just past the next observation and skip it.
+        next_ts     = last_ts + pd.Timedelta("1ms")
         fetch_from_ms = int(next_ts.timestamp() * 1000)
         log.info(
             f"Funding rate: caricato storico da disco ({len(df_existing):,} obs). "
