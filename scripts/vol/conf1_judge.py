@@ -247,6 +247,13 @@ def judge(f: pd.DataFrame) -> dict:
                          "vs_wls_by_month": {m: {k: q(g, k) / q(g, "wls") for k in ("g3", "nn")} for m, g in f.groupby(month)}}}
 
 
+# Off gate: which hours were dropped, as [first, last, count]. A missing candle removes 151 labels, and
+# candles go missing in crashes: the reader must see it.
+def dropped(grid: pd.DatetimeIndex, used: pd.DatetimeIndex) -> list:
+    m = pd.Series(grid.difference(used))
+    return [[str(g.iloc[0]), str(g.iloc[-1]), len(g)] for _, g in m.groupby((m.diff() != pd.Timedelta(hours=1)).cumsum())]
+
+
 def due(now: pd.Timestamp) -> bool:
     return now >= pd.Timestamp(END, tz="UTC") + pd.Timedelta(hours=REALIZED_H)
 
@@ -266,7 +273,7 @@ def confirm() -> dict:
     if len(f) < MIN_COVERAGE * len(grid):
         raise SystemExit(f"only {len(f)} usable labels out of {len(grid)}")
     f.to_parquet(HOME / "forecasts.parquet")
-    return {**judge(f), "coverage": len(f) / len(grid), "control": ctrl}
+    return {**judge(f), "coverage": len(f) / len(grid), "dropped": dropped(grid, f.index), "control": ctrl}
 
 
 def main() -> int:

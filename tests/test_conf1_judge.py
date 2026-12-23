@@ -73,3 +73,10 @@ def test_hypotheses_are_tested_in_order():
     assert outcomes(J.judge(_frame(.4, .4, .8))) == ["PASS", "FAIL", "NOT_TESTED"]
     r = J.judge(_frame(.8, .3, .8))                         # H3 alone would pass: it is not tested
     assert outcomes(r) == ["FAIL", "NOT_TESTED", "NOT_TESTED"] and r["H3"]["ratio"] < J.CLAIM and r["verdict"] == "FAIL"
+
+
+def test_dropped_hours_are_listed_as_spans():
+    grid = pd.date_range("2026-11-01", periods=48, freq="h")
+    used = grid.delete([3, 4, 5, 20])
+    assert J.dropped(grid, used) == [["2026-11-01 03:00:00", "2026-11-01 05:00:00", 3], ["2026-11-01 20:00:00", "2026-11-01 20:00:00", 1]]
+    assert J.dropped(grid, grid) == []
