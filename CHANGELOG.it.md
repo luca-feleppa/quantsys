@@ -6,6 +6,14 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-23 — PAN1: i pesi di BTC non si trasferiscono, il training su più monete aiuta
+
+- **A1, no:** su dieci altre monete i pesi congelati non battono l'HAR-C (1.040 su val, fermato). Il README ora dice che il claim vale per BTC.
+- **A2, PASS:** un modello ad alberi comune batte quelli addestrati moneta per moneta (0.938 su test, p 0.0027). Su BTC non aiuta, e nei giorni del crollo di ottobre 2025 tutti i modelli fanno peggio dell'HAR-C.
+- **A3, no:** la varianza di mercato fra gli ingressi non aggiunge nulla (1.023 su val, fermato). Script: `pan1_judge.py`; nessun file di produzione toccato.
+
+---
+
 ## 2026-12-23 — CM1: il claim regge; TAB1: PASS
 
 - **CM1:** riaddestrata la ricetta canonica su macro alle date di pubblicazione, 20 semi. Contro l'HAR-C giornaliero la media è −21.0% su test (da −18.8% a −24.5%) e −18.8% su val. Le 90 macro non sono dimostrate utili (0.978, p 0.37).

@@ -600,6 +600,32 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: pan1
+    name: {it: "PAN1 — la ricetta vale anche su altre monete?",
+           en: "PAN1 — does the recipe hold on other coins?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-23, closed: 2026-12-23}
+    question: {it: "Su dieci monete mai valutate, i pesi addestrati su BTC battono l'HAR-C? Un solo modello addestrato su tutte batte un modello per moneta?",
+               en: "On ten coins never scored before, do the weights trained on BTC beat HAR-C? Does one model trained on all of them beat one model per coin?"}
+    prior: {it: "Pesi di BTC ~70%, modello comune ~35%, varianza di mercato ~20%.", en: "BTC weights ~70%, common model ~35%, market variance ~20%."}
+    lever: {it: "alberi addestrati su 11 monete insieme; varianza di mercato fra gli ingressi", en: "trees trained on 11 coins together; market variance among the inputs"}
+    threshold: {it: "test: rapporto ≤ 0.95 (pesi di BTC) o ≤ 0.97 (gli altri due), significativo con Holm su 3", en: "test: ratio ≤ 0.95 (BTC weights) or ≤ 0.97 (the other two), significant with Holm over 3"}
+    split: test
+    verdict: PASS
+    numbers:
+      source: results/vols/pan1_test.json
+      keys:
+        - {label: {it: "modello comune contro uno per moneta", en: "common model vs one per coin"}, path: A2.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: A2.p_one_sided}
+        - {label: {it: "modello comune contro HAR-C giornaliero", en: "common model vs daily HAR-C"}, path: off_gate.against_wls.pool.ratio}
+        - {label: {it: "su BTC: comune contro proprio (fuori gate)", en: "on BTC: common vs own (off gate)"}, path: off_gate.btc.pool/own.ratio}
+    consequence: {it: "Passa **solo il modello comune**. I pesi di BTC si fermano su val (1.040), quindi il claim pubblicato resta dichiarato per BTC; la varianza di mercato si ferma a 1.023. ⚠ Nei giorni del crollo di ottobre 2025, esclusi in anticipo, i modelli fanno peggio dell'HAR-C.",
+                  en: "**Only the common model** passes. BTC's weights stop on val (1.040), so the published claim stays stated for BTC; market variance stops at 1.023. ⚠ In the days of the October 2025 crash, left out in advance, the models do worse than HAR-C."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: conf1
     name: {it: "CONF1 — il risultato regge su dati mai visti?",
            en: "CONF1 — does the result hold on unseen data?"}

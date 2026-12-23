@@ -1,0 +1,34 @@
+{
+  "verdict": "FITTED",
+  "sha256": "89ce161151fa5a82589665ac9d090f7f3bd2911ebdf70a28046594cc30fe07ff",
+  "trees": {
+    "BTCUSDT": 54,
+    "ETHUSDT": 35,
+    "SOLUSDT": 37,
+    "XRPUSDT": 30,
+    "DOGEUSDT": 138,
+    "BNBUSDT": 98,
+    "ADAUSDT": 35,
+    "AVAXUSDT": 15,
+    "LTCUSDT": 79,
+    "ETCUSDT": 25,
+    "LINKUSDT": 8,
+    "pool": 118,
+    "pool_mkt": 84
+  },
+  "rows": {
+    "BTCUSDT": 34537,
+    "ETHUSDT": 34537,
+    "SOLUSDT": 33185,
+    "XRPUSDT": 34537,
+    "DOGEUSDT": 34511,
+    "BNBUSDT": 34537,
+    "ADAUSDT": 34537,
+    "AVAXUSDT": 32256,
+    "LTCUSDT": 34537,
+    "ETCUSDT": 34537,
+    "LINKUSDT": 34537,
+    "pool": 376248,
+    "pool_mkt": 376248
+  }
+}

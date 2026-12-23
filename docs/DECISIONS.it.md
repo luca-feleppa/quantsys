@@ -53,3 +53,9 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 ## 2026-12-23
 
 **D-22 · Provare la ricetta su dieci altre monete (PAN1).** *Perché:* è l'unico campione mai letto disponibile prima di ottobre 2027, e il training su più monete è l'unica leva con molti più dati a costo quasi nullo. *Scelte:* universo fissato dai volumi 2021-2024, prima del periodo di valutazione; una sola serie di perdite medie, perché dieci test su monete correlate conterebbero dieci volte la stessa evidenza. *Scartato:* addestrare la rete su più monete prima di sapere se il training comune aiuta gli alberi, che costano minuti. *Limite:* non è un altro periodo, quindi non anticipa CONF1. *Indietro:* cancellare `data/pan1`; la produzione non cambia.
+
+**Esito di D-22.** Il claim resta dichiarato solo per BTC, perché i pesi congelati non battono l'HAR-C altrove. Il modello comune passa ma non si adotta per BTC: lì non aiuta. Una revisione indipendente prima della lettura ha trovato 26 ore di DOGE che dominavano la perdita del modello comune: tolte con un emendamento, a fit interrotto.
+
+**D-23 · Non correggere `open_straddle` in `04b`.** *Perché:* la correzione seria richiede l'esecutore con journal e un deploy, il servizio chiude a metà gennaio 2027 e il difetto non è mai stato osservato. *Indietro:* se `04b` avrà un nuovo host, è la prima cosa da fare.
+
+**D-24 · Copia di `data/conf1/frozen` su un secondo disco.** *Perché:* era unica e senza di essa CONF1 non si può leggere. *Prove:* gli hash della copia coincidono con quelli committati. Solo in locale.

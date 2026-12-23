@@ -418,7 +418,8 @@ without a positive answer.
     −{h["test_edge_pct"]:.1f}% on test (from −{h["test_lo"]:.1f}% to −{h["test_hi"]:.1f}%), −{h["val_edge_pct"]:.1f}% on val
     (from −{h["val_lo"]:.1f}% to −{h["val_hi"]:.1f}%).
     Test split: model <b>{h["test_nn"]:.3f}</b>, HAR-C <b>{h["test_harc"]:.3f}</b>, naive persistence <b>{h["test_naive"]:.3f}</b>. Lower is better.
-    Macro inputs enter only after their publication.</p>
+    Macro inputs enter only after their publication. The claim is about BTC: on ten other coins
+    the weights trained on BTC do not beat HAR-C.</p>
   </div>
   <div class="card">
     <h3>Directional line</h3>
@@ -429,7 +430,7 @@ without a positive answer.
   </div>
 </div>
 
-<p>This project's thesis is not the positive result: it is the <b>method</b>. Two PASSes
+<p>This project's thesis is not the positive result: it is the <b>method</b>. Three PASSes
 on a variance target, surrounded by an extensive corpus of failures <i>pre-registered before
 running</i>, say far more than an isolated PASS — because the threshold existed before the
 number, and the negative results are written up with the same care as the positive ones.</p>
@@ -458,7 +459,8 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
     −{h["test_edge_pct"]:.1f}% su test (da −{h["test_lo"]:.1f}% a −{h["test_hi"]:.1f}%), −{h["val_edge_pct"]:.1f}% su val
     (da −{h["val_lo"]:.1f}% a −{h["val_hi"]:.1f}%). Split di test: modello <b>{h["test_nn"]:.3f}</b>,
     HAR-C <b>{h["test_harc"]:.3f}</b>, persistenza ingenua <b>{h["test_naive"]:.3f}</b>. Più basso è
-    meglio. Gli ingressi macro entrano solo dopo la pubblicazione.</p>
+    meglio. Gli ingressi macro entrano solo dopo la pubblicazione. Il claim vale per BTC: su altre
+    dieci monete i pesi addestrati su BTC non battono HAR-C.</p>
   </div>
   <div class="card">
     <h3>Linea direzionale</h3>
@@ -469,7 +471,7 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
   </div>
 </div>
 
-<p>La tesi di questo progetto non è il risultato positivo: è il <b>metodo</b>. Due
+<p>La tesi di questo progetto non è il risultato positivo: è il <b>metodo</b>. Tre
 PASS su un target di varianza, circondati da un corpus esteso di fallimenti
 <i>pre-registrati prima di girare</i>, dicono molto di più di un PASS isolato — perché
 la soglia esisteva prima del numero, e i risultati negativi sono scritti con la stessa

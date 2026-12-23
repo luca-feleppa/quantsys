@@ -6,6 +6,14 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-23 — PAN1: BTC's weights do not transfer, training on several coins helps
+
+- **A1, no:** on ten other coins the frozen weights do not beat HAR-C (1.040 on val, stopped). The README now says that the claim is about BTC.
+- **A2, PASS:** a common tree model beats trees trained coin by coin (0.938 on test, p 0.0027). It does not help on BTC, and in the days of the October 2025 crash every model does worse than HAR-C.
+- **A3, no:** market variance among the inputs adds nothing (1.023 on val, stopped). Script: `pan1_judge.py`; no production file touched.
+
+---
+
 ## 2026-12-23 — CM1: the claim stands; TAB1: PASS
 
 - **CM1:** canonical recipe retrained on macro at publication dates, 20 seeds. Against the daily HAR-C the mean is −21.0% on test (from −18.8% to −24.5%) and −18.8% on val. The 90 macro inputs are not shown to help (0.978, p 0.37).

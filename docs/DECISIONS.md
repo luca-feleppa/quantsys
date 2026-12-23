@@ -53,3 +53,9 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 ## 2026-12-23
 
 **D-22 · Try the recipe on ten other coins (PAN1).** *Why:* it is the only sample never read that is available before October 2027, and training on several coins is the only lever with far more data at almost no cost. *Choices:* universe fixed by 2021-2024 volumes, before the evaluation period; a single series of average losses, because ten tests on correlated coins would count the same evidence ten times. *Discarded:* training the network on several coins before knowing whether pooling helps the trees, which take minutes. *Limit:* it is not another period, so it does not anticipate CONF1. *Back:* delete `data/pan1`; production does not change.
+
+**Outcome of D-22.** The claim stays stated for BTC only, because the frozen weights do not beat HAR-C elsewhere. The common model passes but is not adopted for BTC: it does not help there. An independent review before the reading found 26 hours of DOGE dominating the common model's loss: removed by an amendment, with the fit interrupted.
+
+**D-23 · Do not fix `open_straddle` in `04b`.** *Why:* a serious fix needs the journaled executor and a deploy, the service closes in mid-January 2027 and the defect was never observed. *Back:* if `04b` gets a new host, it is the first thing to do.
+
+**D-24 · Copy of `data/conf1/frozen` on a second disk.** *Why:* it was the only one, and without it CONF1 cannot be read. *Evidence:* the hashes of the copy match the committed ones. Local only.
