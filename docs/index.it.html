@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-23T22:43:41Z">
+<meta property="article:modified_time" content="2026-12-23T23:26:35Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-23 22:43 UTC · commit f89c9c6
+  <p class="stamp">build 2026-12-23 23:26 UTC · commit f06c9e7
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -131,7 +131,8 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
 PASS su un target di varianza, circondati da un corpus esteso di fallimenti
 <i>pre-registrati prima di girare</i>, dicono molto di più di un PASS isolato — perché
 la soglia esisteva prima del numero, e i risultati negativi sono scritti con la stessa
-cura di quelli positivi.</p>
+cura di quelli positivi. Uno dei tre (la media
+rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.</p>
 
 <h2>I dati in ingresso</h2>
 <p>Il punto di partenza è una sola serie: candele orarie di BTC/USDT dal 2019 a oggi, più
@@ -420,7 +421,7 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   <h3>TAB1 — un modello ad alberi eguaglia o batte la rete a 30 ore?</h3>
   <p class="meta">Linea volatilità 1h · esiste un segnale? · pre-reg 2026-12-22 → chiuso 2026-12-23 · split test
   · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.2</p>
-  <dl><dt>Domanda</dt><dd>Un boosting di alberi, addestrato in un minuto su CPU e senza macro, vale quanto la rete? E la media dei due fa meglio?</dd><dt>Prior dichiarato</dt><dd>PASS ~8%, alberi equivalenti ~40%.</dd><dt>Leva</dt><dd>alberi sul rapporto fra varianza e HAR-C, con devianza gamma</dd><dt>Soglia</dt><dd>test: rapporto con la rete ≤ 0.95 e significativo con Holm su 3</dd><dt>Conseguenza</dt><dd>La <b>media rete-alberi</b> è il candidato per il campione riservato, non una promozione: p 0.0162 contro una soglia di 0.0167, su un test già letto da altri gate. I soli alberi eguagliano la rete.</dd></dl>
+  <dl><dt>Domanda</dt><dd>Un boosting di alberi, addestrato in un minuto su CPU e senza macro, vale quanto la rete? E la media dei due fa meglio?</dd><dt>Prior dichiarato</dt><dd>PASS ~8%, alberi equivalenti ~40%.</dd><dt>Leva</dt><dd>alberi sul rapporto fra varianza e HAR-C, con devianza gamma</dd><dt>Soglia</dt><dd>test: rapporto con la rete ≤ 0.95 e significativo con Holm su 3</dd><dt>Conseguenza</dt><dd>La <b>media rete-alberi</b> è il candidato per il campione riservato, non una promozione: p 0.0162 contro una soglia di 0.0167, su un test già letto da altri gate. <b>Errata 24/12:</b> con il test calibrato per target sovrapposti p è 0.042 e il PASS non regge. I soli alberi eguagliano la rete.</dd></dl>
   <div class="nums"><span>media contro rete <b>0.9345</b></span><span>p a una coda <b>0.0162</b></span><span>soli alberi contro rete <b>0.9723</b></span><span>media contro HAR-C giornaliero <b>0.7287</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">

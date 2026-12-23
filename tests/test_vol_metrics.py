@@ -72,3 +72,17 @@ def test_qlike_from_z_perfect_prediction():
     out = qlike_from_z(y_z, y_z.copy(), -7.0, 1.4)
     assert out["qlike"]   == pytest.approx(0.0, abs=1e-12)
     assert out["mse_log"] == pytest.approx(0.0, abs=1e-12)
+
+
+# Errata of 2026-12-24: with 30-hour overlap the lag-30 DM test rejects a true null too often, the cosine one does not.
+def test_cosine_test_keeps_its_size_under_overlap():
+    from scipy import stats
+
+    from quantsys.model.vol_metrics import cosine_test, diebold_mariano
+    g, n, new, old = np.random.default_rng(11), 6000, 0, 0
+    for _ in range(400):
+        d = np.convolve(g.normal(size=n + 29), np.ones(30), "valid")
+        new += cosine_test(d)["p_one_sided"] < .05
+        old += diebold_mariano(d, np.zeros(n), h=30, lag=30)["dm_hln"] < stats.norm.ppf(.05)
+    assert new <= 33 and old > new                                      # 5% is 20, plus three binomial standard errors
+    assert cosine_test(np.zeros(500))["p_one_sided"] == .5

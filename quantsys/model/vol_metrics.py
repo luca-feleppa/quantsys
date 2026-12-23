@@ -95,6 +95,19 @@ def diebold_mariano(loss_a: np.ndarray, loss_b: np.ndarray, h: int,
     }
 
 
+# Calibrated twin of the DM test for overlapping targets. Bartlett weights at lag h=30 reject a true null 9-19% of the
+# time at a nominal 5%; the long-run variance from the first `nu` cosine transforms, with a t of `nu` degrees of
+# freedom, stays between 5 and 7% (Lazarus, Lewis, Stock and Watson 2018). extra_var adds seed variance.
+def cosine_test(gap: np.ndarray, extra_var: float = 0.0, nu: int = 50) -> dict:
+    from scipy import fft, stats
+
+    d = np.asarray(gap, dtype=np.float64)
+    c = fft.dct(d)[1:nu + 1] / 2 * np.sqrt(2 / d.size)
+    se = float(np.sqrt((c ** 2).mean() / d.size + extra_var))
+    t = float(d.mean()) / se if se > 0 else 0.0
+    return {"se": se, "t": t, "p_one_sided": float(stats.t.cdf(t, df=nu)), "n": int(d.size)}
+
+
 # DUAN (1983) SMEARING FACTOR — ŝ = (1/n)·Σ exp(ε_i) over the LOG residuals.
 # Rationale: QLIKE is minimized by the conditional MEAN of RV, yet both the NN
 # (τ=0.5 quantile on log-RV) and HAR (OLS on log-RV) predict a MEDIAN;

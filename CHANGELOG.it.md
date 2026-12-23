@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — Errata: test di significatività troppo permissivo
+
+Il Diebold-Mariano a ritardo 30 rifiutava troppo spesso con target sovrapposti (9-19% invece del 5%). Con il test calibrato il claim contro l'HAR-C regge (p 0.0004 su test) e PAN1 pure (0.0063); **il PASS di TAB1 no** (0.042 contro 0.0167). I gate nuovi usano `cosine_test`.
+
+---
+
 ## 2026-12-23 — OPTCOST: quotare opzioni BTC non rende
 
 Su 678 mila scambi il maker medio perde il 3.8% del premio (val) dopo selezione avversa e fee: filone chiuso. Il taker paga di spread l'1.7% del premio (test) e non il 7% assunto finora, ma con la fee il costo resta triplo del premio lordo.

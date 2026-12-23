@@ -571,8 +571,8 @@ experiments:
         - {label: {it: "p a una coda", en: "one-sided p"}, path: G3.p_one_sided}
         - {label: {it: "soli alberi contro rete", en: "trees alone vs network"}, path: G2.ratio}
         - {label: {it: "media contro HAR-C giornaliero", en: "average vs daily HAR-C"}, path: G3.vs_wls.ratio}
-    consequence: {it: "La **media rete-alberi** è il candidato per il campione riservato, non una promozione: p 0.0162 contro una soglia di 0.0167, su un test già letto da altri gate. I soli alberi eguagliano la rete.",
-                  en: "The **network-tree average** is the candidate for the reserved sample, not a promotion: p 0.0162 against a threshold of 0.0167, on a test already read by other gates. Trees alone match the network."}
+    consequence: {it: "La **media rete-alberi** è il candidato per il campione riservato, non una promozione: p 0.0162 contro una soglia di 0.0167, su un test già letto da altri gate. **Errata 24/12:** con il test calibrato per target sovrapposti p è 0.042 e il PASS non regge. I soli alberi eguagliano la rete.",
+                  en: "The **network-tree average** is the candidate for the reserved sample, not a promotion: p 0.0162 against a threshold of 0.0167, on a test already read by other gates. **Errata 12-24:** with the test calibrated for overlapping targets p is 0.042 and the PASS does not hold. Trees alone match the network."}
     teoria: "12.2"
     data_state: report-su-disco
 

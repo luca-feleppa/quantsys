@@ -228,6 +228,13 @@ def t_lag(y, a, b, lag: int) -> float:
     return float(F3.diebold_mariano(*q, h=F3.H, lag=lag)["dm_hln"])
 
 
+# Off gate: p of the same gap with the test calibrated for overlapping targets. The rule stays the frozen one, but a PASS
+# that this p does not confirm must be reported as such (note of 2026-12-24 in STATUS.md).
+def p_calibrated(y, a, b) -> float:
+    from quantsys.model.vol_metrics import cosine_test                  # noqa: PLC0415
+    return cosine_test(np.subtract(*(F3.qlike_series(np.exp(y), np.exp(v)) for v in (a, b))))["p_one_sided"]
+
+
 TESTS = {"H1": ("g3", "wls", CLAIM), "H2": ("g3", "nn", MATERIAL), "H3": ("nn", "wls", CLAIM)}
 
 
@@ -237,7 +244,7 @@ def judge(f: pd.DataFrame) -> dict:
         r = F3.compare(y, f[a].values, f[b].values)
         ok = r["ratio"] <= top and r["p_one_sided"] <= ALPHA
         res[h] = {**r, "outcome": ("PASS" if ok else "FAIL") if alive else "NOT_TESTED", "level_free_ratio": level_free(y, f[a].values, f[b].values),
-                  "t_hac_120": t_lag(y, f[a].values, f[b].values, 120)}
+                  "t_hac_120": t_lag(y, f[a].values, f[b].values, 120), "p_calibrated": p_calibrated(y, f[a].values, f[b].values)}
         alive = alive and ok
     month = f.index.to_period("M").astype(str)
     q = lambda g, k: float(F3.qlike(np.exp(g["y"]), np.exp(g[k])))      # noqa: E731

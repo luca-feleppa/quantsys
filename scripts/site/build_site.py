@@ -433,7 +433,8 @@ without a positive answer.
 <p>This project's thesis is not the positive result: it is the <b>method</b>. Three PASSes
 on a variance target, surrounded by an extensive corpus of failures <i>pre-registered before
 running</i>, say far more than an isolated PASS — because the threshold existed before the
-number, and the negative results are written up with the same care as the positive ones.</p>
+number, and the negative results are written up with the same care as the positive ones. One of the
+three (the network-tree average) does not survive a significance test calibrated afterwards, and is marked so.</p>
 """.strip()
     return f"""
 <div class="warn">
@@ -475,7 +476,8 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
 PASS su un target di varianza, circondati da un corpus esteso di fallimenti
 <i>pre-registrati prima di girare</i>, dicono molto di più di un PASS isolato — perché
 la soglia esisteva prima del numero, e i risultati negativi sono scritti con la stessa
-cura di quelli positivi.</p>
+cura di quelli positivi. Uno dei tre (la media
+rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.</p>
 """.strip()
 
 
