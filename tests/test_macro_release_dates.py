@@ -33,7 +33,7 @@ def test_two_periods_released_together_leave_the_later_one():
 
 def test_every_series_has_a_delay_and_no_period_is_visible_before_it_ends():
     for name, (_, _, freq) in M.FRED_SERIES.items():
-        d = pd.date_range("2020-01-01", periods=8, freq={"D": "D", "W": "W-SAT", "M": "MS", "Q": "QS"}[freq])
+        d = pd.date_range("2020-01-01", periods=8, freq={"D": "B", "W": "W-SAT", "M": "MS", "Q": "QS"}[freq])
         a = M.as_available(pd.Series(np.arange(8.0), index=d), name, freq)
         assert (a.index > M.period_end(d, freq)).all(), name
 
@@ -49,3 +49,12 @@ def test_request_errors_never_log_the_key(monkeypatch, caplog):
     monkeypatch.setattr(M.requests, "get", lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError("api_key=not-a-real-key")))
     assert M.FREDDownloader("not-a-real-key").fetch("X", first_release=True) is None
     assert "not-a-real-key" not in caplog.text and caplog.text
+
+
+# Expected dates copied from ALFRED, not from the rule: DFII10 of Thu 2026-08-06 came out on Fri 08-07,
+# of Fri 2026-09-04 on Tue 09-08 because Monday was Labor Day. Usable from the day after.
+def test_series_printed_on_the_next_business_day():
+    s = pd.Series([1.0, 2.0], index=pd.to_datetime(["2026-08-06", "2026-09-04"]))
+    late = M.as_available(s, "real_rate_10y", "D")
+    assert list(late.index) == list(pd.to_datetime(["2026-08-08", "2026-09-09"]))
+    assert list(M.as_available(s, "yield_curve_2_10", "D").index) == list(pd.to_datetime(["2026-08-07", "2026-09-05"]))

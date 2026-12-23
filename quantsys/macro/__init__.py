@@ -47,6 +47,9 @@ SERIES_DELAY: dict[str, int] = {
 FIRST_VALUE = {"gdp_growth", "unemployment", "participation", "nfci", "initial_claims", "continued_claims",
                "infl_exp_1y", "consumer_conf", "fed_funds", "treasury_2y", "treasury_5y", "treasury_10y", "treasury_30y"}
 NO_VINTAGE = {"gdpnow"}
+# Daily series printed on the NEXT business day, not in the evening of their own (ALFRED, checked on
+# 2023-09/11 and 2026-08/10; every other daily series here comes out on its own day).
+NEXT_BUSINESS_DAY = {"real_rate_10y", "credit_spread_hy", "credit_spread_ig"}
 MAX_DELAY_D = 120              # a longer delay means the vintage archive starts after the release
 
 
@@ -61,6 +64,10 @@ def as_available(s: pd.Series, name: str, freq: str, first: "pd.DataFrame | None
     s = s.sort_index()
     end = period_end(s.index, freq)
     usable = pd.Series(end + pd.Timedelta(days=SERIES_DELAY.get(name, RELEASE_DELAY[freq])), index=s.index)
+    if name in NEXT_BUSINESS_DAY:
+        from pandas.tseries.holiday import USFederalHolidayCalendar     # noqa: PLC0415
+        step = pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar())
+        usable = pd.Series([d + step + pd.Timedelta(days=1) for d in end], index=s.index)
     if first is not None and len(first):
         f = first.reindex(s.index)
         delay = (f["released"] - pd.Series(end, index=s.index)).dt.days

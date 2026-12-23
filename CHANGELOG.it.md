@@ -12,6 +12,7 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 - **TAB1:** gli alberi su CPU eguagliano la rete (0.972 su test); la media dei due la batte (0.934, p 0.0162, soglia 0.0167). Candidato per il campione riservato, nessuna promozione.
 - **WIN1:** far finire la finestra sull'ultima barra nota non dà un vantaggio dimostrato (1.002 su val, soglia 0.99). Test non letto, `create_windows` invariato.
 - **DIR2:** i segnali direzionali di DIR1 con ordini passivi e fee maker nulle: FAIL sul test (+1.66 bps netti, t 0.75). Direzione intraday chiusa.
+- **Correzione, macro:** DFII10, BAA10Y e AAA10Y escono il giorno lavorativo dopo ed erano usate un giorno prima. Effetto a pesi invariati: QLIKE +0.2% su val, +0.02% su test; la banda pubblicata non cambia sul test e passa da −18.8% a −18.7% su val.
 - **Correzione, funding:** l'aggiornamento incrementale poteva saltare un'osservazione, perché gli orari di Binance oscillano di qualche millisecondo. Mancavano 12 righe su 7513, tutte da giugno 2026; effetto sulla QLIKE del test ~0.01%, nessun numero pubblicato cambia. Il servizio sul VPS non è aggiornato.
 - **CONF1 (pre-registrato):** candidato congelato e conferma sul campione riservato, una lettura a ottobre 2027. `conf1_judge.py` ricostruisce le previsioni dai dati grezzi e ritrova quelle pubblicate.
 - Sito, figure e anteprime leggono ora la banda da `results/vols/cm1_band.json`.
