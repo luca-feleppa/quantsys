@@ -626,6 +626,32 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: uni1
+    name: {it: "UNI1 — il modello comune funziona su monete mai viste?",
+           en: "UNI1 — does the common model work on coins it has never seen?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-23, closed: 2026-12-23}
+    question: {it: "Il modello ad alberi di PAN1, senza riaddestrarlo, batte l'HAR-C su dieci monete nuove, contando anche il crollo di ottobre 2025?",
+               en: "Does PAN1's tree model, without retraining, beat HAR-C on ten new coins, counting the October 2025 crash too?"}
+    prior: {it: "Contro l'HAR-C ~45%, contro gli alberi della moneta ~35%.", en: "Against HAR-C ~45%, against the coin's own trees ~35%."}
+    lever: {it: "nessuna: il modello è quello di PAN1", en: "none: the model is PAN1's"}
+    threshold: {it: "rapporto ≤ 0.97 contro l'HAR-C, poi ≤ 0.98 contro gli alberi propri, p ≤ 0.05 in ordine fisso", en: "ratio ≤ 0.97 vs HAR-C, then ≤ 0.98 vs own trees, p ≤ 0.05 in a fixed order"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/uni1_read.json
+      keys:
+        - {label: {it: "contro l'HAR-C giornaliero", en: "vs daily HAR-C"}, path: H1.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: H1.p_one_sided}
+        - {label: {it: "QLIKE nel crollo: modello", en: "QLIKE in the crash: model"}, path: off_gate.crash.pool}
+        - {label: {it: "QLIKE nel crollo: HAR-C", en: "QLIKE in the crash: HAR-C"}, path: off_gate.crash.wls}
+    consequence: {it: "**Vantaggio non dimostrato.** Nei mesi ordinari il modello fa meglio, ma 314 ore di crollo cancellano il guadagno. Il risultato di PAN1 resta limitato alle monete del training e ai mercati ordinari.",
+                  en: "**Advantage not shown.** In ordinary months the model does better, but 314 crash hours erase the gain. PAN1's result stays limited to the training coins and to ordinary markets."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: conf1
     name: {it: "CONF1 — il risultato regge su dati mai visti?",
            en: "CONF1 — does the result hold on unseen data?"}

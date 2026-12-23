@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-23 — UNI1: su monete mai viste il modello comune non batte l'HAR-C
+
+Una lettura, crollo di ottobre 2025 compreso: rapporto 1.044 (p 0.72). Nei mesi ordinari il modello fa meglio (0.94 e 0.97, fuori gate), ma 314 ore di crollo cancellano il guadagno. Il risultato di PAN1 resta limitato alle monete del training e ai mercati ordinari.
+
+---
+
 ## 2026-12-23 — Verifica prima di cancellare il VPS
 
 `verify_vps_pull.py` confronta l'elenco dei file del server (scritto ora dal pull) con la copia di casa, riga per riga. Serve allo spegnimento di gennaio.

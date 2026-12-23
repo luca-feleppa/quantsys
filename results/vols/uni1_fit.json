@@ -1,0 +1,30 @@
+{
+  "verdict": "FITTED",
+  "sha256": "e0c74b6d150d6c5debb194d966085810fd1bc7543800042d9f45129c43872b50",
+  "gap_to_pan1": 0.0,
+  "trees": {
+    "pool": 118,
+    "DOTUSDT": 97,
+    "BCHUSDT": 18,
+    "FILUSDT": 26,
+    "SANDUSDT": 122,
+    "NEARUSDT": 5,
+    "AXSUSDT": 19,
+    "ATOMUSDT": 22,
+    "MANAUSDT": 49,
+    "TRXUSDT": 170,
+    "CRVUSDT": 1
+  },
+  "share_of_labels_on_the_har_floor": {
+    "DOTUSDT": 0.0,
+    "BCHUSDT": 0.0,
+    "FILUSDT": 0.0,
+    "SANDUSDT": 0.0,
+    "NEARUSDT": 0.0,
+    "AXSUSDT": 0.0,
+    "ATOMUSDT": 0.0,
+    "MANAUSDT": 0.0,
+    "TRXUSDT": 0.0,
+    "CRVUSDT": 0.0
+  }
+}

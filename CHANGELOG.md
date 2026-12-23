@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-23 — UNI1: on coins never seen the common model does not beat HAR-C
+
+One reading, October 2025 crash included: ratio 1.044 (p 0.72). In ordinary months the model does better (0.94 and 0.97, off gate), but 314 crash hours erase the gain. PAN1's result stays limited to the training coins and to ordinary markets.
+
+---
+
 ## 2026-12-23 — Check before deleting the VPS
 
 `verify_vps_pull.py` compares the server's file list (now written by the pull) with the home copy, row by row. It is for the January shutdown.
