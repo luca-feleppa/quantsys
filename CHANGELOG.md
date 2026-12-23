@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-23 — Check before deleting the VPS
+
+`verify_vps_pull.py` compares the server's file list (now written by the pull) with the home copy, row by row. It is for the January shutdown.
+
+---
+
 ## 2026-12-23 — PAN1: BTC's weights do not transfer, training on several coins helps
 
 - **A1, no:** on ten other coins the frozen weights do not beat HAR-C (1.040 on val, stopped). The README now says that the claim is about BTC.

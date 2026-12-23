@@ -59,3 +59,5 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 **D-23 · Non correggere `open_straddle` in `04b`.** *Perché:* la correzione seria richiede l'esecutore con journal e un deploy, il servizio chiude a metà gennaio 2027 e il difetto non è mai stato osservato. *Indietro:* se `04b` avrà un nuovo host, è la prima cosa da fare.
 
 **D-24 · Copia di `data/conf1/frozen` su un secondo disco.** *Perché:* era unica e senza di essa CONF1 non si può leggere. *Prove:* gli hash della copia coincidono con quelli committati. Solo in locale.
+
+**D-25 · Rendere verificabile il punto 3 di D-11.** *Perché:* chain e book L2 non si rigenerano e la cancellazione del VPS è definitiva; il confronto dei conteggi a mano non prova che ogni riga sia a casa. *Come, a servizi fermi:* `pull_vps_data.ps1 -Days 400`, poi lo stesso con `-NoMerge`, poi `python scripts/vps/verify_vps_pull.py`: si cancella solo se esce con 0. *Prove:* provato il 23/12 sugli ultimi due giorni, segnala solo il file ancora in scrittura.

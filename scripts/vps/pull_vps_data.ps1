@@ -127,17 +127,24 @@ $pairs = @(
     @{ remote = "$RemoteRoot/data/orderbook";      local = (Join-Path $Staging "orderbook") },
     @{ remote = "$RemoteRoot/data/deribit_trades"; local = (Join-Path $Staging "deribit_trades") }
 )
+# "<bytes> <path>" of every listed file: verify_vps_pull.py checks it before the
+# server is deleted.
+$manifest = @()
 foreach ($p in $pairs) {
-    $listCmd = "find $($p.remote) -name '*.parquet' -mtime -$Days 2>/dev/null"
+    $listCmd = "find $($p.remote) -name '*.parquet' -mtime -$Days -printf '%s %p\n' 2>/dev/null"
     $files = ssh @SshOpts $VpsHost $listCmd
     if ($LASTEXITCODE -ne 0) { throw "ssh find fallito/failed su $($p.remote)" }
     $files = @($files | Where-Object { $_ -and $_.Trim() })
+    $manifest += $files
+    $files = @($files | ForEach-Object { ($_ -split ' ', 2)[1] })
     Write-Output "[pull] $($p.remote): $($files.Count) file recenti/recent files"
     foreach ($f in $files) {
         scp -q @SshOpts "${VpsHost}:$f" $p.local
         if ($LASTEXITCODE -ne 0) { throw "scp fallito/failed: $f" }
     }
 }
+
+$manifest | Out-File -Encoding ascii (Join-Path $Staging "manifest.txt")
 
 # 2b) vol-paper (04b on the VPS since 2026-07-18): forward-test log + state
 # files. forecasts/trades = judgment record (fatal if missing);

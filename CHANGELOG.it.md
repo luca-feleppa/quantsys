@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-23 — Verifica prima di cancellare il VPS
+
+`verify_vps_pull.py` confronta l'elenco dei file del server (scritto ora dal pull) con la copia di casa, riga per riga. Serve allo spegnimento di gennaio.
+
+---
+
 ## 2026-12-23 — PAN1: i pesi di BTC non si trasferiscono, il training su più monete aiuta
 
 - **A1, no:** su dieci altre monete i pesi congelati non battono l'HAR-C (1.040 su val, fermato). Il README ora dice che il claim vale per BTC.
