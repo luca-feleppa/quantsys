@@ -600,6 +600,25 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: conf1
+    name: {it: "CONF1 — il risultato regge su dati mai visti?",
+           en: "CONF1 — does the result hold on unseen data?"}
+    line: vol-1h
+    scope: segnale
+    status: in-attesa-campione
+    dates: {prereg: 2026-12-23, closed: null}
+    question: {it: "Con i pesi congelati oggi, la media rete-alberi batte ancora l'HAR-C giornaliero, e la rete da sola, su dati dal 22 ottobre 2026 in poi, mai letti?",
+               en: "With weights frozen today, does the network-tree average still beat the daily HAR-C, and the network alone, on data from 22 October 2026 on, never read?"}
+    prior: {it: "Media contro HAR-C ~88%, media contro rete ~65%, rete contro HAR-C ~45%.", en: "Average vs HAR-C ~88%, average vs network ~65%, network vs HAR-C ~45%."}
+    lever: {it: "nessuna: pesi, alberi e scaler sono congelati e i loro hash pubblicati", en: "none: weights, trees and scalers are frozen and their hashes published"}
+    threshold: {it: "rapporto ≤ 0.95 contro HAR-C e ≤ 0.97 contro la rete, p ≤ 0.05 in ordine fisso", en: "ratio ≤ 0.95 vs HAR-C and ≤ 0.97 vs the network, p ≤ 0.05 in a fixed order"}
+    split: forward
+    verdict: null
+    consequence: {it: "Una sola lettura, dopo il 23 ottobre 2027. Se la media non passa, il claim pubblicato si riscrive.",
+                  en: "A single reading, after 23 October 2027. If the average does not pass, the published claim is rewritten."}
+    teoria: "12.2"
+    data_state: riproducibile
+
   # ─────────────────────── short-vol arm ───────────────────────
   - id: gate-v1-shortvol
     name: {it: "Gate v1 — la regola di ingresso monetizza il premio di rischio?",

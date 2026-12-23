@@ -1,0 +1,38 @@
+{
+  "verdict": "FROZEN",
+  "versions": {
+    "python": "3.12.10",
+    "torch": "2.5.1+cu121",
+    "sklearn": "1.8.0",
+    "numpy": "2.4.3",
+    "pandas": "3.0.2"
+  },
+  "files": {
+    "g2_trees.joblib": "5312d5f27e975013cd5a9f5145a6414865ff602954ef13da6c590e081a832bc9",
+    "layout.json": "4550c343c78995facd61c81c46b088241cc9c069720a91e524fdf64b3fc9f974",
+    "network/best_model.pt": "a85d51b835f7ba7393bb2111de5de02bdc1450f4c02008f5db95fd40ad8d60bb",
+    "network/best_model_0.pt": "a85d51b835f7ba7393bb2111de5de02bdc1450f4c02008f5db95fd40ad8d60bb",
+    "network/best_model_1.pt": "29cf7abde89b4216c404ceb870fbc31332467508117897b5fee0df69dc4dd0e1",
+    "network/best_model_10.pt": "fd50aed4ce03d44c48e5e6f6af4250c04d33da2510b0b4674e332e96a225ad94",
+    "network/best_model_11.pt": "315f0fb3e75c077003abc934044d8a950b0ba9d04f86e640633208cb3e74b84b",
+    "network/best_model_12.pt": "7bd38365858b9251273a5a9ecaed653a0bf2fde95171a96e77445d43a2d9c2bd",
+    "network/best_model_13.pt": "920b5c6121a1bffd7f1c4dbd7f790685a5da01f08f75a012794f96a7964ca2bc",
+    "network/best_model_14.pt": "389a29980a64cd2cb72f5839fb95fbf7e2069490578d6f031a978cdc16c5a30f",
+    "network/best_model_15.pt": "0bc11bf0687c64a3ebd11dbbb6df381789660e886d590bcabede1d0097cbd869",
+    "network/best_model_16.pt": "9301747f87ec69a6dc5e7491817a65acbe0f755a6856cf7d05cea381d526527f",
+    "network/best_model_17.pt": "ea76a4580b51c8642727745caff69a3dffa1be1a7e829a8b48f4f10f07dff1d7",
+    "network/best_model_18.pt": "c8774d458f0f3d673fc5cbbc5847f12184875a5d8bcbc1fa6497eba24959e25f",
+    "network/best_model_19.pt": "981144d101adf0a9dec057946cec51954e481066323afb3e2da3f244c83a8390",
+    "network/best_model_2.pt": "c96c29e4cbd047c1e030505e56934faa8ee091b0294afeb14b7d1ef2c79f38ff",
+    "network/best_model_3.pt": "eb9c8f927e973c2c5d8f0aae3c3541c28899b68bb2fb76362eb073e316bec1d5",
+    "network/best_model_4.pt": "e26ed5bb352c093487735d419e863565949cc6ac6423ed961d8672c2f45fc7af",
+    "network/best_model_5.pt": "95fce1d2c2ce5d59bfebf450d0f09fde7cf67c5b348083133a1c775a74cdc7da",
+    "network/best_model_6.pt": "c81be12334d26ca46210d8896770ece119ee8e1b428ebe3f0206637c0bdaa78c",
+    "network/best_model_7.pt": "ea657132a1f2a99e2b03fdcb489d9ed426d2d35f7dc98ae2e09ed43b83bc4274",
+    "network/best_model_8.pt": "8e7d146133e65e3978569007b269c73cf38a695da94daedfe0ece73e08f8d77f",
+    "network/best_model_9.pt": "80b656e5d622b726a094153f5f17dd6b373bfb181e8883ae678155a2673e6fc7",
+    "network/config.json": "e2ba877e3ad51efa1c57c5f057b8a5b44fc62895dfba7974e25e89ca5c76cf31",
+    "network/pipeline_state.pkl": "42df386db198aed656292a84c7cbc599eaaae78cc080bd8797f2d84dbc7166c9",
+    "reference.parquet": "f68437a67e8f5e99425422412de03338b9f35056bd8295e667f86f465b54a1d3"
+  }
+}

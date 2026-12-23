@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-23T00:52:30Z">
+<meta property="article:modified_time" content="2026-12-23T01:05:30Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-23 00:52 UTC · commit 7f01c08
+  <p class="stamp">build 2026-12-23 01:05 UTC · commit e1562d5
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -236,7 +236,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 34 esperimenti registrati — 34 chiusi e 0 ancora
+<p>Su 35 esperimenti registrati — 34 chiusi e 1 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -525,7 +525,14 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
 <p>Questi esperimenti hanno soglia e campione minimo scritti e committati <b>prima</b> di
 girare. Finché il campione non è pieno non compare nessuna quantità decisionale: un numero
 visto in anticipo non si può non-vedere.</p>
-<p class="none">Nessun gate pre-registrato è aperto a questa build.</p>
+
+<div class="exp open">
+  <h3>CONF1 — il risultato regge su dati mai visti?</h3>
+  <p class="meta">Linea volatilità 1h · esiste un segnale? · pre-reg 2026-12-23 · split forward
+  · <span class="verdict open">APERTO</span> · dettaglio in THEORY.it.md §12.2</p>
+  <dl><dt>Domanda</dt><dd>Con i pesi congelati oggi, la media rete-alberi batte ancora l&#x27;HAR-C giornaliero, e la rete da sola, su dati dal 22 ottobre 2026 in poi, mai letti?</dd><dt>Prior dichiarato</dt><dd>Media contro HAR-C ~88%, media contro rete ~65%, rete contro HAR-C ~45%.</dd><dt>Leva</dt><dd>nessuna: pesi, alberi e scaler sono congelati e i loro hash pubblicati</dd><dt>Soglia</dt><dd>rapporto ≤ 0.95 contro HAR-C e ≤ 0.97 contro la rete, p ≤ 0.05 in ordine fisso</dd><dt>Conseguenza</dt><dd>Una sola lettura, dopo il 23 ottobre 2027. Se la media non passa, il claim pubblicato si riscrive.</dd></dl>
+  <p class="none">Nessun numero: il gate è aperto. Mostrarne uno prima che il campione sia pieno brucerebbe la pre-registrazione — l'assenza qui è il punto, non una mancanza.</p>
+</div>
 
 <h2>Assunzioni e limiti, dichiarati</h2>
 <ul>
