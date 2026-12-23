@@ -551,6 +551,30 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: win1
+    name: {it: "WIN1 — far finire la finestra sull'ultima barra nota aiuta la rete?",
+           en: "WIN1 — does ending the window on the last known bar help the network?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-22, closed: 2026-12-23}
+    question: {it: "La finestra di training si ferma un'ora prima del necessario. Usare anche quell'ora, già nota, migliora la previsione?",
+               en: "The training window stops one hour earlier than it needs to. Does using that hour, already known, improve the forecast?"}
+    prior: {it: "Val ~65%, PASS ~40%.", en: "Val ~65%, PASS ~40%."}
+    lever: {it: "finestra spostata di una barra, 20 semi appaiati", en: "window shifted by one bar, 20 paired seeds"}
+    threshold: {it: "val: rapporto ≤ 0.99, altrimenti il test non si legge", en: "val: ratio ≤ 0.99, otherwise the test is not read"}
+    split: val
+    verdict: FAIL
+    numbers:
+      source: results/vols/win1_val.json
+      keys:
+        - {label: {it: "finestra allineata contro attuale", en: "aligned vs current window"}, path: main.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: main.p_one_sided}
+    consequence: {it: "Vantaggio non dimostrato: la finestra resta com'è. Un guadagno fino a circa il 2% non è escluso.",
+                  en: "Advantage not shown: the window stays as it is. A gain of up to about 2% is not ruled out."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   # ─────────────────────── short-vol arm ───────────────────────
   - id: gate-v1-shortvol
     name: {it: "Gate v1 — la regola di ingresso monetizza il premio di rischio?",
