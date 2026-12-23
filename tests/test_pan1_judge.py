@@ -107,3 +107,13 @@ def test_the_test_split_needs_an_advanced_val(tmp_path, monkeypatch):
     (tmp_path / "pan1_val.json").write_text('{"advanced": []}')
     with pytest.raises(SystemExit):
         P.judge("test")
+
+
+# A row is on the floor only when the daily fit gives nothing above the smallest variance of its window.
+def test_floor_is_the_window_minimum_seen_by_the_daily_fit():
+    i = pd.date_range("2020-01-01", periods=24 * 60, freq="h")
+    y = np.random.default_rng(0).normal(size=len(i))
+    y[1000] = -9.0
+    f = P.har_floor(pd.DataFrame({"y": y}, index=i), i[900:1100])
+    seen = i[900:1100].floor("D") - pd.Timedelta(hours=P.F3.EMBARGO_H) >= i[1000]
+    assert (f[seen] == -9.0).all() and (f[~seen] > -9.0).all() and seen.any() and (~seen).any()

@@ -11,7 +11,9 @@
 import argparse
 import importlib.util
 import json
+import os
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
@@ -31,6 +33,7 @@ RESERVED = pd.Timestamp("2026-10-22", tz="UTC")
 TRAIN_END = pd.Timestamp("2025-01-23 20:00")                            # last training label of the published split
 SPLITS = {"val": ("2025-01-26", "2025-10-08"), "test": ("2025-10-21 02:00", "2026-10-20 12:00")}
 CRASH = ("2025-10-08", "2025-10-21 02:00")                              # in no split, reported off gate
+BTC_READ_TO = pd.Timestamp("2026-07-18 07:00")                          # last label of BTC's published test split
 WARMUP_D, WINDOW, PATIENCE = 180, C1.WINDOW, 100
 SCREEN = {"A1": 0.97, "A2": 0.98, "A3": 0.98}
 MATERIAL = {"A1": 0.95, "A2": 0.97, "A3": 0.97}
@@ -47,7 +50,6 @@ def report(stage: str) -> Path:
 # ---- data -----------------------------------------------------------------------------------------
 
 def pages(url: str, sym: str, key, extra: dict) -> list:
-    import time                                                         # noqa: PLC0415
     import requests                                                     # noqa: PLC0415
     rows, t, end = [], int(pd.Timestamp("2019-01-01", tz="UTC").timestamp() * 1000), int(RESERVED.timestamp() * 1000) - 1
     while t <= end:
@@ -110,6 +112,16 @@ def inputs(raw: pd.DataFrame, funding: pd.DataFrame, lay: dict) -> dict:
     return {"x": x, "v": v, "har": har, "whole": whole, "center": center, "scale": scale, "level_cols": list(level.columns)}
 
 
+# Log of the floor under the daily WLS forecast: the smallest variance in its estimation window. A
+# forecast sitting on it is a failed fit, not a forecast (26 hours of DOGE in February 2021).
+def har_floor(har: pd.DataFrame, idx: pd.DatetimeIndex) -> pd.Series:
+    ts, y, out = har.index, har["y"].values, []
+    for day, g in pd.Series(0, index=idx).groupby(idx.floor("D")):
+        end = day - pd.Timedelta(hours=F3.EMBARGO_H)
+        out.append(pd.Series(y[ts.searchsorted(end - pd.Timedelta(days=F3.WINDOW_D), "right"):ts.searchsorted(end, "right")].min(), g.index))
+    return pd.concat(out)
+
+
 def prepare_one(sym: str) -> str:
     lay = json.loads((C1.FROZEN / "layout.json").read_text(encoding="utf-8"))
     raw = C1.read_candles(HOME / f"{sym}_candles.parquet")
@@ -120,10 +132,11 @@ def prepare_one(sym: str) -> str:
     med = x.loc[t <= TRAIN_END, p["level_cols"]].median()
     out = x.astype(np.float32).assign(y=p["har"].loc[t, "y"], wls=F3.refit_har(p["har"], t)["wls"],
                                       wls_lag=F3.refit_har(C1.lagged(p["har"]), t)["wls"])
+    out["on_floor"] = out["wls_lag"] <= har_floor(C1.lagged(p["har"]), t) + 1e-9
     out.to_parquet(HOME / f"{sym}_inputs.parquet")
     p["v"][p["v"].index >= pd.Timestamp(SPLITS["val"][0]) - pd.Timedelta(hours=WINDOW + 1)].to_parquet(HOME / f"{sym}_window.parquet")
     (HOME / f"{sym}_scale.json").write_text(json.dumps({"center": p["center"], "scale": p["scale"], "median": med.to_dict()}), encoding="utf-8")
-    return f"{len(t)} labels from {t[0]}, center {p['center']:.3f}, scale {p['scale']:.3f}"
+    return f"{len(t)} labels from {t[0]}, {int(out['on_floor'].sum())} on the floor, center {p['center']:.3f}, scale {p['scale']:.3f}"
 
 
 def prepare() -> dict:
@@ -195,7 +208,7 @@ def market(data: dict) -> pd.DataFrame:
 
 
 def input_cols(d: pd.DataFrame) -> list:
-    return [c for c in d.columns if c not in ("y", "wls", "wls_lag")]
+    return [c for c in d.columns if c not in ("y", "wls", "wls_lag", "on_floor")]
 
 
 # Training rows end REALIZED_H before the last training label, so no target reaches the output period.
@@ -210,11 +223,13 @@ def fit_task(task: str) -> tuple[dict, int, int]:
     X, r, t, outs = [], [], [], {}
     for s, d in data.items():
         full = lambda u: np.column_stack([d.loc[u, input_cols(d)].values, *([mk.loc[u].values] if mk is not None else [])])  # noqa: B023,E731
-        u = train_index(d.index)
+        u = train_index(d.index[~d["on_floor"].values])                  # amendment 1: same rows for every model
         X.append(full(u)), r.append(np.exp(d.loc[u, "y"] - d.loc[u, "wls_lag"]).values), t.append(u.values)
         outs[s] = full(eval_index(d.index))
     X, r, t = np.concatenate(X), np.concatenate(r), pd.DatetimeIndex(np.concatenate(t))
+    a = time.monotonic()
     p, n = trees(X, r, t, outs)
+    print(f"{task}: {len(r)} rows, {n} trees, {time.monotonic() - a:.0f} s", file=sys.stderr, flush=True)
     return p, n, len(r)
 
 
@@ -225,7 +240,8 @@ def fit() -> dict:
         raise SystemExit("the BTC control did not pass")
     lay = json.loads((C1.FROZEN / "layout.json").read_text(encoding="utf-8"))
     names, done = (BTC, *COINS), {}
-    for tasks, procs in ((names, 4), (("pool", "pool_mkt"), 2)):         # the caller sets OMP_NUM_THREADS
+    for tasks, procs in ((names, 4), (("pool", "pool_mkt"), 2)):
+        os.environ["OMP_NUM_THREADS"] = str(max(1, (os.cpu_count() or 4) // procs))   # read by the children at start
         with ProcessPoolExecutor(procs) as ex:
             done |= dict(zip(tasks, ex.map(fit_task, tasks)))
     g2, nets, frames = joblib.load(C1.FROZEN / "g2_trees.joblib"), network_members(), {}
@@ -242,7 +258,7 @@ def fit() -> dict:
             f = f.join(pd.DataFrame(p.T + base[:, None], index=f.index, columns=[f"{k}_{i}" for i in range(len(p))]))
         frames[s] = f
     pd.concat(frames, names=["coin", "t"]).to_parquet(HOME / "forecasts.parquet")
-    return {"verdict": "FITTED", "trees": {k: v[1] for k, v in done.items()}, "rows": {k: v[2] for k, v in done.items()}}
+    return {"verdict": "FITTED", "sha256": C1.sha(HOME / "forecasts.parquet"), "trees": {k: v[1] for k, v in done.items()}, "rows": {k: v[2] for k, v in done.items()}}
 
 
 # BTC through this code against the reference frozen by CONF1, built from the training dataset itself.
@@ -313,6 +329,8 @@ def common(fr: dict, span: tuple) -> pd.DatetimeIndex:
 
 
 def read(split: str, wanted) -> dict:
+    if C1.sha(HOME / "forecasts.parquet") != json.loads(report("fit").read_text(encoding="utf-8"))["sha256"]:
+        raise SystemExit("the forecasts are not the ones written by fit")
     x = pd.read_parquet(HOME / "forecasts.parquet")
     every = {s: x.loc[s] for s in (BTC, *COINS)}
     fr = {s: every[s] for s in COINS}
@@ -329,8 +347,12 @@ def read(split: str, wanted) -> dict:
     res["off_gate"] = {"btc": {f"{a}/{b}": compare({BTC: every[BTC]}, a, b, tb) for a, b in (("pool", "own"), ("pool_mkt", "own"))},
                        "against_wls": {k: compare(fr, k, "wls", t) for k in ("zero_nn", "zero_g2", "own", "pool", "pool_mkt")}}
     if split == "val":
-        u = common(fr, CRASH)
-        res["off_gate"]["crash_days"] = {k: float(panel_loss(fr, k, u).mean()) for k in ("wls", "zero", "own", "pool", "pool_mkt")}
+        u = t0 = pd.date_range(*CRASH, freq="h", inclusive="left")
+        for f in fr.values():
+            u = u.intersection(f.index)
+        res["off_gate"]["crash_days"] = {"n": len(u), "of": len(t0)} | {k: float(panel_loss(fr, k, u).mean()) for k in ("wls", "zero", "own", "pool", "pool_mkt")}
+    if split == "test" and "A1" in wanted:                              # after the last BTC label used to choose the average
+        res["off_gate"]["A1_after_btc_test"] = compare(fr, *PAIRS["A1"], t[t > BTC_READ_TO])
     return res
 
 
