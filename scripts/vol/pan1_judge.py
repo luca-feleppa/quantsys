@@ -290,15 +290,15 @@ def point(f: pd.DataFrame, k: str) -> np.ndarray:
     return f[m].mean(axis=1).values if m else f[k].values
 
 
-# Hour-by-hour QLIKE of forecast k averaged over the coins; `drop` leaves one seed out.
+# Hour-by-hour QLIKE of forecast k averaged over the coins present; `drop` leaves one seed out.
 def panel_loss(fr: dict, k: str, t, drop: int | None = None) -> np.ndarray:
     out = []
     for f in fr.values():
-        f = f.loc[t]
+        f = f.reindex(t)
         m = member_cols(f, k)
         p = f[[c for i, c in enumerate(m) if i != drop]].mean(axis=1).values if m else f[k].values
         out.append(F3.qlike_series(np.exp(f["y"].values), np.exp(p)))
-    return np.mean(out, axis=0)
+    return np.nanmean(out, axis=0)
 
 
 def seed_var(fr: dict, k: str, t) -> float:
