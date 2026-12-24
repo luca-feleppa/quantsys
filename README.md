@@ -20,7 +20,7 @@ This project asks two questions about Bitcoin. First: can a neural network forec
 
 | | |
 |---|---|
-| ✅ **Works** | Forecasting **how large** the next 30 hours of BTC moves will be. The network beats the strongest econometric baseline tested — **HAR-C refitted every day** — by **21.0%** in QLIKE on the out-of-sample test split (n = 6,486) and by 18.8% on val: mean of four independent trainings, from 18.8% to 24.5% on test. The result is about BTC: applied to ten other coins, the weights trained on BTC do not beat HAR-C (gate PAN1). |
+| ✅ **Works** | Forecasting **how large** the next 30 hours of BTC moves will be. The network beats the strongest econometric baseline tested — **HAR-C refitted every day** — by **21.0%** in QLIKE on the out-of-sample test split (n = 6,486) and by 18.8% on val: mean of four independent trainings, from 18.8% to 24.5% on test. The result is about BTC: applied to ten other coins, the weights trained on BTC do not beat HAR-C (gate PAN1). It is also about 2024-26 only: over 2022-2024 a tree model on the same data is not shown to beat HAR-C (0.950, p 0.15; gate WF22), and the network was not judged there. |
 | ❌ **Does not work** | Turning that forecast into money by **selling volatility**. Two pre-registered gates on a Deribit-testnet forward test: v1 **FAIL 0/3**, v2 delta-hedged **FAIL 2/3** — the variance premium is real, the rules tested do not monetize it. |
 | ⬜ **Never worked** | Predicting **direction**. No out-of-sample alpha at any timeframe tested; the code stays alive as a documented **negative control**. |
 

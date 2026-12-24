@@ -997,6 +997,33 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: wf22
+    name: {it: "WF22 — la ricetta ad alberi regge sul 2022-2024?",
+           en: "WF22 — does the tree recipe hold over 2022-2024?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-24, closed: 2026-12-24}
+    question: {it: "In walk-forward su BTC, anni 2022-2024, gli alberi battono l'HAR-C giornaliero? E battono l'HAR-C quando entrambi vedono la volatilità implicita?",
+               en: "In walk-forward on BTC, years 2022-2024, do the trees beat the daily HAR-C? And do they beat HAR-C when both see implied volatility?"}
+    prior: {it: "Alberi contro HAR-C 50%, HAR-C a 5 minuti 60%, con implicita 40%.", en: "Trees vs HAR-C 50%, 5-minute HAR-C 60%, with implied volatility 40%."}
+    lever: {it: "nessuna per il verdetto; dieci estensioni degli alberi in una famiglia a parte", en: "none for the verdict; ten extensions of the trees in a separate family"}
+    threshold: {it: "rapporto ≤ 0.95 (≤ 0.97 per l'HAR-C a 5 minuti), significativo con Holm su 3, una lettura", en: "ratio ≤ 0.95 (≤ 0.97 for the 5-minute HAR-C), significant with Holm over 3, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/wf22_btc_read.json
+      keys:
+        - {label: {it: "alberi contro HAR-C", en: "trees vs HAR-C"}, path: A.A1.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: A.A1.p_one_sided}
+        - {label: {it: "alberi contro HAR-C, entrambi con implicita", en: "trees vs HAR-C, both with implied volatility"}, path: A.A3.ratio}
+        - {label: {it: "implicita aggiunta agli alberi", en: "implied volatility added to the trees"}, path: B.B2.ratio}
+        - {label: {it: "media con Chronos-3-Synth", en: "average with Chronos-3-Synth"}, path: B.B8.ratio}
+    consequence: {it: "**Vantaggio non dimostrato** sul 2022-2024: il claim vale per il 2024-26. Fra le dieci estensioni passano su BTC l'implicita, la media con Chronos e tutti gli ingressi insieme; le prime due attendono la replica su ETH.",
+                  en: "**Advantage not shown** over 2022-2024: the claim holds for 2024-26. Of the ten extensions, implied volatility, the average with Chronos and all inputs together pass on BTC; the first two await replication on ETH."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: optcost
     name: {it: "OPTCOST — chi quota opzioni BTC guadagna, e quanto paga davvero un taker?",
            en: "OPTCOST — do option market makers earn, and what do takers really pay?"}

@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — WF22: sul 2022-2024 il vantaggio degli alberi non è dimostrato
+
+Tredici ipotesi, una lettura su BTC. Alberi contro HAR-C 0.950 (p 0.15); con la volatilità implicita data a entrambi 1.049. Migliorano gli alberi l'implicita (0.934), la media con Chronos (0.917) e tutti gli ingressi insieme (0.901); replica su ETH in corso per i primi due. Il claim resta limitato al 2024-26. Nuovo `scripts/vol/wf22_floor.py`.
+
+---
+
 ## 2026-12-24 — CROSS22: vantaggio non dimostrato sui cambi contro BTC
 
 Una lettura, otto coppie, 2022-2024: modello ad alberi comune contro HAR-C giornaliero 0.974, p 0.058 (soglie 0.95 e 0.05). Il claim resta limitato a BTC in dollari.

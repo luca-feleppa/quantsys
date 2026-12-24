@@ -5,31 +5,29 @@
 
 ---
 
-## ⏯️ Lavoro sospeso — 2026-12-24, ore 01:40 (PC spento a metà di WF22) · Work paused — 2026-12-24, 01:40 (PC shut down halfway through WF22)
+## ⏯️ In corso — 2026-12-24: WF22 letto su BTC, replica su ETH aperta · In progress — 2026-12-24: WF22 read on BTC, ETH replication open
 
-🇮🇹 **Dove siamo.** WF22 è pre-registrato (`27bb2a1`), **nessuna perdita è stata calcolata o letta**. Il calcolo su BTC è stato interrotto dopo pochi minuti: non ha lasciato file e si rifà da capo. Tutti gli ingressi di BTC sono pronti e verificati. Nella notte sono stati chiusi CROSS22 (non dimostrato, 0.974) e l'errata sul test di significatività (TAB1 non regge, il claim sì).
+🇮🇹 **Dove siamo.** WF22 è stato letto una volta su BTC (2022-2024). **Gli alberi non battono in modo dimostrato l'HAR-C** (0.950, p 0.15) e, a parità di volatilità implicita, nemmeno l'HAR-C che la vede (1.049). Migliorano gli alberi l'implicita (B2, 0.934), la media con Chronos (B8, 0.917) e tutti gli ingressi insieme (B9, 0.901). Il claim resta limitato al 2024-26. Numeri e limiti nella sezione WF22.
 
 **Da fare, in ordine.** Dalla root, con `PYTHONUTF8=1`.
-1. `python scripts/vol/wf22_judge.py fit --coin btc`: 12 bracci di alberi, 128 riaddestramenti, 4 processi; durata non misurata. Da lanciare in background con il log su file. Scrive tutto solo alla fine: se si interrompe, si ricomincia.
-2. `python scripts/vol/wf22_floor.py count --coin btc`, poi `python scripts/vol/wf22_judge.py read --coin btc`: **una sola volta**, senza toccare ipotesi, soglie o previsioni; infine `wf22_floor.py apply --coin btc` (emendamento 1).
-3. In parallelo `python scripts/vol/wf22_options.py download --coin ETH` (riprende da 228 scadenze, ~90 minuti di rete), poi `estimate` e `validate` con `--coin ETH`. Serve solo se passa un'ipotesi con l'implicita (A3, B2).
-4. Se qualcosa passa su BTC: `fit` e `read` con `--coin eth`, una lettura.
-5. Chiusura: `STATUS.md`, `THEORY` §12, `CHANGELOG`, `DECISIONS`, `docs/experiments.yaml`, poi `python scripts/site/build_site.py`. Se passa A2 il claim si ricalcola contro l'HAR-C a 5 minuti.
-6. Ricerca, dopo WF22: (a) NULL2, candele simulate senza segnale nella pipeline vera (bozza non rivista e non committata in `scripts/research/null2_pipeline.py`, con una piccola modifica a `null1_size.py`); (b) numero di trasformate coseno per lunghezza del campione; (c) anni di storia necessari agli alberi; (d) dati mai letti su cui provare l'effetto fine settimana visto in CROSS22, mai sul 2022-2026 già letto.
+1. `python scripts/vol/wf22_options.py download --coin ETH` fino alla fine (riprende da solo), poi `estimate --coin ETH`. `validate` esiste solo per BTC: per ETH non c'è un'implicita di confronto su disco.
+2. Contare la copertura di `iv_30h` di ETH nel 2022-2024 (emendamento 2: almeno 90%), poi `python scripts/vol/wf22_judge.py fit --coin eth` (~15 minuti con 4 processi).
+3. `wf22_floor.py count --coin eth`, `wf22_judge.py read --coin eth` **una sola volta**, `wf22_floor.py apply --coin eth`. Nella lettura contano solo B2 e B8: gli altri numeri stampati fuori gate non sono una replica.
+4. Chiusura: `STATUS.md`, `THEORY` §12, `CHANGELOG`, `DECISIONS`, `docs/experiments.yaml`, poi `python scripts/site/build_site.py`.
+5. Ricerca avviata in parallelo: NULL2 (`scripts/research/null2_pipeline.py`), numero di trasformate coseno e anni di storia (`null3_design.py`), effetto fine settimana su dati mai letti. Nessuna delle tre può leggere un campione reale senza pre-registrazione.
 
-**Dove sono le cose.** Dati in `data/wf22` (fuori da git), appunti di ricerca e contratto in `data/wf22/notes`. I due modelli preaddestrati non vanno rifatti: le previsioni sono già su disco; per ricreare l'ambiente c'è `data/wf22/pretrained/requirements-fm.txt`.
+**Dove sono le cose.** Dati in `data/wf22` (fuori da git), appunti di ricerca in `data/wf22/notes`. I due modelli preaddestrati non vanno rifatti: le previsioni sono su disco; per ricreare l'ambiente c'è `data/wf22/pretrained/requirements-fm.txt`.
 
-**EN** **Where we are.** WF22 is pre-registered (`27bb2a1`), **no loss has been computed or read**. The BTC run was stopped after a few minutes: it left no file and starts over. All BTC inputs are ready and checked. During the night CROSS22 was closed (not shown, 0.974) and so was the errata on the significance test (TAB1 does not hold, the claim does).
+**EN** **Where we are.** WF22 was read once on BTC (2022-2024). **The trees are not shown to beat HAR-C** (0.950, p 0.15) nor, given the same implied volatility, the HAR-C that sees it (1.049). The trees are improved by implied volatility (B2, 0.934), the average with Chronos (B8, 0.917) and all inputs together (B9, 0.901). The claim stays limited to 2024-26. Numbers and limits in the WF22 section.
 
 **To do, in order.** From the root, with `PYTHONUTF8=1`.
-1. `python scripts/vol/wf22_judge.py fit --coin btc`: 12 tree arms, 128 refits, 4 processes; duration not measured. Run it in the background with a log file. It writes everything only at the end: if interrupted, it starts over.
-2. `python scripts/vol/wf22_floor.py count --coin btc`, then `python scripts/vol/wf22_judge.py read --coin btc`: **once only**, without touching hypotheses, thresholds or forecasts; last, `wf22_floor.py apply --coin btc` (amendment 1).
-3. Meanwhile `python scripts/vol/wf22_options.py download --coin ETH` (resumes from 228 expiries, ~90 minutes of network), then `estimate` and `validate` with `--coin ETH`. Needed only if a hypothesis with implied volatility passes (A3, B2).
-4. If anything passes on BTC: `fit` and `read` with `--coin eth`, one reading.
-5. Closing: `STATUS.md`, `THEORY` §12, `CHANGELOG`, `DECISIONS`, `docs/experiments.yaml`, then `python scripts/site/build_site.py`. If A2 passes, the claim is recomputed against the 5-minute HAR-C.
-6. Research, after WF22: (a) NULL2, simulated candles without signal through the real pipeline (draft, not reviewed nor committed, in `scripts/research/null2_pipeline.py`, with a small change to `null1_size.py`); (b) number of cosine transforms by sample length; (c) years of history the trees need; (d) data never read on which to test the weekend effect seen in CROSS22, never on 2022-2026, already read.
+1. `python scripts/vol/wf22_options.py download --coin ETH` to the end (it resumes by itself), then `estimate --coin ETH`. `validate` exists for BTC only: there is no implied volatility on disk to compare ETH with.
+2. Count the coverage of ETH's `iv_30h` in 2022-2024 (amendment 2: at least 90%), then `python scripts/vol/wf22_judge.py fit --coin eth` (~15 minutes with 4 processes).
+3. `wf22_floor.py count --coin eth`, `wf22_judge.py read --coin eth` **once only**, `wf22_floor.py apply --coin eth`. Only B2 and B8 count in that reading: the other numbers printed off gate are not a replication.
+4. Closing: `STATUS.md`, `THEORY` §12, `CHANGELOG`, `DECISIONS`, `docs/experiments.yaml`, then `python scripts/site/build_site.py`.
+5. Research started in parallel: NULL2 (`scripts/research/null2_pipeline.py`), number of cosine transforms and years of history (`null3_design.py`), the weekend effect on data never read. None of the three may read a real sample without a pre-registration.
 
-**Where things are.** Data in `data/wf22` (outside git), research notes and contract in `data/wf22/notes`. The two pretrained models need no rerun: their forecasts are on disk; `data/wf22/pretrained/requirements-fm.txt` rebuilds the environment.
+**Where things are.** Data in `data/wf22` (outside git), research notes in `data/wf22/notes`. The two pretrained models need no rerun: their forecasts are on disk; `data/wf22/pretrained/requirements-fm.txt` rebuilds the environment.
 
 ---
 
@@ -75,7 +73,7 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — WF22: la ricetta e le sue estensioni in walk-forward sul 2022-2024 · 2026-12-24 · PRE-REGISTRATION · **APERTO, non letto / OPEN, not read**
+## 🎯 PRE-REGISTRAZIONE GATE — WF22: la ricetta e le sue estensioni in walk-forward sul 2022-2024 · 2026-12-24 · PRE-REGISTRATION · **LETTO su BTC: famiglia A 0 su 3 (A1 0.950, p 0.15), famiglia B 3 su 10 (B2, B8, B9); replica su ETH di B2 e B8 APERTA**
 
 > Scritto PRIMA di calcolare qualunque perdita su questi modelli · Written BEFORE computing any loss of these models. Giudice/judge: `scripts/vol/wf22_judge.py`; costanti bloccate da / constants locked by `tests/test_wf22_judge.py`.
 
@@ -102,6 +100,34 @@
 🇮🇹 **Emendamento 1 (24/12, prima della fine del calcolo e di qualunque lettura).** Una revisione indipendente non ha trovato lookahead, ma un controllo mancante. L'HAR-C giornaliero non scende mai sotto la varianza minima della sua finestra di stima: nelle ore in cui sta su quel pavimento la sua perdita può esplodere, e nel denominatore di A3 bastano 26 ore su 26 mila per un PASS falso (visto su dati inventati). **Regola:** prima di leggere si contano le ore giudicate in cui `wls`, `wls5` o `wls_iv` stanno sul pavimento, senza calcolare perdite. Zero ore: niente cambia. Fino allo 0.1% delle ore dell'ipotesi: un PASS deve valere anche senza quelle ore, e in Holm entra il p più grande dei due. Oltre: nessuna conclusione per quell'ipotesi (p = 1), e la correzione non si riduce. L'emendamento può solo togliere un PASS; ipotesi, soglie, previsioni e giudice non cambiano. Codice: `scripts/vol/wf22_floor.py`, `count` prima della lettura e `apply` dopo. **Dichiarati anche:** `wcal` e `iv_only`, stampati fuori gate, non erano fra le baseline elencate e sono esplorativi; sull'etichetta a 5 minuti si cita solo il rapporto, perché il suo t usa il test troppo permissivo; il numero di alberi è scelto con un seme solo e il jackknife non ne vede il rumore; gli indicatori di disponibilità non tolgono la deriva lenta dei livelli (correlazione di rango con il tempo 0.5-0.6 per implicita, open interest e varianza mensile a 5 minuti), quindi un PASS di B1, B2 o B4 può contenerne una parte.
 
 **EN** **Amendment 1 (12-24, before the run ended and before any reading).** An independent review found no lookahead, but one missing control. The daily HAR-C never goes below the smallest variance of its estimation window: in the hours it sits on that floor its loss can explode, and in the denominator of A3 26 hours out of 26 thousand are enough for a false PASS (seen on invented data). **Rule:** before reading, the judged hours in which `wls`, `wls5` or `wls_iv` sit on the floor are counted, with no loss computed. Zero hours: nothing changes. Up to 0.1% of the hypothesis' hours: a PASS must also hold without those hours, and the larger of the two p-values enters Holm. More: no conclusion for that hypothesis (p = 1), and the correction does not shrink. The amendment can only withdraw a PASS; hypotheses, thresholds, forecasts and judge do not change. Code: `scripts/vol/wf22_floor.py`, `count` before the reading and `apply` after. **Also stated:** `wcal` and `iv_only`, printed off gate, were not among the listed baselines and are exploratory; on the 5-minute label only the ratio is quoted, because its t uses the too permissive test; the number of trees is chosen with one seed and the jackknife does not see that noise; the availability flags do not remove the slow drift of levels (rank correlation with time 0.5-0.6 for implied volatility, open interest and monthly 5-minute variance), so a PASS of B1, B2 or B4 may contain part of it.
+
+🇮🇹 **Esito su BTC (24/12, una lettura, controllo superato: HAR-C 0.412 contro la varianza dell'ultimo giorno).** Ore sul pavimento: 1 su 26.148, solo per `wls_iv`; l'emendamento 1 non cambia nessun esito.
+
+| | Confronto | Rapporto | p | Esito |
+|---|---|---|---|---|
+| A1 | alberi / HAR-C | 0.950 | 0.153 | non dimostrato |
+| A2 | HAR-C a 5 minuti / HAR-C orario | 0.981 | 0.051 | non dimostrato |
+| A3 | alberi con implicita / HAR-C con implicita | 1.049 | 0.910 | non dimostrato |
+| B1 | misure a 5 minuti | 0.965 | 0.188 | non dimostrato |
+| B2 | implicita a 30 ore | 0.934 | 0.0053 | **PASS** |
+| B3 | media con HAR-C | 1.000 | 0.503 | non dimostrato |
+| B4 | open interest | 0.992 | 0.251 | non dimostrato |
+| B5 | profondità (2024) | 0.992 | 0.113 | non dimostrato |
+| B6 | calendario annunci | 0.961 | 0.147 | non dimostrato |
+| B7 | media con TabICLv2 | 1.064 | 0.948 | non dimostrato |
+| B8 | media con Chronos-3-Synth | 0.917 | 0.0003 | **PASS** |
+| B9 | tutti gli ingressi | 0.901 | 0.0004 | **PASS** |
+| B10 | parte lineare, poi alberi | 0.933 | 0.0165 | non dimostrato (Holm chiede 0.0071) |
+
+**Che cosa significa.** (1) A1: il claim resta limitato al periodo di val e test (2024-26). La rete non è stata giudicata qui; sono gli alberi a non reggere. Il 2023 è l'anno in cui perdono (0.567 contro 0.548). (2) A2: la baseline del claim resta l'HAR-C orario. (3) A3: a parità di implicita il vantaggio degli alberi non si vede, quindi può venire da informazione che il mercato delle opzioni ha già. **Fuori gate, solo descrizione:** la regressione sulla sola implicita vale 0.797 contro l'HAR-C e quella con HAR-C più implicita 0.814; nessun modello ad alberi scende sotto quest'ultima. L'HAR-C moltiplicato per l'errore medio di ogni ora della settimana vale 0.896, e gli alberi contro di lui 1.060. Chronos da solo 0.860. ⚠ Il controllo di B8 sono gli alberi, non l'HAR-C corretto per il calendario: contro quest'ultimo la media con Chronos vale 0.972, t −0.6. Sull'etichetta a 5 minuti A1 vale 0.998. Dati: `results/vols/wf22_btc_read.json`, `wf22_btc_amended.json`.
+
+🇮🇹 **Emendamento 2 (24/12, dopo la lettura di BTC e prima di costruire l'implicita di ETH).** Su ETH si leggono solo **B2 e B8**, Holm m = 2, stesse soglie. B9 non è replicabile: open interest e rapporti fra conti di ETH non esistono, e il codice pre-registrato lo escludeva già; resta quindi un PASS non replicato e non entra in un candidato. Gli alberi accettano gli ingressi mancanti, perciò la copertura delle previsioni non dice se l'implicita c'è: B2 si giudica solo se `iv_30h` di ETH esiste in almeno il 90% delle ore del 2022-2024, altrimenti p = 1 e m resta 2. La stima dell'implicita è quella fissata su BTC, senza modifiche.
+
+**EN** **Outcome on BTC (12-24, one reading, control passed: HAR-C 0.412 against the last day's variance).** Hours on the floor: 1 of 26,148, for `wls_iv` only; amendment 1 changes no outcome. Numbers in the table above: family A 0 of 3 (A1 trees / HAR-C 0.950, p 0.153; A2 5-minute HAR-C 0.981, p 0.051; A3 trees / HAR-C, both with implied volatility, 1.049, p 0.910); family B 3 of 10 (B2 implied volatility 0.934, p 0.0053; B8 average with Chronos-3-Synth 0.917, p 0.0003; B9 all inputs 0.901, p 0.0004).
+
+**What it means.** (1) A1: the claim stays limited to the val and test period (2024-26). The network was not judged here; it is the trees that do not hold. 2023 is the year they lose (0.567 against 0.548). (2) A2: the baseline of the claim stays the hourly HAR-C. (3) A3: with the same implied volatility the trees' advantage is not visible, so it may come from information the options market already has. **Off gate, description only:** the regression on implied volatility alone scores 0.797 against HAR-C, HAR-C plus implied volatility 0.814; no tree model goes below the latter. HAR-C times the mean error of each hour of the week scores 0.896, and the trees against it 1.060. Chronos alone 0.860. ⚠ The control of B8 is the trees, not the calendar-corrected HAR-C: against that one the average with Chronos scores 0.972, t −0.6. On the 5-minute label A1 is 0.998. Data: `results/vols/wf22_btc_read.json`, `wf22_btc_amended.json`.
+
+**EN** **Amendment 2 (12-24, after the BTC reading and before building ETH's implied volatility).** On ETH only **B2 and B8** are read, Holm m = 2, same thresholds. B9 cannot be replicated: ETH's open interest and account ratios do not exist, and the pre-registered code already left it out; it therefore stays an unreplicated PASS and does not enter a candidate. Trees accept missing inputs, so the coverage of the forecasts does not say whether implied volatility is there: B2 is judged only if ETH's `iv_30h` exists in at least 90% of the hours of 2022-2024, otherwise p = 1 and m stays 2. The implied volatility estimator is the one settled on BTC, unchanged.
 
 ---
 

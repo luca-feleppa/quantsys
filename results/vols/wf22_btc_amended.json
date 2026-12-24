@@ -1,0 +1,86 @@
+{
+  "A": {
+    "A1": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    },
+    "A2": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    },
+    "A3": {
+      "floor_hours": 1,
+      "judge": "NOT_SHOWN",
+      "ratio_without": 1.0538333286348613,
+      "p_without": 0.9360920813804233,
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    }
+  },
+  "B": {
+    "B1": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": true,
+      "outcome": "NOT_SHOWN"
+    },
+    "B2": {
+      "floor_hours": 0,
+      "judge": "PASS",
+      "material": true,
+      "outcome": "PASS"
+    },
+    "B3": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    },
+    "B4": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    },
+    "B5": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    },
+    "B6": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": true,
+      "outcome": "NOT_SHOWN"
+    },
+    "B7": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": false,
+      "outcome": "NOT_SHOWN"
+    },
+    "B8": {
+      "floor_hours": 0,
+      "judge": "PASS",
+      "material": true,
+      "outcome": "PASS"
+    },
+    "B9": {
+      "floor_hours": 0,
+      "judge": "PASS",
+      "material": true,
+      "outcome": "PASS"
+    },
+    "B10": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": true,
+      "outcome": "NOT_SHOWN"
+    }
+  }
+}
