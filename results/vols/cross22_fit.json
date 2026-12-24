@@ -1,0 +1,166 @@
+{
+  "verdict": "FITTED",
+  "sha256": "e974c531a731871219e2bfacefd3079945f0827543633f46b139b248eb8601e5",
+  "refits": {
+    "pool 2024-10": {
+      "trees": 89,
+      "rows": 316088,
+      "seconds": 108
+    },
+    "pool 2024-07": {
+      "trees": 62,
+      "rows": 298925,
+      "seconds": 85
+    },
+    "pool 2024-04": {
+      "trees": 72,
+      "rows": 281453,
+      "seconds": 82
+    },
+    "pool 2024-01": {
+      "trees": 64,
+      "rows": 263981,
+      "seconds": 68
+    },
+    "pool 2023-10": {
+      "trees": 176,
+      "rows": 246317,
+      "seconds": 110
+    },
+    "pool 2023-07": {
+      "trees": 19,
+      "rows": 228653,
+      "seconds": 34
+    },
+    "pool 2023-04": {
+      "trees": 64,
+      "rows": 211181,
+      "seconds": 54
+    },
+    "pool 2023-01": {
+      "trees": 110,
+      "rows": 195149,
+      "seconds": 77
+    },
+    "pool 2022-10": {
+      "trees": 103,
+      "rows": 177485,
+      "seconds": 68
+    },
+    "pool 2022-07": {
+      "trees": 72,
+      "rows": 159821,
+      "seconds": 50
+    },
+    "pool 2022-04": {
+      "trees": 32,
+      "rows": 142349,
+      "seconds": 30
+    },
+    "pool 2022-01": {
+      "trees": 29,
+      "rows": 125069,
+      "seconds": 25
+    },
+    "EURUSDT 2022-07": {
+      "trees": 19,
+      "rows": 15259,
+      "seconds": 3
+    },
+    "EURUSDT 2022-10": {
+      "trees": 9,
+      "rows": 17467,
+      "seconds": 3
+    },
+    "EURUSDT 2023-01": {
+      "trees": 12,
+      "rows": 19675,
+      "seconds": 3
+    },
+    "EURUSDT 2023-04": {
+      "trees": 12,
+      "rows": 21679,
+      "seconds": 4
+    },
+    "EURUSDT 2023-07": {
+      "trees": 31,
+      "rows": 23863,
+      "seconds": 8
+    },
+    "EURUSDT 2023-10": {
+      "trees": 43,
+      "rows": 26071,
+      "seconds": 11
+    },
+    "EURUSDT 2024-01": {
+      "trees": 53,
+      "rows": 28279,
+      "seconds": 9
+    },
+    "EURUSDT 2024-04": {
+      "trees": 23,
+      "rows": 30463,
+      "seconds": 7
+    },
+    "EURUSDT 2024-07": {
+      "trees": 20,
+      "rows": 32647,
+      "seconds": 7
+    },
+    "EURUSDT 2024-10": {
+      "trees": 19,
+      "rows": 34855,
+      "seconds": 7
+    },
+    "PAXGUSDT 2022-07": {
+      "trees": 326,
+      "rows": 10463,
+      "seconds": 26
+    },
+    "PAXGUSDT 2022-10": {
+      "trees": 1,
+      "rows": 12671,
+      "seconds": 2
+    },
+    "PAXGUSDT 2023-01": {
+      "trees": 120,
+      "rows": 14879,
+      "seconds": 11
+    },
+    "PAXGUSDT 2023-04": {
+      "trees": 29,
+      "rows": 16883,
+      "seconds": 4
+    },
+    "PAXGUSDT 2023-07": {
+      "trees": 61,
+      "rows": 19067,
+      "seconds": 8
+    },
+    "PAXGUSDT 2023-10": {
+      "trees": 45,
+      "rows": 21275,
+      "seconds": 7
+    },
+    "PAXGUSDT 2024-01": {
+      "trees": 27,
+      "rows": 23483,
+      "seconds": 6
+    },
+    "PAXGUSDT 2024-04": {
+      "trees": 29,
+      "rows": 25667,
+      "seconds": 7
+    },
+    "PAXGUSDT 2024-07": {
+      "trees": 1,
+      "rows": 27851,
+      "seconds": 4
+    },
+    "PAXGUSDT 2024-10": {
+      "trees": 1,
+      "rows": 30059,
+      "seconds": 4
+    }
+  }
+}

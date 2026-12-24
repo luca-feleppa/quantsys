@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — CROSS22: vantaggio non dimostrato sui cambi contro BTC
+
+Una lettura, otto coppie, 2022-2024: modello ad alberi comune contro HAR-C giornaliero 0.974, p 0.058 (soglie 0.95 e 0.05). Il claim resta limitato a BTC in dollari.
+
+---
+
 ## 2026-12-24 — Errata: test di significatività troppo permissivo
 
 Il Diebold-Mariano a ritardo 30 rifiutava troppo spesso con target sovrapposti (9-19% invece del 5%). Con il test calibrato il claim contro l'HAR-C regge (p 0.0004 su test) e PAN1 pure (0.0063); **il PASS di TAB1 no** (0.042 contro 0.0167). I gate nuovi usano `cosine_test`.

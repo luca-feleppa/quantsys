@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — CROSS22: advantage not shown on rates against BTC
+
+One reading, eight pairs, 2022-2024: common tree model against the daily HAR-C 0.974, p 0.058 (thresholds 0.95 and 0.05). The claim stays limited to BTC in dollars.
+
+---
+
 ## 2026-12-24 — Errata: significance test too permissive
 
 Diebold-Mariano at lag 30 rejected too often with overlapping targets (9-19% instead of 5%). With the calibrated test the claim against HAR-C holds (p 0.0004 on test) and so does PAN1 (0.0063); **TAB1's PASS does not** (0.042 against 0.0167). New gates use `cosine_test`.

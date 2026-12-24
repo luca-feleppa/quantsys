@@ -973,6 +973,30 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: cross22
+    name: {it: "CROSS22 — la ricetta ad alberi vale sulle coppie quotate in BTC?",
+           en: "CROSS22 — does the tree recipe hold on pairs quoted in BTC?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-24, closed: 2026-12-24}
+    question: {it: "Su otto coppie quotate in BTC, dove lo shock comune in dollari pesa meno, un modello ad alberi comune batte l'HAR-C giornaliero di ogni coppia?",
+               en: "On eight pairs quoted in BTC, where the common dollar shock weighs less, does one common tree model beat each pair's daily HAR-C?"}
+    prior: {it: "PASS ~30%.", en: "PASS ~30%."}
+    lever: {it: "nessuna: stessa ricetta di TAB1, riaddestrata ogni trimestre", en: "none: TAB1's recipe, refitted every quarter"}
+    threshold: {it: "rapporto con l'HAR-C ≤ 0.95 e p ≤ 0.05, una lettura sul 2022-2024", en: "ratio to HAR-C ≤ 0.95 and p ≤ 0.05, one reading on 2022-2024"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/cross22_read.json
+      keys:
+        - {label: {it: "modello comune contro HAR-C", en: "common model vs HAR-C"}, path: H1.ratio}
+        - {label: {it: "p a una coda", en: "one-sided p"}, path: H1.p_one_sided}
+    consequence: {it: "**Vantaggio non dimostrato:** il segno è favorevole ma sotto le due soglie. Il claim resta limitato a BTC in dollari.",
+                  en: "**Advantage not shown:** the sign is favourable but short of both thresholds. The claim stays limited to BTC in dollars."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: optcost
     name: {it: "OPTCOST — chi quota opzioni BTC guadagna, e quanto paga davvero un taker?",
            en: "OPTCOST — do option market makers earn, and what do takers really pay?"}
