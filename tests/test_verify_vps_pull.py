@@ -43,10 +43,10 @@ def world(tmp_path):
         (r / "vol_paper" / "exec_diag.jsonl").write_text('{"ts": "1", "v": 1}\n', encoding="utf-8")
     write_manifest(st)
 
-    def run():
+    def run(**kw):
         return V.verify(st, [(st / "iv" / "dvol.parquet", home / "iv" / "dvol.parquet", ["timestamp"], "timestamp")],
                         [(st / "book", home / "book", ["timestamp", "symbol"], "timestamp")],
-                        (st / "vol_paper", home / "vol_paper", JSONL), ["position.json", "hedge_state.json"], now=NOW)
+                        (st / "vol_paper", home / "vol_paper", JSONL), ["position.json", "hedge_state.json"], now=NOW, **kw)
     return st, home, x, run
 
 
@@ -150,3 +150,19 @@ def test_unreadable_home_file_is_a_problem_not_a_crash(world):
     (home / "book" / DAY).write_bytes(b"")
     (home / "vol_paper" / "exec_diag.jsonl").write_text('{"ts": "1"', encoding="utf-8")
     assert len(run()) == 2
+
+
+# A second observation under the same key is accepted only if the server's own bytes are kept.
+def test_differing_rows_pass_only_with_the_servers_file_archived(world, tmp_path):
+    st, home, x, run = world
+    x.assign(v=x["v"] + 1).to_parquet(home / "book" / DAY)
+    copy = tmp_path / "arch" / "data" / "staging" / "book" / DAY
+    assert any("differ" in p for p in run(archived=tmp_path / "arch"))
+    copy.parent.mkdir(parents=True)
+    copy.write_bytes((st / "book" / DAY).read_bytes())
+    assert run(archived=tmp_path / "arch") == []
+    copy.write_bytes((home / "book" / DAY).read_bytes())
+    assert any("differ" in p for p in run(archived=tmp_path / "arch"))
+    x.iloc[1:].to_parquet(home / "book" / DAY)                          # a missing row is never excused
+    copy.write_bytes((st / "book" / DAY).read_bytes())
+    assert run(archived=tmp_path / "arch") == [f"book/{DAY}: 1 of 5 rows are not at home"]

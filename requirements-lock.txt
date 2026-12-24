@@ -1,4 +1,6 @@
-# Exact environment that froze CONF1 (Python 3.12.10, Windows). Rebuild it before the reading:
+# Exact environment that froze CONF1 (Python 3.12.10, Windows), kept for that single offline reading.
+# Never upgrade it and never install it for other use: security alerts on this file are expected.
+# For everything else use requirements.txt. Rebuild it before the reading:
 #   python -m venv .venv-conf1 && .venv-conf1/Scripts/python -m pip install -r requirements-lock.txt
 --extra-index-url https://download.pytorch.org/whl/cu121
 aiohappyeyeballs==2.6.1

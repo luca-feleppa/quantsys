@@ -1,15 +1,18 @@
 # BEFORE DELETING ANYTHING ON THE VPS: proves that home holds every row the server holds.
 #   .\scripts\vps\pull_vps_data.ps1 -Days 400            (last pull and merge, collectors stopped)
 #   .\scripts\vps\pull_vps_data.ps1 -Days 400 -NoMerge   (fresh copy of the server, left in staging)
-#   python scripts/vps/verify_vps_pull.py                (exit 0 = COMPLETE)
+#   python scripts/archive_data.py data/vps_staging --to <other drive>/server_final
+#   python scripts/vps/verify_vps_pull.py --archived <other drive>/server_final   (exit 0 = COMPLETE)
 # The pull writes staging/manifest.txt AFTER the copies: "<bytes> <path>" of every data file on
 # the server, whatever -Days, plus "#listed <UTC>" and "#unit <name> <state>" lines. Checks:
 #   1. the list is recent and whole, every service is stopped, the book is flat;
 #   2. every listed file arrived with the listed size (a file that grew meanwhile fails here);
 #   3. every staged row is at home with the same VALUES, not only the same key.
 # A row whose key is at home with other values is counted apart ("differ"): the merge keeps
-# home's version of the collector rows, so somebody has to look. Read-only.
-import json
+# home's version of the collector rows, so somebody has to look. It stops blocking only when the
+# server's own file is, byte for byte, in the archive given with --archived. Read-only.
+import argparse
+import filecmp
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -85,6 +88,12 @@ def compare(job: tuple) -> tuple:
         return name, 0, 0, 0, f"cannot be compared, unreadable here or in staging ({type(e).__name__})"
 
 
+# archive_data.py keeps the project's relative paths: <archive>/data/vps_staging/...
+def in_archive(staged: Path, staging: Path, archived: Path) -> bool:
+    copy = archived / "data" / staging.name / staged.relative_to(staging)
+    return copy.exists() and filecmp.cmp(staged, copy, shallow=False)
+
+
 # The server's own list against what arrived.
 def check_manifest(staging: Path, dirs: dict, required: list, now: datetime) -> tuple[list, dict]:
     if not (staging / MANIFEST).exists():
@@ -125,7 +134,7 @@ def check_manifest(staging: Path, dirs: dict, required: list, now: datetime) -> 
 
 
 def verify(staging: Path, single: list, daily: list, vol: tuple, mirror: list = (),
-           now: datetime | None = None, workers: int = 4) -> list:
+           now: datetime | None = None, workers: int = 4, archived: Path | None = None) -> list:
     vs, vc, jsonl = vol
     dirs = {s.parent.name: s.parent for s, *_ in single} | {s.name: s for s, *_ in daily} | {vs.name: vs}
     required = [f"{s.parent.name}/{s.name}" for s, *_ in single] + [f"{vs.name}/{f}" for f in REQUIRED_VOL]
@@ -141,16 +150,20 @@ def verify(staging: Path, single: list, daily: list, vol: tuple, mirror: list = 
             res = list(ex.map(compare, jobs))
     else:
         res = [compare(j) for j in jobs]
+    staged_at, unresolved = {j[0]: j[1] for j in jobs}, False
     for name, miss, differ, rows, err in res:
         if err:
             problems.append(f"{name}: {err}")
         if miss:
             problems.append(f"{name}: {miss} of {rows} rows are not at home")
-        if differ:
+        if differ and archived and in_archive(staged_at[name], staging, archived):
+            print(f"{name}: {differ} rows differ, the server's file is in the archive")
+        elif differ:
+            unresolved = True
             problems.append(f"{name}: {differ} of {rows} rows are at home with other values (differ)")
-    if any(r[2] for r in res):
+    if unresolved:
         problems.append("rows that differ: home keeps its own version; to keep the server's too, archive data/vps_staging "
-                        "with scripts/archive_data.py before anything is deleted")
+                        "with scripts/archive_data.py and give that folder with --archived")
 
     if (vs / "position.json").exists():
         problems.append("a position is still open on the server: shutdown_vps.ps1 -Settle, then pull again")
@@ -166,7 +179,11 @@ def verify(staging: Path, single: list, daily: list, vol: tuple, mirror: list = 
 def main() -> int:
     for st in (sys.stdout, sys.stderr):
         st.reconfigure(encoding="utf-8", errors="replace")
-    problems = verify(mv.STAGING, mv.SINGLE_FILES, mv.DAILY_DIRS, (mv.VP_STAGING, mv.VP_CANON, mv.VP_JSONL), mv.VP_MIRROR)
+    ap = argparse.ArgumentParser(description="Is every row of the server at home?")
+    ap.add_argument("--archived", type=Path, help="archive that holds a copy of data/vps_staging")
+    a = ap.parse_args()
+    problems = verify(mv.STAGING, mv.SINGLE_FILES, mv.DAILY_DIRS, (mv.VP_STAGING, mv.VP_CANON, mv.VP_JSONL), mv.VP_MIRROR,
+                      archived=a.archived)
     print("\n".join(problems + ["NOT COMPLETE: do not delete anything on the server"]) if problems
           else "COMPLETE: every row of the server is at home, same values")
     return 1 if problems else 0

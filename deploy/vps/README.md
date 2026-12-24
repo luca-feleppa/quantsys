@@ -58,8 +58,9 @@ One step at a time, from home, from the project root. Without options `shutdown_
 | 2027-01-07, after 08:05 | `shutdown_vps.ps1 -Settle` | `SETTLED` or `FLAT`, then `book flat`. `NOT EXPIRED` or `WAIT`: repeat later |
 | right after | `pull_vps_data.ps1 -Days 7` | the last settlement is at home (the warning about stale forecasts is expected) |
 | 2027-01-12 | `shutdown_vps.ps1 -StopCollectors` | five units `inactive disabled` |
-| 2027-01-12 | `pull_vps_data.ps1 -Days 400`, then with `-NoMerge`, then `python scripts/vps/verify_vps_pull.py` (about 3 minutes) | `COMPLETE`, exit 0. It needs stopped services, no open position and a server list less than 24 hours old; it compares the values of every row, not only the keys |
+| 2027-01-12 | `pull_vps_data.ps1 -Days 400`, then again with `-NoMerge` | about 25 minutes each |
 | 2027-01-12 | `python scripts/archive_data.py data/iv data/orderbook data/deribit_trades data/vps_staging results/vol_paper --to D:/quantsys_archive/server_final` | `VERIFIED` |
+| 2027-01-12 | `python scripts/vps/verify_vps_pull.py --archived D:/quantsys_archive/server_final` (about 3 minutes) | `COMPLETE`, exit 0. It needs stopped services, no open position and a server list less than 24 hours old; it compares the values of every row. A row with the same key and other values passes only if the server's file is in the archive, byte for byte (known: one in the book, 2026-07-16 17:14:25) |
 | 2027-01-13, only with exit 0 | by hand, in this order: revoke the testnet API key and the deploy key; delete data, logs, the systemd journal, `config/secrets.yaml`, keys and the leftovers outside the project listed by `shutdown_vps.ps1` | — |
 
 ⚠ `04b` is stopped **before** the 08 UTC expiry, not after: it often settles the position and opens another one in the same tick (48 times out of 77 since it has run on the server). The last position expires by itself; `-Settle` records it with `04b`'s own function and cannot send orders.

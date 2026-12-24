@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — Automatic tests on a clean clone
+
+`.github/workflows/tests.yml` runs the suite on Linux at every push. Ranges in `requirements.txt` aligned with the versions in use; `torchvision` removed, `matplotlib` declared, `statsmodels` below 0.15.
+
+---
+
 ## 2026-12-24 — Data preparation: errors that now stop the run
 
 Only closed candles in the files; missing funding or macro series stop the rebuild (`--allow-missing-series` to accept it); canonical state and scaler always match the dataset; `--regime-only` exits with an error if it fails; `--help` no longer starts downloads or training. Published numbers do not change.

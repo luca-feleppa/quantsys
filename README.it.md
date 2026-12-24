@@ -3,6 +3,7 @@
 # QUANTSYS — Motore neurale di forecasting per BTC/USDT
 
 [![Licenza: MIT](https://img.shields.io/badge/licenza-MIT-3d3d3d.svg)](LICENSE)
+[![tests](https://github.com/luca-feleppa/quantsys/actions/workflows/tests.yml/badge.svg)](https://github.com/luca-feleppa/quantsys/actions/workflows/tests.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg)
 ![PyTorch CUDA](https://img.shields.io/badge/pytorch-CUDA-EE4C2C.svg)
 [![Sito di progetto](https://img.shields.io/badge/sito%20di%20progetto-online-8a5a2b.svg)](https://luca-feleppa.github.io/quantsys/index.it.html)
@@ -115,7 +116,7 @@ Anziché una stima puntuale, QUANTSYS restituisce l'**intera distribuzione** del
 ## 2. Setup
 
 ```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+pip install torch --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements.txt
 pip install -e .
 python scripts/00_check_setup.py

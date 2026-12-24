@@ -47,7 +47,7 @@ python scripts/99_replay_live_vs_training.py         # diagnostica parity live Â
 ### 1.1 Installation
 
 ```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+pip install torch --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements.txt
 pip install -e .
 python scripts/00_check_setup.py
