@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — MEND1, the first gate outside crypto
+
+10-year government bonds in the last three trading days of the month, from official curves. Euro area 2010-2026: PASS, +11.7 basis points net a month, but about zero since 2021. United States 2019-2026: not shown. `scripts/research/mend1_judge.py`, THEORY §12.3-bis.
+
+---
+
 ## 2026-12-24 — The safety nets have their own tests
 
 `tests/test_silent_invariants.py` covers target, scaler, denormalization, horizon and interval guards, embargo, ensemble weights. `03_backtest.py` and `04_live_signals.py` stop if the state saved with the weights is missing; `VolForecaster` also checks the horizon.

@@ -1,0 +1,35 @@
+{
+  "count": {
+    "EU": {
+      "first": "2010-01-04",
+      "last": "2026-09-30",
+      "days": 4265,
+      "months": 201,
+      "of": 201,
+      "moves_too_large": 0,
+      "ok": true
+    },
+    "US": {
+      "first": "2019-01-02",
+      "last": "2026-09-30",
+      "days": 1938,
+      "months": 93,
+      "of": 93,
+      "moves_too_large": 0,
+      "ok": true
+    },
+    "verdict": "COUNTED"
+  },
+  "paper_years": {
+    "mean_bps": 25.407729500435725,
+    "t": 4.789799019567232,
+    "p": 1.2387825551225716e-06,
+    "months": 348,
+    "above_rest": {
+      "mean_bps": 23.346695592709512,
+      "t": 4.12979213528504,
+      "p": 2.2768323121980754e-05
+    }
+  },
+  "verdict": "PASSED"
+}

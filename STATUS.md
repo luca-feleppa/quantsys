@@ -7,7 +7,7 @@
 
 ## ⏯️ Dove siamo — 2026-12-24 sera · Where we are — 2026-12-24 evening
 
-🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1). **Nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22). Fatti il 24/12: dati del server interamente a casa, test automatici a ogni push, guardiano di CONF1, errori silenziosi che ora fermano l'esecuzione (D-39 → D-46).
+🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1). **Su cripto nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. Primo segnale positivo fuori dalle cripto: MEND1. L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22). Fatti il 24/12: dati del server interamente a casa, test automatici a ogni push, guardiano di CONF1, errori silenziosi che ora fermano l'esecuzione (D-39 → D-46).
 
 **Obiettivo.** Una strategia che guadagni al netto dei costi, su strumenti che un cliente retail può davvero negoziare. Prevedere meglio è un mezzo.
 
@@ -16,11 +16,11 @@
 |---|---|---|
 | CAL20: un HAR-C corretto per ora della settimana batte l'HAR-C su BTC anche nel 2020-2021? (decide la baseline dei gate futuri, non contiene la rete) | giudice pronto e rivisto, nessun numero letto | una decisione dell'autore sul claim, poi pre-registrazione e una lettura |
 | DENS1: intervallo all'80% della varianza, letto insieme a CONF1 | da scrivere dopo CAL20 | pre-registrazione che nomini i dati riservati |
-| **MEND1**: titoli di stato a 10 anni negli ultimi tre giorni del mese (primo gate fuori dalle cripto, D-49) | pre-registrato, nessun risultato letto | controlli, poi una lettura |
+| **Fine mese sui titoli di stato** (MEND1, primo gate fuori dalle cripto, D-49) | area euro PASS, +11.7 punti base netti al mese nel 2010-2026, ma circa zero dal 2021; Stati Uniti non dimostrato | stessa regola su paesi mai guardati, poi prezzi veri |
 | Strategie nuove su cripto | quattro ricerche chiuse il 24/12: nessuna merita un gate oggi (D-47, D-48) | la condizione più vicina: leggere nell'articolo (Finance Research Letters 107, 110340) quanto vale il rimbalzo dopo la scadenza delle 08:00 UTC; sotto 25 punti base si chiude |
 
 **Da fare, in ordine.**
-1. Chiudere CAL20, poi scrivere DENS1.
+1. MEND1: replica della regola su altri paesi, poi verifica su uno strumento negoziabile. CAL20 aspetta l'autore; DENS1 viene dopo.
 2. Leggere quel coefficiente (serve l'accesso alla rivista), poi una nuova ricerca quando cambia un dato, una sede o un costo.
 3. Il 13/01, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
 
@@ -30,13 +30,13 @@
 
 **Difetti noti, non corretti.** Dataset e pesi di produzione hanno ancora 21 colonne macro in anticipo di un giorno (i corretti sono in `data/sandbox_cm1/pit`); la barra del 19/07/2026 14:00 UTC in `data/raw_candles.parquet` è parziale e non entra in nessuna etichetta.
 
-**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1). **No strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22). Done on 12-24: the server's data is all at home, automatic tests at every push, a guard for CONF1, silent errors that now stop the run (D-39 → D-46).
+**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1). **On crypto no strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. First positive sign outside crypto: MEND1. The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22). Done on 12-24: the server's data is all at home, automatic tests at every push, a guard for CONF1, silent errors that now stop the run (D-39 → D-46).
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read; next, a decision of the author on the claim, then pre-registration and one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. MEND1 (10-year government bonds in the last three days of the month, the first gate outside crypto, D-49): pre-registered, no result read; next, controls and one reading. New strategies on crypto: four searches closed on 12-24, none deserves a gate today (D-47, D-48); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
+**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read; next, a decision of the author on the claim, then pre-registration and one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. Month end on government bonds (MEND1, the first gate outside crypto, D-49): euro area PASS, +11.7 basis points net a month over 2010-2026 but about zero since 2021; United States not shown; next, the same rule on countries never looked at, then real prices. New strategies on crypto: four searches closed on 12-24, none deserves a gate today (D-47, D-48); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
 
-**To do, in order.** (1) Close CAL20, then write DENS1. (2) Read that coefficient (it needs access to the journal), then a new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
+**To do, in order.** (1) MEND1: replicate the rule on other countries, then check it on a tradable instrument. CAL20 waits for the author; DENS1 comes later. (2) Read that coefficient (it needs access to the journal), then a new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`.
 
@@ -46,7 +46,19 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — MEND1: titoli di stato a 10 anni negli ultimi tre giorni del mese · 2026-12-24 · PRE-REGISTRATION · **APERTO, nessun risultato letto**
+## 🎯 PRE-REGISTRAZIONE GATE — MEND1: titoli di stato a 10 anni negli ultimi tre giorni del mese · 2026-12-24 · PRE-REGISTRATION · **CHIUSO 2026-12-24: EU PASS (netto +11.7 punti base al mese, p 0.005; nullo dal 2021), US non dimostrato**
+
+🇮🇹 **Esito (24/12, una lettura, controlli superati: sugli anni dell'articolo 25.4 punti base contro i 25 pubblicati).** **EU: PASS.** +11.7 punti base netti al mese in media (A: t 2.60, p 0.005; B: +15.5 sopra i giorni medi, t 3.21, p 0.0008), Sharpe netto 0.64. **US: non dimostrato.** +12.9 netti, p 0.071 (B: p 0.011); con 93 mesi la potenza era del 50%.
+
+**Che cosa indebolisce il PASS, calcolato dopo (esplorativo).** (1) **Dal 2021 il guadagno EU è sparito:** −0.5 punti base netti al mese (69 mesi, t −0.06), contro +18.0 nel 2010-2020. La differenza fra i due periodi ha t circa 1.8: può essere caso o declino, i dati non lo dicono. (2) Sulla curva tedesca della Bundesbank l'effetto è +7.7 netti con t 1.61. Quella curva segue in parte la BCE del giorno prima, quindi sembra rilevata prima della chiusura e perde una parte dell'ultimo giorno: non conferma e non smentisce. (3) In US senza i cinque mesi più estremi la media lorda scende da 16.9 a 7.2. **Verifica:** un secondo programma, scritto a parte, ritrova le stesse cifre.
+
+**Che cosa si può dire.** L'effetto c'è stato nell'area euro nel 2010-2026 preso intero. Non è una strategia da usare oggi: negli ultimi sei anni non ha coperto i costi, e nessun prezzo negoziato è stato ancora guardato. **Prossimo passo:** la stessa regola, senza modifiche, su paesi mai guardati, con una nuova pre-registrazione; poi lo strumento vero.
+
+**EN** **Outcome (12-24, one reading, controls passed: on the paper's years 25.4 basis points against the published 25).** **EU: PASS.** +11.7 basis points net a month on average (A: t 2.60, p 0.005; B: +15.5 above average days, t 3.21, p 0.0008), net Sharpe 0.64. **US: not shown.** +12.9 net, p 0.071 (B: p 0.011); with 93 months power was 50%.
+
+**What weakens the PASS, computed afterwards (exploratory).** (1) **Since 2021 the EU gain has vanished:** −0.5 basis points net a month (69 months, t −0.06), against +18.0 in 2010-2020. The difference between the two periods has t of about 1.8: it can be chance or decay, the data do not tell. (2) On the Bundesbank's German curve the effect is +7.7 net with t 1.61. That curve partly follows the ECB's of the day before, so it seems to be taken before the close and misses part of the last day: it neither confirms nor refutes. (3) In US, without the five most extreme months, the gross mean falls from 16.9 to 7.2. **Check:** a second program, written apart, finds the same figures.
+
+**What can be said.** The effect was there in the euro area over 2010-2026 taken as a whole. It is not a strategy to use today: in the last six years it has not covered its costs, and no traded price has been looked at yet. **Next step:** the same rule, unchanged, on countries never looked at, with a new pre-registration; then the real instrument.
 
 🇮🇹 **Perché.** Gli indici obbligazionari si aggiornano a fine mese: entrano titoli più lunghi e i fondi che li replicano devono comprarli in quei giorni, a qualunque prezzo. Paga chi è obbligato a comprare a una data nota. Hartley e Schwarz (2019) trovano sui Treasury a 10 anni un rendimento in eccesso di 0.25% al mese negli ultimi tre giorni (1990-2018) e quasi nulla negli altri. È il primo gate del progetto fuori dalle cripto.
 

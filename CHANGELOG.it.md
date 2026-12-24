@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — MEND1, il primo gate fuori dalle cripto
+
+Titoli di stato a 10 anni negli ultimi tre giorni di borsa del mese, da curve ufficiali. Area euro 2010-2026: PASS, +11.7 punti base netti al mese, ma circa zero dal 2021. Stati Uniti 2019-2026: non dimostrato. `scripts/research/mend1_judge.py`, THEORY §12.3-bis.
+
+---
+
 ## 2026-12-24 — Le reti di sicurezza hanno i loro test
 
 `tests/test_silent_invariants.py` copre target, scaler, denormalizzazione, guardie di orizzonte e intervallo, embargo, pesi dell'ensemble. `03_backtest.py` e `04_live_signals.py` si fermano se manca lo stato salvato con i pesi; `VolForecaster` controlla anche l'orizzonte.

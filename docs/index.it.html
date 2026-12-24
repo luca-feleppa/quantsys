@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-24T16:30:39Z">
+<meta property="article:modified_time" content="2026-12-24T21:20:20Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-24 16:30 UTC · commit 87d7a86
+  <p class="stamp">build 2026-12-24 21:20 UTC · commit 6c9ddc6
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -134,7 +134,9 @@ PASS su un target di varianza, circondati da un corpus esteso di fallimenti
 <i>pre-registrati prima di girare</i>, dicono molto di più di un PASS isolato — perché
 la soglia esisteva prima del numero, e i risultati negativi sono scritti con la stessa
 cura di quelli positivi. Uno dei tre (la media
-rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.</p>
+rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.
+Un quarto PASS riguarda un altro mercato: nel 2010-2026 i titoli di stato dell'area euro hanno reso di più
+negli ultimi tre giorni del mese, al netto di un costo ipotizzato, ma non dal 2021. Non è una strategia in uso.</p>
 
 <h2>I dati in ingresso</h2>
 <p>Il punto di partenza è una sola serie: candele orarie di BTC/USDT dal 2019 a oggi, più
@@ -240,29 +242,29 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 42 esperimenti registrati — 41 chiusi e 1 ancora
-aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
+<p>Su 43 esperimenti registrati — 42 chiusi e 1 ancora
+aperti, distribuiti su 5 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
 <div class="grid">
   <div class="card">
     <h3>soglia superata</h3>
-    <div class="big ok">11</div>
-    <p>su 41 esperimenti chiusi · esito «PASS»</p>
+    <div class="big ok">12</div>
+    <p>su 42 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
     <div class="big no">26</div>
-    <p>su 41 esperimenti chiusi · esito «FAIL»</p>
+    <p>su 42 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 41 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 42 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
-<p><b>Questi numeri non sono un punteggio.</b> 3 PASS riguardano la domanda «esiste un segnale»: gli altri 7 riguardano il metro con cui si misura. Un gate di metodo o di riproducibilità superato non aggiunge un risultato: cambia o certifica lo strumento di confronto. Dove lo strumento è cambiato, è diventato più severo — la baseline econometrica di riferimento è stata sostituita con una più forte, e il vantaggio dichiarato si è ridotto di conseguenza. PASS su una modifica al modello, contati a parte: 1.</p>
+<p><b>Questi numeri non sono un punteggio.</b> 4 PASS riguardano la domanda «esiste un segnale»: gli altri 7 riguardano il metro con cui si misura. Un gate di metodo o di riproducibilità superato non aggiunge un risultato: cambia o certifica lo strumento di confronto. Dove lo strumento è cambiato, è diventato più severo — la baseline econometrica di riferimento è stata sostituita con una più forte, e il vantaggio dichiarato si è ridotto di conseguenza. PASS su una modifica al modello, contati a parte: 1.</p>
 
 <div class="warn">
 <b>La disciplina è applicata da questa pagina, non solo dichiarata.</b> Il generatore che
@@ -558,6 +560,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Carry, momentum, trend, bassa volatilità e la loro media, sui 40 perpetual USDT più scambiati a ogni data, delistati inclusi. Una sola famiglia, una sola lettura.</dd><dt>Prior dichiarato</dt><dd>Circa 35% che una su cinque passi; carry e momentum favorite.</dd><dt>Leva</dt><dd>cinque regole fisse, senza ottimizzazione</dd><dt>Soglia</dt><dd>Holm a una coda su 5 dal 2021 <b>e</b>, dal 2025, alpha &gt; 0 con t ≥ 1</dd><dt>Conseguenza</dt><dd>Nessuna passa: la migliore ha p 0.031 contro lo 0.010 richiesto. Il test rilevava solo effetti grandi, quindi l&#x27;alpha non è dimostrato nullo. Famiglia chiusa, nessuna variante di parametri.</dd></dl>
   <div class="nums"><span>t dell&#x27;alpha, media delle regole <b>1.8733</b></span><span>p a una coda, media delle regole <b>0.0305</b></span><span>t dell&#x27;alpha dal 2025, media delle regole <b>0.571</b></span><span>t dell&#x27;alpha, momentum <b>0.4815</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp ok">
+  <h3>MEND1 — i titoli di stato a 10 anni rendono di più a fine mese?</h3>
+  <p class="meta">Flussi obbligati · esiste un segnale? · pre-reg 2026-12-24 → chiuso 2026-12-24 · split test
+  · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Chi compra negli ultimi tre giorni del mese, quando i fondi indicizzati devono comprare titoli più lunghi, guadagna al netto dei costi? Area euro 2010-2026 e Stati Uniti 2019-2026.</dd><dt>Prior dichiarato</dt><dd>Area euro 40%, Stati Uniti 35%.</dd><dt>Leva</dt><dd>regola fissa di calendario, senza parametri stimati</dd><dt>Soglia</dt><dd>rendimento oltre 4 punti base di costo <b>e</b> oltre tre giorni medi del mese, Holm su 2, una lettura</dd><dt>Conseguenza</dt><dd>Passa nell&#x27;area euro, non dimostrato negli Stati Uniti. <b>Non è una strategia da usare oggi:</b> dal 2021 il guadagno europeo è circa zero al netto dei costi, e i prezzi negoziati non sono ancora stati guardati.</dd></dl>
+  <div class="nums"><span>area euro, punti base netti al mese <b>11.6623</b></span><span>p area euro <b>0.0049</b></span><span>Stati Uniti, punti base netti al mese <b>12.8775</b></span><span>p Stati Uniti <b>0.0712</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — la banda pubblicata è riproducibile da un artefatto?</h3>

@@ -361,11 +361,11 @@ def test_pass_breakdown_agrees_grammatically_at_zero_and_one(bs):
         "senza PASS di metodo la frase sulla baseline sostituita non ha referente"
 
 
-def test_real_registry_has_exactly_three_signal_passes_matching_the_header(bs, reg):
-    # the header claim ("three PASSes") is a fact about the registry: if a
-    # fourth signal gate passed, the header would need rewriting and this
+def test_real_registry_has_exactly_four_signal_passes_matching_the_header(bs, reg):
+    # the header claim ("three PASSes" on variance and a fourth on bonds) is a fact
+    # about the registry: if a fifth signal gate passed, the header would need rewriting and this
     # test forces it.
-    assert bs.method_facts(reg)["n_pass_signal"] == 3
+    assert bs.method_facts(reg)["n_pass_signal"] == 4
 
 
 # ───────────────────── two languages: the second one is a SECOND render ─────────────────────

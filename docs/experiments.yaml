@@ -33,6 +33,7 @@ lines:
   vol-1h:      {it: "Linea volatilità 1h", en: "1h volatility line"}
   direzionale: {it: "Linea direzionale (controllo negativo)", en: "Directional line (negative control)"}
   short-vol:   {it: "Braccio short-vol", en: "Short-vol arm"}
+  flussi:      {it: "Flussi obbligati", en: "Forced flows"}
   infra:       {it: "Infrastruttura e riproducibilità", en: "Infrastructure and reproducibility"}
 
 # KIND OF QUESTION. A bare PASS/FAIL tally misleads, because the cards do not all answer
@@ -1122,6 +1123,33 @@ experiments:
         - {label: {it: "t dell'alpha, momentum", en: "alpha t, momentum"}, path: full.X2_momentum.t}
     consequence: {it: "Nessuna passa: la migliore ha p 0.031 contro lo 0.010 richiesto. Il test rilevava solo effetti grandi, quindi l'alpha non è dimostrato nullo. Famiglia chiusa, nessuna variante di parametri.",
                   en: "None passes: the best has p 0.031 against the required 0.010. The test could only detect large effects, so alpha is not shown to be zero. Family closed, no parameter variants."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
+  # ─────────────────────── forced flows ───────────────────────
+  - id: mend1
+    name: {it: "MEND1 — i titoli di stato a 10 anni rendono di più a fine mese?",
+           en: "MEND1 — do 10-year government bonds earn more at month end?"}
+    line: flussi
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-24, closed: 2026-12-24}
+    question: {it: "Chi compra negli ultimi tre giorni del mese, quando i fondi indicizzati devono comprare titoli più lunghi, guadagna al netto dei costi? Area euro 2010-2026 e Stati Uniti 2019-2026.",
+               en: "Does buying for the last three days of the month, when index funds must buy longer bonds, earn net of costs? Euro area 2010-2026 and United States 2019-2026."}
+    prior: {it: "Area euro 40%, Stati Uniti 35%.", en: "Euro area 40%, United States 35%."}
+    lever: {it: "regola fissa di calendario, senza parametri stimati", en: "fixed calendar rule, no estimated parameter"}
+    threshold: {it: "rendimento oltre 4 punti base di costo **e** oltre tre giorni medi del mese, Holm su 2, una lettura", en: "return above 4 basis points of cost **and** above three average days of the month, Holm over 2, one reading"}
+    split: test
+    verdict: PASS
+    numbers:
+      source: results/vols/mend1_read.json
+      keys:
+        - {label: {it: "area euro, punti base netti al mese", en: "euro area, net basis points a month"}, path: regions.EU.A_net.mean_bps}
+        - {label: {it: "p area euro", en: "p euro area"}, path: regions.EU.p}
+        - {label: {it: "Stati Uniti, punti base netti al mese", en: "United States, net basis points a month"}, path: regions.US.A_net.mean_bps}
+        - {label: {it: "p Stati Uniti", en: "p United States"}, path: regions.US.p}
+    consequence: {it: "Passa nell'area euro, non dimostrato negli Stati Uniti. **Non è una strategia da usare oggi:** dal 2021 il guadagno europeo è circa zero al netto dei costi, e i prezzi negoziati non sono ancora stati guardati.",
+                  en: "It passes in the euro area, not shown in the United States. **Not a strategy to use today:** since 2021 the European gain is about zero net of costs, and traded prices have not been looked at yet."}
     teoria: "12.3-bis"
     data_state: report-su-disco
 

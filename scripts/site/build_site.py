@@ -436,7 +436,9 @@ without a positive answer.
 on a variance target, surrounded by an extensive corpus of failures <i>pre-registered before
 running</i>, say far more than an isolated PASS — because the threshold existed before the
 number, and the negative results are written up with the same care as the positive ones. One of the
-three (the network-tree average) does not survive a significance test calibrated afterwards, and is marked so.</p>
+three (the network-tree average) does not survive a significance test calibrated afterwards, and is marked so.
+A fourth PASS is about another market: euro area government bonds earned more in the last three days of the
+month over 2010-2026, net of an assumed cost, but not since 2021. It is not a strategy in use.</p>
 """.strip()
     return f"""
 <div class="warn">
@@ -481,7 +483,9 @@ PASS su un target di varianza, circondati da un corpus esteso di fallimenti
 <i>pre-registrati prima di girare</i>, dicono molto di più di un PASS isolato — perché
 la soglia esisteva prima del numero, e i risultati negativi sono scritti con la stessa
 cura di quelli positivi. Uno dei tre (la media
-rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.</p>
+rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.
+Un quarto PASS riguarda un altro mercato: nel 2010-2026 i titoli di stato dell'area euro hanno reso di più
+negli ultimi tre giorni del mese, al netto di un costo ipotizzato, ma non dal 2021. Non è una strategia in uso.</p>
 """.strip()
 
 
