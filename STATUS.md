@@ -5,12 +5,12 @@
 
 ---
 
-## ⏯️ In corso — 2026-12-24: WF22 chiuso, gate WKND aperto · In progress — 2026-12-24: WF22 closed, WKND gate open
+## ⏯️ In corso — 2026-12-24: WF22 e WKND chiusi · In progress — 2026-12-24: WF22 and WKND closed
 
 🇮🇹 **Dove siamo.** WF22 è chiuso. Sul 2022-2024 gli alberi non battono in modo dimostrato l'HAR-C (0.950, p 0.15). **L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore** (0.934 su BTC, 0.936 su ETH), ma un HAR-C che la vede fa altrettanto. La media con Chronos passa su BTC e non su ETH. Il claim resta limitato al 2024-26.
 
 **Da fare, in ordine.**
-1. Gate WKND, l'effetto fine settimana su dodici coppie mai valutate (2020-2021): pre-registrato, sezione WKND. `python scripts/vol/wknd_judge.py fit`, poi `read`, **una volta sola**.
+1. WKND è chiuso: l'effetto fine settimana di CROSS22 non si conferma su dodici coppie mai valutate (0.990, p 0.36). Niente varianti.
 2. Simulazioni sul numero di trasformate coseno e sugli anni di storia (`scripts/research/null3_design.py`): regola per i gate futuri, nessuna costante di WF22 cambia.
 3. Un candidato nuovo con l'implicita ha come baseline l'HAR-C con la stessa implicita. Serve una pre-registrazione su dati non letti: per BTC restano solo quelli riservati dal 22/10/2026.
 
@@ -19,7 +19,7 @@
 **EN** **Where we are.** WF22 is closed. Over 2022-2024 the trees are not shown to beat HAR-C (0.950, p 0.15). **The only improvement confirmed on two coins is the 30-hour implied volatility** (0.934 on BTC, 0.936 on ETH), but a HAR-C that sees it does as well. The average with Chronos passes on BTC and not on ETH. The claim stays limited to 2024-26.
 
 **To do, in order.**
-1. WKND gate, the weekend effect on twelve pairs never scored (2020-2021): pre-registered, WKND section. `python scripts/vol/wknd_judge.py fit`, then `read`, **once only**.
+1. WKND is closed: CROSS22's weekend effect is not confirmed on twelve pairs never scored (0.990, p 0.36). No variants.
 2. Simulations on the number of cosine transforms and on years of history (`scripts/research/null3_design.py`): a rule for future gates, no WF22 constant changes.
 3. A new candidate with implied volatility has as its baseline the HAR-C with the same implied volatility. It needs a pre-registration on unread data: for BTC only those reserved from 2026-10-22 are left.
 
@@ -55,7 +55,7 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — WKND: gli alberi battono l'HAR-C nel fine settimana? · 2026-12-24 · PRE-REGISTRATION · **APERTO, non letto / OPEN, not read**
+## 🎯 PRE-REGISTRAZIONE GATE — WKND: gli alberi battono l'HAR-C nel fine settimana? · 2026-12-24 · PRE-REGISTRATION · **CHIUSO: non confermato** (H1 0.990, p 0.36; H3 1.046, p 0.82)
 
 > Scritto PRIMA di calcolare qualunque perdita su queste coppie · Written BEFORE computing any loss on these pairs. Giudice/judge: `scripts/vol/wknd_judge.py`; costanti bloccate da / constants locked by `tests/test_wknd_judge.py`.
 
@@ -110,6 +110,10 @@
 **Stated limits.** (1) The years are not virgin for BTC in dollars: 2020-2021 was training data of the closed gates, and the June walk-forward scored networks and HAR-RV on a period starting around February 2021 (networks worse; nothing read by day of the week). Daily dollar returns of many of these coins from 2021 entered STRAT2 (factors, not variance); ZEC entered a directional probe on 2025-26 (`docs/STATUS_ARCHIVE_2026H1.md`, 06-06). On these twelve pairs no variance loss was ever computed. WF22 was read on BTC 2022-2024 while this gate was being built: no choice comes from it. (2) The hyperparameters come from BTC in later years: the recipe is judged, not its choice. (3) 2020-2021 was a more retail market than 2022-2024: a negative outcome does not refute CROSS22 in those years, it says the effect is not general. (4) In January 2020 HAR-C has about two years of data instead of three, and the first trees about 17 months: with less data trees do worse, and the true ratio may be closer to 1. (5) The simple corrections pay an estimation error: on an invented target without effect they lose 2-3% to HAR-C. An H2 near the threshold may come from this; hence H2 requires H1 first and a ratio ≤ 0.97. (6) Exchange halts are not random: they often fall on turbulent days. (7) WTC, MTL and ARN are thinly traded: a single hour can weigh a lot; the five heaviest weekends are reported. (8) The price step after 2019 was not checked, except for EOS: CROSS22, which already had EOS and XLM among its candidates, had measured it on 2021 at 9.1% of hourly volatility, above the 5% used here. This was known when the sample was chosen. EOS stays because the rule looks at 2019 only (2.7%). (9) Saturday and Sunday are in UTC, as in CROSS22.
 
 **Consequences.** No outcome changes the BTC claim, CONF1 or the outcome of CROSS22. "Better baseline" makes HAR-C with weekend slopes a candidate denominator, to be checked on BTC under its own pre-registration. **Off gate:** the three corrections against HAR-C, weekdays, Saturday and Sunday apart, years, single pairs, the five heaviest weekends. **Forbidden after the numbers:** other pairs or periods, other definitions of weekend, removing pairs or events, other hyperparameters, replacing `hw` with `hwp` in H3, extending the sample to 2022.
+
+🇮🇹 **Esito (24/12, una lettura, controlli superati: HAR-C 0.580 contro la varianza dell'ultimo giorno, 91 fine settimana su 104, zero ore-coppia sul pavimento).** **H1:** alberi contro HAR-C **0.990**, p 0.36: non passa. **H3:** HAR-C con pendenze del fine settimana contro HAR-C **1.046**, p 0.82: non passa. H2 non conta. **Il guadagno nel fine settimana non è confermato; filone chiuso.** L'errore relativo misurato è 2.6%, vicino al 2.9% ipotizzato: l'intervallo al 90% del rapporto va da circa 0.94 a 1.04, quindi un effetto come quello di CROSS22 (0.886) qui non c'è, mentre uno piccolo non è escluso. **Fuori gate:** feriali 0.983, sabato 0.986, domenica 0.991; 0.968 nel 2020 e 1.013 nel 2021; da 0.913 (ARN, 24 fine settimana) a 1.066 (DASH). Le tre correzioni semplici fanno tutte peggio dell'HAR-C: per ora della settimana 1.067, pendenze proprie 1.046, pendenze comuni 1.027. Su queste coppie e in questi anni, quindi, la correzione di calendario non aiuta, al contrario che su BTC ed ETH in dollari nel 2022-2024 (WF22). Dati: `results/vols/wknd_read.json`.
+
+**EN** **Outcome (12-24, one reading, controls passed: HAR-C 0.580 against the last day's variance, 91 weekends of 104, zero pair-hours on the floor).** **H1:** trees against HAR-C **0.990**, p 0.36: it does not pass. **H3:** HAR-C with weekend slopes against HAR-C **1.046**, p 0.82: it does not pass. H2 does not count. **The weekend gain is not confirmed; the line is closed.** The measured relative error is 2.6%, close to the assumed 2.9%: the 90% interval of the ratio runs from about 0.94 to 1.04, so an effect like CROSS22's (0.886) is not here, while a small one is not excluded. **Off gate:** weekdays 0.983, Saturday 0.986, Sunday 0.991; 0.968 in 2020 and 1.013 in 2021; from 0.913 (ARN, 24 weekends) to 1.066 (DASH). The three simple corrections all do worse than HAR-C: by hour of the week 1.067, own slopes 1.046, common slopes 1.027. On these pairs and in these years, then, the calendar correction does not help, unlike on BTC and ETH in dollars in 2022-2024 (WF22). Data: `results/vols/wknd_read.json`.
 
 ---
 

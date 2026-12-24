@@ -1050,6 +1050,31 @@ experiments:
     teoria: "12.2"
     data_state: report-su-disco
 
+  - id: wknd
+    name: {it: "WKND — gli alberi battono l'HAR-C nel fine settimana?",
+           en: "WKND — do trees beat HAR-C at weekends?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-24, closed: 2026-12-24}
+    question: {it: "Il guadagno nel fine settimana visto fuori gate in CROSS22 si ripete su dodici coppie quotate in BTC mai valutate, 2020-2021?",
+               en: "Does the weekend gain seen off gate in CROSS22 repeat on twelve BTC-quoted pairs never scored, 2020-2021?"}
+    prior: {it: "Alberi 30%, HAR-C con pendenze del fine settimana 35%.", en: "Trees 30%, HAR-C with weekend slopes 35%."}
+    lever: {it: "nessuna per gli alberi; coefficienti propri di sabato e domenica per l'HAR-C", en: "none for the trees; own Saturday and Sunday coefficients for HAR-C"}
+    threshold: {it: "rapporto con l'HAR-C ≤ 0.95 (≤ 0.97 per le pendenze), errore complessivo 5%, una lettura", en: "ratio to HAR-C ≤ 0.95 (≤ 0.97 for the slopes), overall error 5%, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/wknd_read.json
+      keys:
+        - {label: {it: "alberi contro HAR-C", en: "trees vs HAR-C"}, path: tests.H1.ratio}
+        - {label: {it: "p degli alberi, a una coda", en: "p of the trees, one-sided"}, path: tests.H1.p_one_sided}
+        - {label: {it: "HAR-C con pendenze del fine settimana contro HAR-C", en: "HAR-C with weekend slopes vs HAR-C"}, path: tests.H3.ratio}
+    consequence: {it: "**Non confermato**, filone chiuso. Un effetto grande come quello di CROSS22 non c'è; uno piccolo non è escluso.",
+                  en: "**Not confirmed**, line closed. An effect as large as CROSS22's is not there; a small one is not excluded."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
   - id: optcost
     name: {it: "OPTCOST — chi quota opzioni BTC guadagna, e quanto paga davvero un taker?",
            en: "OPTCOST — do option market makers earn, and what do takers really pay?"}

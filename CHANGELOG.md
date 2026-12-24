@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — WKND: the weekend effect is not confirmed
+
+Twelve BTC-quoted pairs never scored, 2020-2021, one reading: trees against HAR-C 0.990 (p 0.36), HAR-C with weekend slopes 1.046 (p 0.82). Line closed.
+
+---
+
 ## 2026-12-24 — WF22: over 2022-2024 the trees' advantage is not shown
 
 Thirteen hypotheses, one reading on BTC. Trees against HAR-C 0.950 (p 0.15); with implied volatility given to both 1.049. The trees are improved by implied volatility (0.934), the average with Chronos (0.917) and all inputs together (0.901). On ETH only implied volatility is confirmed (0.936, p 0.0006), not the average with Chronos (0.961). The claim stays limited to 2024-26. New `scripts/vol/wf22_floor.py`.

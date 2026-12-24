@@ -1,0 +1,85 @@
+{
+  "verdict": "FITTED",
+  "sha256": "9fc902d015a60e4cb8bd23857de23158423f75e791186e93776a5c3db57e60a7",
+  "inputs": {
+    "layout.json": "4550c343c78995facd61c81c46b088241cc9c069720a91e524fdf64b3fc9f974",
+    "EOSBTC_candles.parquet": "03fba6d31ce382bbe4643ae968c84761495e281a794e1d953ba9a67416130fc8",
+    "EOSBTC_har.parquet": "5291b77a76926a85677d2d2be8bc5a7fee78826e7a296a8451aa0fcdfd36509c",
+    "EOSBTC_inputs.parquet": "9feeb7cdd1c3b0c0e50d74b59429056aa7e7b95bf66d68480033f2f099adbf3e",
+    "XMRBTC_candles.parquet": "4189967991125d1794a77ff8b6c2c9115043512e90087f6b4401e53e99b965aa",
+    "XMRBTC_har.parquet": "7d830999de77ab51ea1a1a56b544e0a2fdf1bda41db20ccbf46934f6a39b7744",
+    "XMRBTC_inputs.parquet": "a5b656a8b9f96eda0aadfd479ee30d7b572dfb56b33011cea98025990fe9ad85",
+    "BATBTC_candles.parquet": "a18c5ab5b3b15343ed9eb706af8b1e56b76b2b9ce9c56b82c27e3d525d432c05",
+    "BATBTC_har.parquet": "3cfbf15b121833147a2eca2d8475297f90961fd1a6712bb074c8fced2ed9a270",
+    "BATBTC_inputs.parquet": "8f652fddb99443d0696406dc493eecc1612dfe80fa3e9932394c3cf6cd09df44",
+    "ZECBTC_candles.parquet": "a91c0f76099e232170db72b1dc4b6d703e3e69a7521e0f82d55e36a5954dfc87",
+    "ZECBTC_har.parquet": "a2fccc0f5ea428454ccaf8470d5fc49c4094ed5b70337cb29c64e16062ecbedd",
+    "ZECBTC_inputs.parquet": "b4091d0aea7673b30d9606232fa7282412799a977d8d5af9482216d7960bf4ac",
+    "ICXBTC_candles.parquet": "f812bd3ba9ab271e5a48f98166cc539e6b57c967fb4a91e44ed1441430259b42",
+    "ICXBTC_har.parquet": "0828a631dd23cf1f212ea642c096572f90b637c9ab67a6f4b1696b7048a69985",
+    "ICXBTC_inputs.parquet": "c01ec14c701c36aaa23e3c1292c2a90d5c579f467eed63603e30d97387b02159",
+    "MTLBTC_candles.parquet": "c56efe85109a48b1382d58d914387016facfe1b8aee5999e6dc273fab97d2f5b",
+    "MTLBTC_har.parquet": "26adcad850dcda217f58a7df73c5c54fb04100101f6d53bd1ec0b2e7a1e7e3c6",
+    "MTLBTC_inputs.parquet": "f69641d3b12f88db37ffe3686639b2374518e212f8e5ea6e722bd21c03cab6a8",
+    "DASHBTC_candles.parquet": "d99308c971a87614011f7d0385901340ff2b2a4beed04450cdfccfbf59a09c23",
+    "DASHBTC_har.parquet": "5d57e5dd93d4fc0d18d122153b2d4be873860d39e814e4e39b5cedb5daa71dea",
+    "DASHBTC_inputs.parquet": "2019b908fc1421eae64681cfb54669728d451e763b3b710951399365c67eee6c",
+    "IOTABTC_candles.parquet": "cd5f491face5f31e48927a5ce8257642a9173e06cacef22611eb767927751a4b",
+    "IOTABTC_har.parquet": "89c6f6f2d3dddf8cc3c8bdd5c98d61f5f091bc5d82e6b67bd80ecfcf15c72fe3",
+    "IOTABTC_inputs.parquet": "63a0c43258ca33b3f0ad220f55d7d7140e8cc0d7ea12c5bccbd47940a0f2d8b1",
+    "WTCBTC_candles.parquet": "0a7003e6a302d138a89bb239fd3a47e99bd118d4521168ee1bf5c7d54c8ea939",
+    "WTCBTC_har.parquet": "da22d03716fb0a57ec2bc9dd7f028a418db25f72624062cbc52b2f819c804194",
+    "WTCBTC_inputs.parquet": "9de2936b37f165e621d6f09e2ea6c9f490eca92df41f33388d9ebf6d7e11cf8a",
+    "ZRXBTC_candles.parquet": "8d88e082266d5890d53587da988cf4c49d3c949ec2e622175574ffc524581090",
+    "ZRXBTC_har.parquet": "1c9f8019b803d946b31c67d9cd7c44b25b8395ecd89e1fc6fc9b12697ec5a867",
+    "ZRXBTC_inputs.parquet": "3dccfa901e253af468c7aabbf97af8438ba2d31e789e5ecedaa452d5741cfff7",
+    "QTUMBTC_candles.parquet": "193e35246f96938631a7b48c06b9457e10f43ee91d964ab87c6b417c4707d861",
+    "QTUMBTC_har.parquet": "397ba4518637d694a18b5956603c2fe0a48cc38c9ff5a49e20f3eb9d66e1cceb",
+    "QTUMBTC_inputs.parquet": "3876d12d7109d7f607d83317dab09d024be384846f3d200289576e59e3b481b3",
+    "ARNBTC_candles.parquet": "4a4cab9883278e1c892a615d16cf959e5ae0862159f98863b25ee713a75287a3",
+    "ARNBTC_har.parquet": "ae83b82590d1aa19ac61a64c813d88ac838bf20fe236c2d3f219e779f5e1da60",
+    "ARNBTC_inputs.parquet": "fa4d70e72d2133305bdfa8d2c47a9d4e9dcc372fa74b51f5bf51135ba7010925"
+  },
+  "refits": {
+    "2020-01": {
+      "trees": 128,
+      "rows": 152556,
+      "seconds": 55
+    },
+    "2020-04": {
+      "trees": 163,
+      "rows": 173280,
+      "seconds": 81
+    },
+    "2020-07": {
+      "trees": 241,
+      "rows": 196713,
+      "seconds": 111
+    },
+    "2020-10": {
+      "trees": 166,
+      "rows": 220471,
+      "seconds": 99
+    },
+    "2021-01": {
+      "trees": 75,
+      "rows": 240524,
+      "seconds": 58
+    },
+    "2021-04": {
+      "trees": 69,
+      "rows": 260907,
+      "seconds": 66
+    },
+    "2021-07": {
+      "trees": 34,
+      "rows": 281885,
+      "seconds": 59
+    },
+    "2021-10": {
+      "trees": 28,
+      "rows": 304028,
+      "seconds": 52
+    }
+  }
+}
