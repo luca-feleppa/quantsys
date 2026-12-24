@@ -191,6 +191,16 @@ def setup_device(cfg: dict) -> torch.device:
     return device
 
 
+# HTTP errors carry the full URL, and some venues take credentials in the query
+# string: every record is redacted after formatting, tracebacks included.
+_URL_SECRET = re.compile(r"(?i)\b(client_id|client_secret|api_?key|refresh_token|access_token|token|signature)=[^&\s'\")]+")
+
+
+class RedactingFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        return _URL_SECRET.sub(r"\1=<redacted>", super().format(record))
+
+
 # Configures logging to stdout + rotating file (max 50 MB total).
 def setup_logging(level: int = logging.INFO, log_dir: str = "logs") -> None:
     """
@@ -203,7 +213,7 @@ def setup_logging(level: int = logging.INFO, log_dir: str = "logs") -> None:
 
     fmt       = "%(asctime)s  %(name)-24s  %(levelname)-8s  %(message)s"
     datefmt   = "%H:%M:%S"
-    formatter = logging.Formatter(fmt, datefmt=datefmt)
+    formatter = RedactingFormatter(fmt, datefmt=datefmt)
 
     root = logging.getLogger()
     root.setLevel(level)
