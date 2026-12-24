@@ -674,6 +674,37 @@ def check_model_dataset_scaler(model_state: "PipelineState",
     return out
 
 
+# canonical state of the dataset a run has just loaded, or None when it cannot vouch for it.
+# The sample count is the independent check: 01_update_data used to rewrite the npz without the
+# canonical, so the one on disk may belong to an older dataset.
+def canonical_state_for(n_train: int, path: Any = "models/pipeline_state.pkl",
+                        logger: Any = None) -> "Optional[PipelineState]":
+    if not Path(path).exists():
+        return None
+    state = PipelineState.load(str(path))
+    seen = getattr(state, "n_train_samples", None)
+    if seen is not None and seen != n_train:
+        (logger or logging.getLogger("quantsys.utils")).warning(
+            f"{path} descrive {seen:,} campioni di training, il dataset ne ha {n_train:,}: copia "
+            f"canonica ignorata. Rilancia scripts/01_download_data.py per riallinearla.")
+        return None
+    return state
+
+
+# state to save with weights trained on the canonical's dataset: the local one, unless its scaler
+# is another. The interval check cannot see this: two 1h datasets have the same interval.
+def state_of_dataset(local: "PipelineState", canonical: "Optional[PipelineState]",
+                     logger: Any = None) -> "PipelineState":
+    if canonical is None or scaler_fingerprint(local) == scaler_fingerprint(canonical):
+        return local
+    (logger or logging.getLogger("quantsys.utils")).warning(
+        f"PipelineState arch-locale con lo scaler di un altro dataset (target_scale "
+        f"{scaler_fingerprint(local)['target_scale']} contro "
+        f"{scaler_fingerprint(canonical)['target_scale']}): sostituito con la copia canonica, che "
+        f"non contiene il MacroNormalizer (lo scrive 01b_download_macro.py).")
+    return canonical
+
+
 # ──────────── model↔dataset MACRO VINTAGE identity (M1, 2026-08-05) ────────────
 # THE SECOND VINTAGE AXIS, found on 2026-08-04. The guard above covers the PRICE
 # RobustScaler and `target_scale`; MACRO normalization is not covered and cannot

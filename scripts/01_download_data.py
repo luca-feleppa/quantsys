@@ -6,6 +6,7 @@ PyCharm run configuration:
   Script: scripts/01_download_data.py
   Working dir: <project root>
 """
+import argparse
 import logging
 import os
 import time
@@ -15,10 +16,9 @@ import numpy as np
 
 from quantsys.utils import load_config, setup_logging, ensure_dirs, PipelineState, interval_minutes_from_cfg
 from quantsys.utils.atomic_save import atomic_save_npz, atomic_save_parquet
-from quantsys.data import fetch_klines, fetch_funding_rate
+from quantsys.data import assert_funding_available, fetch_klines, fetch_funding_rate
 from quantsys.features import FeatureBuilder, create_windows, temporal_split, canonical_feature_columns
 
-setup_logging()
 log = logging.getLogger("quantsys.script.01")
 
 
@@ -32,6 +32,10 @@ def main():
             _stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    # No options: it exists so that --help or a typo cannot start a production download.
+    argparse.ArgumentParser(description="Download completo da Binance: riscrive candele, features, "
+                                        "dataset e PipelineState di produzione").parse_args()
+    setup_logging()
     cfg  = load_config("config/default.yaml")
     dcfg = cfg["data"]
     fcfg = cfg["features"]
@@ -54,7 +58,7 @@ def main():
         f"[{df_raw['open_time'].iloc[0].date()} → {df_raw['open_time'].iloc[-1].date()}]"
     )
 
-    # 1b. perpetual futures funding rate (best-effort, non-blocking)
+    # 1b. perpetual futures funding rate (best-effort, unless the current dataset uses it)
     try:
         funding_df = fetch_funding_rate(
             symbol     = dcfg["symbol"],
@@ -65,6 +69,8 @@ def main():
     except Exception as _e:
         log.warning(f"Download funding rate fallito ({_e}) — continuo senza.")
         funding_df = None
+
+    assert_funding_available(funding_df, out / "lstm_dataset.npz")
 
     # holdout - drop data after holdout_start; keep this set untouched until final test
     holdout_start = cfg.get("training", {}).get("holdout_start", None)

@@ -15,6 +15,7 @@ NOTE: this script does NOT place real orders. It generates signals and
 
 Stop with: Ctrl+C
 """
+import argparse
 import asyncio
 import json
 import logging
@@ -48,7 +49,6 @@ from quantsys.utils import (load_config, setup_logging, setup_device, ensure_dir
 from quantsys.model.ensemble import EnsembleModel
 from quantsys.trading import SignalGenerator, RiskManager, Side, CloseReason
 
-setup_logging(logging.INFO)
 log = logging.getLogger("quantsys.live")
 
 
@@ -1659,6 +1659,10 @@ def main():
             _stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    # No options: it exists so that --help or a typo cannot start the run.
+    argparse.ArgumentParser(description="Live signal engine: runs until stopped, writes state and "
+                                        "signals under results/").parse_args()
+    setup_logging(logging.INFO)
     cfg    = load_config("config/default.yaml")
     # SN policy must match the training one (load_model consistency)
     from quantsys.model import set_sn_on_mu_only

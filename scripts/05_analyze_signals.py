@@ -7,6 +7,7 @@ PyCharm run configuration:
   Script: scripts/05_analyze_signals.py
   Working dir: <project root>
 """
+import argparse
 import json
 import logging
 import math
@@ -16,7 +17,6 @@ import numpy as np
 import pandas as pd
 
 from quantsys.utils import setup_logging
-setup_logging()
 log = logging.getLogger("quantsys.script.05")
 
 
@@ -44,6 +44,9 @@ def main():
             _stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    # No options: it exists so that --help or a typo cannot start the run.
+    argparse.ArgumentParser(description="Live signal statistics: updates dashboard_results.json").parse_args()
+    setup_logging()
     # QUANTSYS_ARCH env wins to propagate from pipeline parent
     import os as _os
     arch = _os.environ.get("QUANTSYS_ARCH") or _default_arch()

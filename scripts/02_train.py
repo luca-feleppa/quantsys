@@ -37,10 +37,9 @@ from torch.utils.data import DataLoader, TensorDataset
 
 torch.set_num_threads(int(_cpu_limit))
 
-from quantsys.utils import load_config, setup_logging, setup_device, ensure_dirs, models_root, dataset_npz_path
+from quantsys.utils import load_config, setup_logging, setup_device, ensure_dirs, models_root, dataset_npz_path, canonical_state_for, state_of_dataset
 from quantsys.model import QuantLSTM, student_t_nll, quantile_loss, EarlyStopping, set_clip_bounds
 
-setup_logging()
 log = logging.getLogger("quantsys.script.02")
 
 
@@ -508,7 +507,7 @@ def _per_regime_nll(mu_arr, sigma_arr, nu_arr, y_arr, regimes) -> dict:
 def _parse_distill_args():
     """Parse --distill and --teacher CLI flags."""
     import argparse
-    parser = argparse.ArgumentParser(add_help=False)
+    parser = argparse.ArgumentParser(description="Training on the current dataset; writes models/{arch}")
     parser.add_argument("--distill", action="store_true",
                         help="Enable knowledge distillation from teacher")
     parser.add_argument("--teacher", type=str, default="itransformer",
@@ -545,6 +544,8 @@ def main():
             _stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    distill_args = _parse_distill_args()     # first: --help must exit before anything is written
+    setup_logging()
     cfg   = load_config("config/default.yaml")
     _GRAD_CLIP = cfg.get("training", {}).get("grad_clip_norm", 1.0)
     # 2026-05-15: opt-in SN on mu_head only (anti-overfit). Default False = legacy
@@ -552,7 +553,6 @@ def main():
     from quantsys.model import set_sn_on_mu_only
     set_sn_on_mu_only(bool(cfg.get("training", {}).get("sn_on_mu_only", False)))
 
-    distill_args = _parse_distill_args()
     use_distillation = distill_args.distill
     use_multi_teacher = distill_args.multi_teacher
     teacher_arch     = distill_args.teacher
@@ -628,6 +628,12 @@ def main():
     X_vl, y_vl = to_t("X_val"),   to_t("y_val")
     X_te, y_te = to_t("X_test"),  to_t("y_test")
     n_feat = X_tr.shape[2]
+
+    # Read here, used when the state is saved: a dataset rebuilt during a long run also replaces the
+    # canonical on disk, and this run's weights belong to the npz just loaded. Sandboxes have their own.
+    _canon_state = None
+    if not (os.environ.get("QUANTSYS_MODELS_ROOT") or os.environ.get("QUANTSYS_DATASET_NPZ")):
+        _canon_state = canonical_state_for(len(y_tr), logger=log)
 
     # ── Stratified validation by regime (2026-05-15) ───────────────────────
     # load regime labels per val sample; if absent → None (graceful degrade)
@@ -920,7 +926,7 @@ def main():
         if mcfg.get("loss_type") != "quantile" or cfg["features"].get("target_type") != "log_rv":
             raise ValueError("model.median_loss=qlike needs loss_type=quantile and target_type=log_rv")
         from quantsys.utils import PipelineState
-        _ps0 = PipelineState.load(str(out_dir / "pipeline_state.pkl"))
+        _ps0 = state_of_dataset(PipelineState.load(str(out_dir / "pipeline_state.pkl")), _canon_state, log)
         _median_scale = float(_ps0.scaler.scale_[_ps0.scale_cols.index("target_ret")])
         log.info(f"median_loss=qlike: target scale {_median_scale:.4f}")
 
@@ -1488,6 +1494,7 @@ def main():
         log.warning(f"PipelineState load fallito (non critico): {e}")
         state = None
     if state is not None:
+        state = state_of_dataset(state, _canon_state, log)
         # anti-stale guard — if the arch-local pkl interval mismatches the current
         # config, the pkl belongs to a previous dataset (e.g. 1m under the 1h pivot):
         # try 01_download_data's canonical copy, else fail fast. Saving it stale would

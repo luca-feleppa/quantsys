@@ -5,7 +5,7 @@ then recomputes features and lstm_dataset over the whole history.
 
 ⚠ The full run is NOT a neutral operation: it refits the RobustScaler on the
    extended train split, rewrites features.parquet + lstm_dataset.npz and saves a
-   new PipelineState under models/{QUANTSYS_ARCH|lstm}/. On a line with FROZEN
+   new PipelineState under models/{QUANTSYS_ARCH|lstm}/ and models/. On a line with FROZEN
    models (the production vol one has target_scale persisted in its state) this
    breaks the train↔inference contract. When only the refreshed OHLCV history is
    needed — e.g. an offline judge computing realized RV from bars — use
@@ -27,7 +27,7 @@ import numpy as np
 
 from quantsys.utils import load_config, setup_logging, ensure_dirs, PipelineState, interval_minutes_from_cfg
 from quantsys.utils.atomic_save import atomic_save_npz, atomic_save_parquet
-from quantsys.data import fetch_klines_incremental, fetch_funding_rate
+from quantsys.data import assert_funding_available, fetch_klines_incremental, fetch_funding_rate
 from quantsys.features import FeatureBuilder, create_windows, temporal_split, canonical_feature_columns
 
 setup_logging()
@@ -127,6 +127,10 @@ def main():
             f"  Ultimo ts: {df_raw['open_time'].iloc[-1]}\n"
         )
         sys.exit(0)
+
+    # before the first write, so that a failure leaves candles and dataset aligned
+    if not args.candles_only:
+        assert_funding_available(funding_df, out / "lstm_dataset.npz")
 
     # persist the updated OHLCV parquet atomically
     raw_cols = ["open_time","close_time","open","high","low","close","volume",
@@ -288,6 +292,10 @@ def main():
     _ps_file = str(_ps_dir / "pipeline_state.pkl")
     state.save(_ps_file)
     log.info(f"PipelineState salvato → {_ps_file}")
+    # CANONICAL copy, as in 01_download_data: it must always describe the npz on disk.
+    _ps_canon = str(Path("models") / "pipeline_state.pkl")
+    state.save(_ps_canon)
+    log.info(f"PipelineState canonico → {_ps_canon}")
 
     print(f"""
 ═══════════════════════════════════════════

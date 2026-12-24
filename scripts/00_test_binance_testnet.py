@@ -20,6 +20,7 @@ Run:
 """
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import time
@@ -59,6 +60,8 @@ def _warn(msg: str): print(f"  {YLW}⚠{RST} {msg}")
 
 # end-to-end testnet test (5 steps); returns exit code 0 if all pass.
 def main() -> int:
+    # No options: it exists so that --help or a typo cannot place the test order.
+    argparse.ArgumentParser(description="Testnet connection test: places and cancels one limit order").parse_args()
     print(f"\n{'═' * 60}")
     print(f"  QUANTSYS · BINANCE FUTURES TESTNET — Connection Test")
     print(f"{'═' * 60}\n")

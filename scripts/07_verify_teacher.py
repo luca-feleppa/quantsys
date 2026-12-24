@@ -11,6 +11,7 @@ Recommends the best architecture as teacher for knowledge distillation.
 Usage:
   python scripts/07_verify_teacher.py
 """
+import argparse
 import json
 import sys
 import time
@@ -93,6 +94,8 @@ def main():
             _stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    # No options: it exists so that --help or a typo cannot start the run.
+    argparse.ArgumentParser(description="Teacher choice: rewrites models/teacher_analysis.json").parse_args()
     cfg = load_config("config/default.yaml")
     device = setup_device(cfg)
     mcfg = cfg["model"]

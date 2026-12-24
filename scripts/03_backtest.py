@@ -5,6 +5,7 @@ PyCharm run configuration:
   Script: scripts/03_backtest.py
   Working dir: <project root>
 """
+import argparse
 import json
 import logging
 import math
@@ -39,7 +40,6 @@ from quantsys.model import load_model
 from quantsys.model.ensemble import EnsembleModel
 from quantsys.trading import RiskManager, SignalGenerator, Side, CloseReason
 
-setup_logging()
 log = logging.getLogger("quantsys.script.03")
 
 
@@ -147,6 +147,10 @@ def align_regimes(regime: pd.Series, t_eval, bar_minutes: int) -> np.ndarray:
 
 # Entry point — batch inference, backtest loop, stress tests and dashboard export.
 def main():
+    # No options: it exists so that --help or a typo cannot start the run.
+    argparse.ArgumentParser(description="Backtest of the trained model: rewrites its metrics and the "
+                                        "dashboard results").parse_args()
+    setup_logging()
     cfg  = load_config("config/default.yaml")
     bcfg = cfg["backtest"]
     rcfg = cfg["risk"]

@@ -130,8 +130,8 @@ La pipeline scarica e prepara i dati prima del training. Per il primo avvio lasc
 
 | Script | Ruolo |
 |---|---|
-| `scripts/01_download_data.py` | download completo candele Binance + funding, rebuild dataset npz |
-| `scripts/01_update_data.py` | aggiornamento incrementale delle candele a oggi, poi **rebuild** di feature + npz con **re-fit dello scaler** e riscrittura del `PipelineState` |
+| `scripts/01_download_data.py` | download completo candele Binance (solo quelle chiuse) + funding, rebuild dataset npz. Se il funding non risponde e il dataset attuale lo usa, si ferma prima di riscrivere |
+| `scripts/01_update_data.py` | aggiornamento incrementale delle candele a oggi, poi **rebuild** di feature + npz con **re-fit dello scaler** e riscrittura del `PipelineState`, compresa la copia canonica `models/pipeline_state.pkl` |
 | `scripts/01_update_data.py --candles-only` | estende **solo** `data/raw_candles.parquet` e si ferma: nessuno scaler, nessun npz, nessuno state. Da usare quando i modelli a valle sono **congelati** e serve solo la storia OHLCV fresca |
 | `scripts/01b_download_macro.py` | macro FRED/yFinance + walk-forward regime `RegimeMarkovBTC` (clock orario; **~3h su 7 anni**, circa 3-5 minuti con `macro.regime_fit_backend: "numba"`, l'impostazione attuale: `THEORY.it.md` §4) |
 
@@ -139,7 +139,8 @@ La pipeline scarica e prepara i dati prima del training. Per il primo avvio lasc
 
 | Flag | Effetto |
 |---|---|
-| `--regime-only` | rigenera SOLO `regime_probs.parquet` + `regime_hmm.pkl` + `regime_wf_checkpoint.pkl` (salta macro/normalizer/npz; il costo resta il walk-forward) |
+| `--allow-missing-series` | (si può unire alla pipeline completa) accetta tabelle macro con meno colonne di quelle attuali; senza, la perdita di una serie ferma tutto prima della prima scrittura |
+| `--regime-only` | (esce con errore se il detector fallisce) rigenera SOLO `regime_probs.parquet` + `regime_hmm.pkl` + `regime_wf_checkpoint.pkl` (salta macro/normalizer/npz; il costo resta il walk-forward) |
 | `--regime-incremental` | **(B7)** appende dal checkpoint le sole barre nuove: 0-1 fit MLE, minuti. `regime_hmm.pkl` NON viene aggiornato (solo il full rebuild rifà il fit finale full-sample) |
 | `--regime-bootstrap-checkpoint` | ricostruzione una-tantum del checkpoint da pkl+parquet esistenti, con golden test integrato (replay vs parquet, fail-fast) |
 | `--skip-regime` | pipeline macro completa lasciando il regime detector **INTATTO** — il full rebuild con `statsmodels` rimappa gli indici dei regimi: da evitare a esperimenti aperti (le barre nuove si appendono con `--regime-incremental`) |

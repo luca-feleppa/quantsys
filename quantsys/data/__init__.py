@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from typing import Callable, Optional
 
+import numpy as np
 import pandas as pd
 
 log = logging.getLogger("quantsys.data")
@@ -71,6 +72,8 @@ def _sanitize(df: pd.DataFrame, interval: str) -> pd.DataFrame:
                 f"(max={big_gaps.max():.0f}s). Possibili halt o interruzioni feed."
             )
 
+    if df.empty:                                     # nothing published yet (exchange halt)
+        return df
     log.info(f"Caricate {len(df):,} candele  [{df['open_time'].iloc[0]} → {df['open_time'].iloc[-1]}]")
     return df
 
@@ -194,7 +197,12 @@ def fetch_klines(symbol: str, interval: str, limit: int,
         start_time: ISO 8601 start date, e.g. "2021-01-01"
                     "2021-01-01" → ~2.1M candles, full ATH+bear+recovery cycle
                     "2022-01-01" → ~1.3M candles, bear+recovery (faster)
+
+    Only closed candles are returned: the exchange also sends the one in progress, and a
+    partial bar, once stored, is never replaced by the incremental update.
     """
+    # Read before the request: a bar closing while the download runs may have been sent open.
+    now = pd.Timestamp.now(tz="UTC")
     if start_time is not None:
         # Try python-binance first (auto pagination + rate limiting).
         try:
@@ -209,8 +217,8 @@ def fetch_klines(symbol: str, interval: str, limit: int,
     else:
         raw = _fetch_via_requests(symbol, interval, limit=limit)
 
-    df = _raw_to_df(raw)
-    return _sanitize(df, interval)
+    df = _sanitize(_raw_to_df(raw), interval)
+    return df[df["close_time"] < now].reset_index(drop=True)
 
 
 # Incremental update: downloads only the delta since the last timestamp.
@@ -244,7 +252,8 @@ def fetch_klines_incremental(raw_path: str, symbol: str, interval: str) -> pd.Da
     # Drop the in-progress candle (not yet closed → could be partial).
     now_floored = pd.Timestamp.utcnow().floor(step) - step
 
-    if next_ts >= now_floored:
+    # now_floored is the last CLOSED bar: when it is exactly the next one, it is missing.
+    if next_ts > now_floored:
         log.info(f"Dataset già aggiornato fino a {last_ts} — nessun delta da scaricare.")
         return df_existing
 
@@ -259,6 +268,8 @@ def fetch_klines_incremental(raw_path: str, symbol: str, interval: str) -> pd.Da
 
     # Drop the current candle if still open.
     df_delta = df_delta[df_delta["open_time"] <= now_floored]
+    if df_delta.empty:                               # merging it would lose the datetime dtypes
+        return df_existing
 
     df_full = (
         pd.concat([df_existing, df_delta], ignore_index=True)
@@ -370,6 +381,21 @@ def fetch_funding_rate(symbol: str, start_time: str, output_dir: str) -> pd.Data
         f"→ {out_path}"
     )
     return df_full
+
+
+# A rebuild without funding drops its columns and carries on: refuse it when the dataset about
+# to be replaced has them. With no previous dataset, or one without funding, it stays optional.
+def assert_funding_available(funding_df: Optional[pd.DataFrame], npz_path) -> None:
+    if (funding_df is not None and len(funding_df)) or not Path(npz_path).exists():
+        return
+    with np.load(npz_path, allow_pickle=True) as z:
+        names = [str(c) for c in z["feature_names"]] if "feature_names" in z.files else []
+    lost = [c for c in names if c.startswith("funding_rate")]
+    if lost:
+        raise RuntimeError(
+            f"Funding rate non disponibile, ma {npz_path} contiene {lost}: il nuovo dataset le "
+            f"perderebbe. Nessun file del dataset è stato riscritto: riprova quando la fonte risponde."
+        )
 
 
 # 24h ticker statistics snapshot (price, volume, % change).

@@ -159,6 +159,31 @@ def run_regime_incremental(mcfg: dict, out: Path) -> int:
     return len(df_new)
 
 
+# Refuses a table without columns that the file it replaces has: a series that fails to download is
+# skipped with a warning, and the model would silently receive a different macro block.
+def assert_no_lost_columns(tables: dict, allow: bool) -> None:
+    lost = {}
+    for path, columns in tables.items():
+        if not path.exists():
+            continue
+        if path.suffix == ".npz":
+            with np.load(path, allow_pickle=True) as z:
+                old = z["macro_feature_names"].tolist() if "macro_feature_names" in z.files else []
+        else:
+            old = pd.read_parquet(path).columns
+        missing = [str(c) for c in old if c not in set(columns)]
+        if missing:
+            lost[path.name] = missing
+    if not lost:
+        return
+    msg = "colonne macro presenti nei file attuali e assenti dal nuovo download: " + "; ".join(
+        f"{k}: {', '.join(v)}" for k, v in lost.items())
+    if not allow:
+        raise SystemExit(f"[ERRORE] {msg}\nNessun file è stato riscritto. Riprova, oppure conferma la "
+                         f"perdita con --allow-missing-series.")
+    log.warning(f"--allow-missing-series: {msg}")
+
+
 # macro pipeline — download FRED/yfinance, MS regime, normalizer, merge into NN dataset
 def main():
     # Windows console defaults to cp1252 — unicode banner chars (═, ✓, █)
@@ -195,6 +220,9 @@ def main():
                       help="pipeline macro completa ma regime detector INTATTO "
                            "(regime_probs/regime_hmm non toccati) / full macro "
                            "pipeline but regime detector left untouched")
+    parser.add_argument("--allow-missing-series", action="store_true",
+                        help="accetta tabelle macro con meno colonne di quelle attuali "
+                             "/ accept macro tables with fewer columns than the current ones")
     args = parser.parse_args()
 
     cfg   = load_config("config/default.yaml")
@@ -263,6 +291,8 @@ def main():
     # --regime-only path: step 4 (regime) only, then exit. No macro/npz/state file touched.
     if args.regime_only:
         regime_df = run_regime_detection(mcfg, out, df_macro=None)
+        if regime_df.empty:
+            raise SystemExit("[ERRORE] --regime-only: regime detector fallito, causa nel warning sopra.")
         n_rows = len(regime_df)
         last_ts = regime_df.index.max() if n_rows else "n/d"
         # (audit MINOR-5) checkpoint banner conditional on the actual save
@@ -298,25 +328,29 @@ def main():
     fred    = FREDDownloader(api_key=fred_key)
     df_fred = fred.fetch_all(FRED_SERIES, start=start)
 
-    fred_path = out / "macro_fred.parquet"
-    atomic_save_parquet(df_fred, fred_path)
-    log.info(f"FRED → {fred_path}  ({df_fred.shape[1]} serie, {len(df_fred)} giorni)")
-
     # 2. download market data (indices, VIX, USD, ...) via yfinance
     log.info("Download dati mercato (yfinance) ...")
     df_yf = fetch_yfinance(YFINANCE_TICKERS, start=start)
-    yf_path = out / "macro_yfinance.parquet"
-    if not df_yf.empty:
-        atomic_save_parquet(df_yf, yf_path)
-        log.info(f"yfinance → {yf_path}  ({df_yf.shape[1]} serie)")
-    else:
+    if df_yf.empty:
         log.warning("yfinance vuoto — controlla la connessione o installa yfinance.")
 
     # 3. macro feature engineering (combines FRED + yfinance)
     log.info("Costruzione macro features ...")
     builder  = MacroFeatureBuilder()
     df_macro = builder.build(df_fred, df_yf)
+
+    # all tables are checked before the first write, so a refusal leaves one consistent vintage
+    fred_path  = out / "macro_fred.parquet"
+    yf_path    = out / "macro_yfinance.parquet"
     macro_path = out / "macro_features.parquet"
+    assert_no_lost_columns({fred_path: df_fred.columns, yf_path: df_yf.columns,
+                            macro_path: df_macro.columns, out / "lstm_dataset.npz": df_macro.columns},
+                           args.allow_missing_series)
+    atomic_save_parquet(df_fred, fred_path)
+    log.info(f"FRED → {fred_path}  ({df_fred.shape[1]} serie, {len(df_fred)} giorni)")
+    if not df_yf.empty:
+        atomic_save_parquet(df_yf, yf_path)
+        log.info(f"yfinance → {yf_path}  ({df_yf.shape[1]} serie)")
     atomic_save_parquet(df_macro, macro_path)
     log.info(f"Macro features → {macro_path}  ({df_macro.shape[1]} colonne)")
 
