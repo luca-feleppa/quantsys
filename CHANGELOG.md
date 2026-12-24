@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — Documents reread from a clone, guard for CONF1
+
+README, START, THEORY and site corrected where instructions or statements no longer matched the evidence; the claim's numbers do not change. Tests that need the dataset or the weights are now skipped on a clone instead of failing. New `scripts/vol/conf1_guard.py`: it keeps the candles of the single reading, stops it if the source is incomplete and can only withdraw a PASS.
+
+---
+
 ## 2026-12-24 — VPS shutdown corrected, credentials redacted in logs
 
 New `scripts/vps/shutdown_vps.ps1`: `04b` is stopped before the 08 UTC expiry and the last position is settled with the service stopped (`settle_expired.py`), because the service often settles and reopens in the same tick. Procedure in `deploy/vps/README.md`. Logs redact keys and tokens found in URLs.

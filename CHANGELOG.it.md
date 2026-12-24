@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — Documenti riletti da un clone, guardiano per CONF1
+
+README, START, THEORY e sito corretti dove istruzioni o frasi non corrispondevano più alle prove; i numeri del claim non cambiano. I test che richiedono dataset o pesi ora si saltano su un clone invece di fallire. Nuovo `scripts/vol/conf1_guard.py`: conserva le candele della lettura unica, la blocca se la fonte è incompleta e può solo ritirare un PASS.
+
+---
+
 ## 2026-12-24 — Spegnimento del VPS corretto, credenziali oscurate nei log
 
 Nuovo `scripts/vps/shutdown_vps.ps1`: `04b` si ferma prima della scadenza delle 08 UTC e l'ultima posizione si regola a servizio fermo (`settle_expired.py`), perché spesso il servizio regola e riapre nello stesso tick. Procedura in `deploy/vps/README.it.md`. I log oscurano chiavi e token presenti negli URL.
