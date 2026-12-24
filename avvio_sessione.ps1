@@ -47,6 +47,14 @@ $Py = Join-Path $ProjRoot ".venv\Scripts\python.exe"
 # EN: fail-fast when the venv is missing (explicit path: avoids python->base ambiguity).
 if (-not (Test-Path $Py)) { throw "venv non trovato/not found: $Py" }
 
+# The server contract ends on 2027-01-14: from that day there is nothing to pull, and block 4
+# only watches data that came from the server.
+if ((Get-Date) -ge [datetime]"2027-01-14") {
+    $SkipPull = $true
+    $SkipMonitor = $true
+    Write-Output "[sessione] server dismesso il 14/01/2027: niente pull ne' monitoraggio / server closed, no pull and no monitoring"
+}
+
 # --- 1. Pull + merge dal VPS / VPS pull + merge ------------------------------
 if (-not $SkipPull) {
     Write-Output "[sessione] pull+merge dal VPS (finestra $Days giorni)..."

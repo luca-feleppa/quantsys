@@ -21,7 +21,7 @@
 **Da fare, in ordine.**
 1. Chiudere CAL20, poi scrivere DENS1.
 2. Leggere le tre ricerche e registrare scelte e scarti in `docs/DECISIONS`.
-3. Preparare che cosa cambia a casa dal 13/01, quando il server non c'è più: `avvio_sessione.ps1`, controllo del book, contatori, `START` §5.3, README.
+3. Il 13/01, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
 
 **Scadenze.** **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; poi 12 e 13 gennaio, tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`.
 
@@ -35,7 +35,7 @@
 
 **Open roads.** CAL20 (how much of the advantage is left against a HAR-C corrected for hour of the week): judge being prepared, no number read; next, review, pre-registration, one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. Accessible instruments, low-turnover strategies, data never used: three searches started on 12-24; next, choose what deserves a gate.
 
-**To do, in order.** (1) Close CAL20, then write DENS1. (2) Read the three searches and record choices and rejections in `docs/DECISIONS`. (3) Prepare what changes at home from 01-13, when the server is gone: `avvio_sessione.ps1`, book check, counters, `START` §5.3, README.
+**To do, in order.** (1) Close CAL20, then write DENS1. (2) Read the three searches and record choices and rejections in `docs/DECISIONS`. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`.
 

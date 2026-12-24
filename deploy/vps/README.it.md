@@ -62,6 +62,7 @@ Un passo per volta, da casa, dalla root di progetto. Senza opzioni `shutdown_vps
 | 12/01/2027 | `python scripts/archive_data.py data/iv data/orderbook data/deribit_trades data/vps_staging results/vol_paper --to D:/quantsys_archive/server_final` | `VERIFIED` |
 | 12/01/2027 | `python scripts/vps/verify_vps_pull.py --archived D:/quantsys_archive/server_final` (circa 3 minuti) | `COMPLETE`, exit 0. Richiede servizi fermi, nessuna posizione aperta ed elenco del server più recente di 24 ore; confronta i valori di ogni riga. Una riga con la stessa chiave e valori diversi passa solo se il file del server è nell'archivio, byte per byte (nota: una del book, 16/07/2026 17:14:25) |
 | 13/01/2027, solo con exit 0 | a mano, nell'ordine: revocare la chiave API del testnet e la deploy key; cancellare dati, log, journal di systemd, `config/secrets.yaml`, chiavi e i residui fuori dal progetto elencati da `shutdown_vps.ps1` | — |
+| 13/01/2027, dopo la cancellazione | a mano: correggere le frasi al presente su forward test e collector (README §1, §3 e §6.2, `START` §5.3bis, `STATUS`) nelle due lingue | la routine di casa salta da sola il server dal 14/01 |
 
 ⚠ `04b` si ferma **prima** della scadenza delle 08 UTC, non dopo: spesso regola la posizione e ne apre un'altra nello stesso tick (48 volte su 77 da quando gira sul server). L'ultima posizione scade da sola; `-Settle` la registra con la stessa funzione di `04b` e non può inviare ordini.
 
