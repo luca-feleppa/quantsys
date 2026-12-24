@@ -14,7 +14,7 @@
 **Strade aperte.**
 | Strada | Stato | Prossimo passo |
 |---|---|---|
-| CAL20: quanto del vantaggio resta contro un HAR-C corretto per ora della settimana | giudice in preparazione, nessun numero letto | revisione, pre-registrazione, una lettura |
+| CAL20: un HAR-C corretto per ora della settimana batte l'HAR-C su BTC anche nel 2020-2021? (decide la baseline dei gate futuri, non contiene la rete) | giudice pronto e rivisto, nessun numero letto | una decisione dell'autore sul claim, poi pre-registrazione e una lettura |
 | DENS1: intervallo all'80% della varianza, letto insieme a CONF1 | da scrivere dopo CAL20 | pre-registrazione che nomini i dati riservati |
 | Strategie nuove | tre ricerche chiuse il 24/12: nessuna merita un gate oggi (D-47) | riaprire solo se si verifica una delle condizioni di D-47 |
 
@@ -25,7 +25,7 @@
 
 **Scadenze.** **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; poi 12 e 13 gennaio, tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`.
 
-**In attesa di una decisione.** Riscrivere il claim contro l'HAR-C corretto per calendario (lo dirà CAL20) · via libera ai passi di gennaio e revoca della chiave del testnet · continuare a casa la raccolta di opzioni e book dopo il 14/01 · indicare la licenza dei dati Binance (CC BY-NC-SA 4.0) prima di condividere pesi · conto Kraken: serve solo per misurare lo spread delle opzioni su richiesta di prezzo (D-47) · file Bitstamp e permesso di Kraken (`data/long`, note in `data/wf22/notes`).
+**In attesa di una decisione.** Riscrivere il claim contro l'HAR-C corretto per calendario (**prima di CAL20**) · via libera ai passi di gennaio e revoca della chiave del testnet · continuare a casa la raccolta di opzioni e book dopo il 14/01 · indicare la licenza dei dati Binance (CC BY-NC-SA 4.0) prima di condividere pesi · conto Kraken: serve solo per misurare lo spread delle opzioni su richiesta di prezzo (D-47) · file Bitstamp e permesso di Kraken (`data/long`, note in `data/wf22/notes`).
 
 **Difetti noti, non corretti.** Dataset e pesi di produzione hanno ancora 21 colonne macro in anticipo di un giorno (i corretti sono in `data/sandbox_cm1/pit`); la barra del 19/07/2026 14:00 UTC in `data/raw_candles.parquet` è parziale e non entra in nessuna etichetta.
 
@@ -33,13 +33,13 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** CAL20 (how much of the advantage is left against a HAR-C corrected for hour of the week): judge being prepared, no number read; next, review, pre-registration, one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. New strategies: three searches closed on 12-24, none deserves a gate today (D-47); reopen only if one of D-47's conditions occurs.
+**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read; next, a decision of the author on the claim, then pre-registration and one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. New strategies: three searches closed on 12-24, none deserves a gate today (D-47); reopen only if one of D-47's conditions occurs.
 
 **To do, in order.** (1) Close CAL20, then write DENS1. (2) Look for new effects on the accessible perpetuals (about 10 basis points round trip, 4 with resting orders): the cheapest verified route. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`.
 
-**Waiting for a decision.** Rewriting the claim against the calendar-corrected HAR-C (CAL20 will tell) · go-ahead for the January steps and revocation of the testnet key · whether to keep collecting options and book at home after 01-14 · stating the licence of the Binance data (CC BY-NC-SA 4.0) before sharing weights · a Kraken account: needed only to measure the spread of options by quote request (D-47) · Bitstamp file and Kraken's permission (`data/long`, notes in `data/wf22/notes`).
+**Waiting for a decision.** Rewriting the claim against the calendar-corrected HAR-C (**before CAL20**) · go-ahead for the January steps and revocation of the testnet key · whether to keep collecting options and book at home after 01-14 · stating the licence of the Binance data (CC BY-NC-SA 4.0) before sharing weights · a Kraken account: needed only to measure the spread of options by quote request (D-47) · Bitstamp file and Kraken's permission (`data/long`, notes in `data/wf22/notes`).
 
 **Known defects, not corrected.** The production dataset and weights still carry 21 macro columns one day early (the corrected ones are in `data/sandbox_cm1/pit`); the bar of 2026-07-19 14:00 UTC in `data/raw_candles.parquet` is partial and enters no label.
 
