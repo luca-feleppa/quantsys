@@ -1019,8 +1019,34 @@ experiments:
         - {label: {it: "alberi contro HAR-C, entrambi con implicita", en: "trees vs HAR-C, both with implied volatility"}, path: A.A3.ratio}
         - {label: {it: "implicita aggiunta agli alberi", en: "implied volatility added to the trees"}, path: B.B2.ratio}
         - {label: {it: "media con Chronos-3-Synth", en: "average with Chronos-3-Synth"}, path: B.B8.ratio}
-    consequence: {it: "**Vantaggio non dimostrato** sul 2022-2024: il claim vale per il 2024-26. Fra le dieci estensioni passano su BTC l'implicita, la media con Chronos e tutti gli ingressi insieme; le prime due attendono la replica su ETH.",
-                  en: "**Advantage not shown** over 2022-2024: the claim holds for 2024-26. Of the ten extensions, implied volatility, the average with Chronos and all inputs together pass on BTC; the first two await replication on ETH."}
+    consequence: {it: "**Vantaggio non dimostrato** sul 2022-2024: il claim vale per il 2024-26. Fra le dieci estensioni passano su BTC l'implicita, la media con Chronos e tutti gli ingressi insieme; su ETH si conferma solo l'implicita.",
+                  en: "**Advantage not shown** over 2022-2024: the claim holds for 2024-26. Of the ten extensions, implied volatility, the average with Chronos and all inputs together pass on BTC; on ETH only implied volatility is confirmed."}
+    teoria: "12.2"
+    data_state: report-su-disco
+
+  - id: wf22-eth
+    name: {it: "WF22, replica — che cosa migliora gli alberi anche su ETH?",
+           en: "WF22, replication — what improves the trees on ETH too?"}
+    line: vol-1h
+    scope: leva
+    status: chiuso
+    dates: {prereg: 2026-12-24, closed: 2026-12-24}
+    question: {it: "Le estensioni passate su BTC nel 2022-2024 migliorano gli alberi anche su ETH?",
+               en: "Do the extensions that passed on BTC in 2022-2024 improve the trees on ETH too?"}
+    prior: {it: "Prima di BTC: implicita 30%, media con Chronos 8%.", en: "Before BTC: implied volatility 30%, average with Chronos 8%."}
+    lever: {it: "volatilità implicita a 30 ore fra gli ingressi; media 50/50 con Chronos-3-Synth", en: "30-hour implied volatility among the inputs; 50/50 average with Chronos-3-Synth"}
+    threshold: {it: "rapporto con gli alberi di controllo ≤ 0.98, significativo con Holm su 2, una lettura", en: "ratio to the control trees ≤ 0.98, significant with Holm over 2, one reading"}
+    split: test
+    verdict: PASS
+    numbers:
+      source: results/vols/wf22_eth_read.json
+      keys:
+        - {label: {it: "implicita aggiunta agli alberi", en: "implied volatility added to the trees"}, path: replication.B2.ratio}
+        - {label: {it: "p dell'implicita, a una coda", en: "p of implied volatility, one-sided"}, path: replication.B2.p_one_sided}
+        - {label: {it: "media con Chronos-3-Synth", en: "average with Chronos-3-Synth"}, path: replication.B8.ratio}
+        - {label: {it: "p della media, a una coda", en: "p of the average, one-sided"}, path: replication.B8.p_one_sided}
+    consequence: {it: "Passa **solo l'implicita**. ⚠ Un HAR-C che vede la stessa implicita fa altrettanto (fuori gate), quindi un candidato nuovo si giudica contro quello.",
+                  en: "**Only implied volatility** passes. ⚠ A HAR-C that sees the same implied volatility does as well (off gate), so a new candidate is judged against that one."}
     teoria: "12.2"
     data_state: report-su-disco
 

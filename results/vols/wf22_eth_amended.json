@@ -1,0 +1,16 @@
+{
+  "replication": {
+    "B2": {
+      "floor_hours": 0,
+      "judge": "PASS",
+      "material": true,
+      "outcome": "PASS"
+    },
+    "B8": {
+      "floor_hours": 0,
+      "judge": "NOT_SHOWN",
+      "material": true,
+      "outcome": "NOT_SHOWN"
+    }
+  }
+}

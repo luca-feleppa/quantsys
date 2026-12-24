@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-24T10:20:31Z">
+<meta property="article:modified_time" content="2026-12-24T11:48:08Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-24 10:20 UTC · commit dda0971
+  <p class="stamp">build 2026-12-24 11:48 UTC · commit a09ee67
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -238,29 +238,29 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 40 esperimenti registrati — 39 chiusi e 1 ancora
+<p>Su 41 esperimenti registrati — 40 chiusi e 1 ancora
 aperti, distribuiti su 4 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
 <div class="grid">
   <div class="card">
     <h3>soglia superata</h3>
-    <div class="big ok">10</div>
-    <p>su 39 esperimenti chiusi · esito «PASS»</p>
+    <div class="big ok">11</div>
+    <p>su 40 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
     <div class="big no">25</div>
-    <p>su 39 esperimenti chiusi · esito «FAIL»</p>
+    <p>su 40 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 39 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 40 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
-<p><b>Questi numeri non sono un punteggio.</b> 3 PASS riguardano la domanda «esiste un segnale»: gli altri 7 riguardano il metro con cui si misura. Un gate di metodo o di riproducibilità superato non aggiunge un risultato: cambia o certifica lo strumento di confronto. Dove lo strumento è cambiato, è diventato più severo — la baseline econometrica di riferimento è stata sostituita con una più forte, e il vantaggio dichiarato si è ridotto di conseguenza.</p>
+<p><b>Questi numeri non sono un punteggio.</b> 3 PASS riguardano la domanda «esiste un segnale»: gli altri 8 riguardano il metro con cui si misura. Un gate di metodo o di riproducibilità superato non aggiunge un risultato: cambia o certifica lo strumento di confronto. Dove lo strumento è cambiato, è diventato più severo — la baseline econometrica di riferimento è stata sostituita con una più forte, e il vantaggio dichiarato si è ridotto di conseguenza.</p>
 
 <div class="warn">
 <b>La disciplina è applicata da questa pagina, non solo dichiarata.</b> Il generatore che
@@ -526,8 +526,15 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   <h3>WF22 — la ricetta ad alberi regge sul 2022-2024?</h3>
   <p class="meta">Linea volatilità 1h · esiste un segnale? · pre-reg 2026-12-24 → chiuso 2026-12-24 · split test
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.2</p>
-  <dl><dt>Domanda</dt><dd>In walk-forward su BTC, anni 2022-2024, gli alberi battono l&#x27;HAR-C giornaliero? E battono l&#x27;HAR-C quando entrambi vedono la volatilità implicita?</dd><dt>Prior dichiarato</dt><dd>Alberi contro HAR-C 50%, HAR-C a 5 minuti 60%, con implicita 40%.</dd><dt>Leva</dt><dd>nessuna per il verdetto; dieci estensioni degli alberi in una famiglia a parte</dd><dt>Soglia</dt><dd>rapporto ≤ 0.95 (≤ 0.97 per l&#x27;HAR-C a 5 minuti), significativo con Holm su 3, una lettura</dd><dt>Conseguenza</dt><dd><b>Vantaggio non dimostrato</b> sul 2022-2024: il claim vale per il 2024-26. Fra le dieci estensioni passano su BTC l&#x27;implicita, la media con Chronos e tutti gli ingressi insieme; le prime due attendono la replica su ETH.</dd></dl>
+  <dl><dt>Domanda</dt><dd>In walk-forward su BTC, anni 2022-2024, gli alberi battono l&#x27;HAR-C giornaliero? E battono l&#x27;HAR-C quando entrambi vedono la volatilità implicita?</dd><dt>Prior dichiarato</dt><dd>Alberi contro HAR-C 50%, HAR-C a 5 minuti 60%, con implicita 40%.</dd><dt>Leva</dt><dd>nessuna per il verdetto; dieci estensioni degli alberi in una famiglia a parte</dd><dt>Soglia</dt><dd>rapporto ≤ 0.95 (≤ 0.97 per l&#x27;HAR-C a 5 minuti), significativo con Holm su 3, una lettura</dd><dt>Conseguenza</dt><dd><b>Vantaggio non dimostrato</b> sul 2022-2024: il claim vale per il 2024-26. Fra le dieci estensioni passano su BTC l&#x27;implicita, la media con Chronos e tutti gli ingressi insieme; su ETH si conferma solo l&#x27;implicita.</dd></dl>
   <div class="nums"><span>alberi contro HAR-C <b>0.9503</b></span><span>p a una coda <b>0.1533</b></span><span>alberi contro HAR-C, entrambi con implicita <b>1.0492</b></span><span>implicita aggiunta agli alberi <b>0.9337</b></span><span>media con Chronos-3-Synth <b>0.9166</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp ok">
+  <h3>WF22, replica — che cosa migliora gli alberi anche su ETH?</h3>
+  <p class="meta">Linea volatilità 1h · questa modifica migliora il modello? · pre-reg 2026-12-24 → chiuso 2026-12-24 · split test
+  · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.2</p>
+  <dl><dt>Domanda</dt><dd>Le estensioni passate su BTC nel 2022-2024 migliorano gli alberi anche su ETH?</dd><dt>Prior dichiarato</dt><dd>Prima di BTC: implicita 30%, media con Chronos 8%.</dd><dt>Leva</dt><dd>volatilità implicita a 30 ore fra gli ingressi; media 50/50 con Chronos-3-Synth</dd><dt>Soglia</dt><dd>rapporto con gli alberi di controllo ≤ 0.98, significativo con Holm su 2, una lettura</dd><dt>Conseguenza</dt><dd>Passa <b>solo l&#x27;implicita</b>. ⚠ Un HAR-C che vede la stessa implicita fa altrettanto (fuori gate), quindi un candidato nuovo si giudica contro quello.</dd></dl>
+  <div class="nums"><span>implicita aggiunta agli alberi <b>0.9364</b></span><span>p dell&#x27;implicita, a una coda <b>0.0006</b></span><span>media con Chronos-3-Synth <b>0.9605</b></span><span>p della media, a una coda <b>0.0921</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp no">
   <h3>OPTCOST — chi quota opzioni BTC guadagna, e quanto paga davvero un taker?</h3>
