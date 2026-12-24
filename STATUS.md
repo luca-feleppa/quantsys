@@ -11,7 +11,7 @@
 
 **Da fare, in ordine.**
 1. WKND è chiuso: l'effetto fine settimana di CROSS22 non si conferma su dodici coppie mai valutate (0.990, p 0.36). Niente varianti.
-2. Simulazioni sul numero di trasformate coseno e sugli anni di storia (`scripts/research/null3_design.py`): regola per i gate futuri, nessuna costante di WF22 cambia.
+2. NULL3 è chiuso (solo dati simulati, piano scritto prima). **Regola per i gate futuri:** `cosine_test` con int(0.00773·n) trasformate, al massimo 24. Con errori persistenti fino a 5 giorni il test al 5% rifiuta al più il 6.0% delle volte; se durano un mese arriva all'11% sui campioni corti (2.200 ore) e al 5.8% su 26.000 ore. Il tetto di 24 è stato scelto dopo aver visto la prima tabella e confermato su traiettorie nuove. **Anni di storia:** con un segnale che su dati quasi illimitati vale 0.885, gli alberi ottengono in media 1.024 con 3 anni, 0.981 con 6, 0.955 con 12, 0.931 con 24. Metà del guadagno richiede circa 17 anni (intervallo da 12 a oltre 24); otto serie della stessa legge, 3 anni ciascuna, danno 0.915. Le costanti di WF22 e CONF1 non cambiano.
 3. Un candidato nuovo con l'implicita ha come baseline l'HAR-C con la stessa implicita. Serve una pre-registrazione su dati non letti: per BTC restano solo quelli riservati dal 22/10/2026.
 
 **Dove sono le cose.** Dati in `data/wf22` e `data/wknd` (fuori da git), appunti di ricerca in `data/wf22/notes`.
@@ -20,7 +20,7 @@
 
 **To do, in order.**
 1. WKND is closed: CROSS22's weekend effect is not confirmed on twelve pairs never scored (0.990, p 0.36). No variants.
-2. Simulations on the number of cosine transforms and on years of history (`scripts/research/null3_design.py`): a rule for future gates, no WF22 constant changes.
+2. NULL3 is closed (simulated data only, plan written beforehand). **Rule for future gates:** `cosine_test` with int(0.00773·n) transforms, at most 24. With errors persisting up to 5 days the 5% test rejects at most 6.0% of the time; if they last a month it reaches 11% on short samples (2,200 hours) and 5.8% on 26,000 hours. The ceiling of 24 was chosen after seeing the first table and confirmed on new paths. **Years of history:** with a signal worth 0.885 on almost unlimited data, the trees obtain on average 1.024 with 3 years, 0.981 with 6, 0.955 with 12, 0.931 with 24. Half of the gain takes about 17 years (interval from 12 to beyond 24); eight series of the same law, 3 years each, give 0.915. The constants of WF22 and CONF1 do not change.
 3. A new candidate with implied volatility has as its baseline the HAR-C with the same implied volatility. It needs a pre-registration on unread data: for BTC only those reserved from 2026-10-22 are left.
 
 **Where things are.** Data in `data/wf22` and `data/wknd` (outside git), research notes in `data/wf22/notes`.
@@ -258,6 +258,10 @@
 ⚠ **Note of 12-23, no reserved data read:** the report will also list the dropped hours (`dropped`), because one missing candle removes 151 of them and in UNI1 the hole fell right in the crash. Hypotheses, thresholds, dates, weights and dropping rules do not change.
 
 ⚠ **Note of 12-24, no reserved data read:** the test CONF1 decides with (Diebold-Mariano at lag 30) rejects a true null 9-19% of the time instead of 5%. The frozen rule stays, but the report adds `p_calibrated`: a PASS that this p does not confirm at 0.05 must be stated as **not confirmed**. It is one constraint more, never one less.
+
+🇮🇹 **Nota (24/12, prima di qualunque lettura).** Il p calibrato che `conf1_judge.py` stampa accanto all'esito usa 50 trasformate; con circa 8.760 etichette la regola nuova (NULL3) ne indica 24. La differenza è piccola: al 5% rifiutano il 5.3% contro il 4.7% con errori persistenti per 5 giorni, il 9.8% contro l'8.2% per un mese. Alla lettura si riporta anche il p a 24. La regola che decide e il codice congelato non cambiano.
+
+**EN** **Note (12-24, before any reading).** The calibrated p that `conf1_judge.py` prints next to the outcome uses 50 transforms; with about 8,760 labels the new rule (NULL3) gives 24. The difference is small: at 5% they reject 5.3% against 4.7% with errors persisting for 5 days, 9.8% against 8.2% for a month. At the reading the p at 24 is reported too. The deciding rule and the frozen code do not change.
 
 ---
 

@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — NULL2 e NULL3: simulazioni sul protocollo
+
+NULL2 (pipeline vera su candele simulate): nessuna conclusione, il controllo positivo non è stato rilevato. NULL3: nei gate futuri `cosine_test` usa al massimo 24 trasformate; con 3-6 anni di dati gli alberi recuperano poco o nulla di un segnale vero.
+
+---
+
 ## 2026-12-24 — WKND: l'effetto fine settimana non si conferma
 
 Dodici coppie quotate in BTC mai valutate, 2020-2021, una lettura: alberi contro HAR-C 0.990 (p 0.36), HAR-C con pendenze del fine settimana 1.046 (p 0.82). Filone chiuso.

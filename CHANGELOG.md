@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — NULL2 and NULL3: simulations on the protocol
+
+NULL2 (the real pipeline on simulated candles): no conclusion, the positive control was not detected. NULL3: in future gates `cosine_test` uses at most 24 transforms; with 3-6 years of data the trees recover little or nothing of a true signal.
+
+---
+
 ## 2026-12-24 — WKND: the weekend effect is not confirmed
 
 Twelve BTC-quoted pairs never scored, 2020-2021, one reading: trees against HAR-C 0.990 (p 0.36), HAR-C with weekend slopes 1.046 (p 0.82). Line closed.
