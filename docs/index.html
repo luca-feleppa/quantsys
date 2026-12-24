@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-24T12:07:29Z">
+<meta property="article:modified_time" content="2026-12-24T14:53:23Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats a daily-refitted HAR-C by 21.0% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486). Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-12-24 12:07 UTC · commit c46de7c
+  <p class="stamp">build 2026-12-24 14:53 UTC · commit d1bc75f
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -110,13 +110,14 @@ without a positive answer.
   <div class="card">
     <h3>Current claim, against a daily-refitted HAR-C</h3>
     <div class="big">−21.0%</div>
-    <p>QLIKE against the <b>strongest</b> baseline tested, a jump-robust HAR refitted every day by
+    <p>QLIKE against a jump-robust HAR refitted every day by
     weighted least squares. Mean over four independent 5-seed trainings:
     −21.0% on test (from −18.8% to −24.5%), −18.8% on val
     (from −16.3% to −20.6%).
     Test split: model <b>0.243</b>, HAR-C <b>0.307</b>, naive persistence <b>0.793</b>. Lower is better.
     Macro inputs enter only after their publication. The claim is about BTC: on ten other coins
-    the weights trained on BTC do not beat HAR-C.</p>
+    the weights trained on BTC do not beat HAR-C. A HAR-C corrected by hour of the week does better
+    still over 2022-2024 (gate WF22): these percentages are against the version without it.</p>
   </div>
   <div class="card">
     <h3>Directional line</h3>

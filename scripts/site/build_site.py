@@ -413,13 +413,14 @@ without a positive answer.
   <div class="card">
     <h3>Current claim, against a daily-refitted HAR-C</h3>
     <div class="big">−{h["test_edge_pct"]:.1f}%</div>
-    <p>QLIKE against the <b>strongest</b> baseline tested, a jump-robust HAR refitted every day by
+    <p>QLIKE against a jump-robust HAR refitted every day by
     weighted least squares. Mean over four independent 5-seed trainings:
     −{h["test_edge_pct"]:.1f}% on test (from −{h["test_lo"]:.1f}% to −{h["test_hi"]:.1f}%), −{h["val_edge_pct"]:.1f}% on val
     (from −{h["val_lo"]:.1f}% to −{h["val_hi"]:.1f}%).
     Test split: model <b>{h["test_nn"]:.3f}</b>, HAR-C <b>{h["test_harc"]:.3f}</b>, naive persistence <b>{h["test_naive"]:.3f}</b>. Lower is better.
     Macro inputs enter only after their publication. The claim is about BTC: on ten other coins
-    the weights trained on BTC do not beat HAR-C.</p>
+    the weights trained on BTC do not beat HAR-C. A HAR-C corrected by hour of the week does better
+    still over 2022-2024 (gate WF22): these percentages are against the version without it.</p>
   </div>
   <div class="card">
     <h3>Directional line</h3>
@@ -455,13 +456,14 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
   <div class="card">
     <h3>Claim attuale, contro HAR-C ristimato ogni giorno</h3>
     <div class="big">−{h["test_edge_pct"]:.1f}%</div>
-    <p>QLIKE contro la baseline <b>più forte</b> fra quelle provate, un HAR jump-robust ristimato
+    <p>QLIKE contro un HAR jump-robust ristimato
     ogni giorno ai minimi quadrati pesati. Media di quattro addestramenti indipendenti da 5 semi:
     −{h["test_edge_pct"]:.1f}% su test (da −{h["test_lo"]:.1f}% a −{h["test_hi"]:.1f}%), −{h["val_edge_pct"]:.1f}% su val
     (da −{h["val_lo"]:.1f}% a −{h["val_hi"]:.1f}%). Split di test: modello <b>{h["test_nn"]:.3f}</b>,
     HAR-C <b>{h["test_harc"]:.3f}</b>, persistenza ingenua <b>{h["test_naive"]:.3f}</b>. Più basso è
     meglio. Gli ingressi macro entrano solo dopo la pubblicazione. Il claim vale per BTC: su altre
-    dieci monete i pesi addestrati su BTC non battono HAR-C.</p>
+    dieci monete i pesi addestrati su BTC non battono HAR-C. Un HAR-C corretto per l'ora della
+    settimana fa ancora meglio sul 2022-2024 (gate WF22): queste percentuali sono contro la versione senza.</p>
   </div>
   <div class="card">
     <h3>Linea direzionale</h3>
