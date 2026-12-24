@@ -108,7 +108,7 @@ def simulate(par: dict, n: int, g: np.random.Generator, week=None, load: float =
     tilt[1:] = np.exp(load * z[:-1] - load ** 2 / 2)                    # known one hour before the return it scales
     shock, b = (e * np.sqrt(s * (tilt if feed else 1.0))).tolist(), par["b"]
     mu, cap = par["mean_r2"], CAP * par["mean_r2"]
-    q, ab, r, hits = [mu] * m, [mu / BV] * m, [0.0] * m, 0
+    q, ab, r, sd, hits = [mu] * m, [mu / BV] * m, [0.0] * m, [0.0] * m, 0
     sums = [[w * mu, w * mu / BV, w] for w in WINDOWS]
     last = mu ** 0.5
     for i in range(m):
@@ -118,7 +118,8 @@ def simulate(par: dict, n: int, g: np.random.Generator, week=None, load: float =
         v /= F3.H
         if v > cap:
             v, hits = cap, hits + 1
-        x = v ** 0.5 * shock[i]
+        sd[i] = v ** 0.5
+        x = sd[i] * shock[i]
         r[i], q[i], ab[i] = x, x * x, abs(x) * last
         last = abs(x)
         for u in sums:
@@ -126,7 +127,7 @@ def simulate(par: dict, n: int, g: np.random.Generator, week=None, load: float =
             u[0] += q[i] - (q[j] if j >= 0 else mu)
             u[1] += ab[i] - (ab[j] if j >= 0 else mu / BV)
     r = np.asarray(r) * (1.0 if feed else np.sqrt(tilt))
-    return {"r": r[BURN:], "z": z[BURN:], "cap_hits": hits}
+    return {"r": r[BURN:], "z": z[BURN:], "sd": np.asarray(sd[BURN:]), "cap_hits": hits}
 
 
 def ar1(g: np.random.Generator, n: int, phi: float) -> np.ndarray:
