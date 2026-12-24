@@ -2,11 +2,15 @@
 
 # ROADMAP — Vol Book: stato e residui
 
-**Riconciliata il 2026-12-22.** Coda corrente e preregistrazioni vincolanti: [STATUS.md](../STATUS.md), sezioni in testa. Questo file conserva gli ID e i residui utili; non autorizza training, modifiche live o nuove letture dei gate. Gli esiti completi restano in [THEORY.it.md](../THEORY.it.md) §12 e nello storico di stato.
+**Riconciliata il 2026-12-24.** Coda corrente e preregistrazioni vincolanti: [STATUS.md](../STATUS.md), sezioni in testa. Questo file conserva gli ID e i residui utili; non autorizza training, modifiche live o nuove letture dei gate. Gli esiti completi restano in [THEORY.it.md](../THEORY.it.md) §12 e nello storico di stato.
 
 ## Priorità correnti
 
-E1 stadio 2 è **CHIUSO, NESSUNA CONCLUSIONE** (10/09): niente seconde letture né inversione del segnale senza nuova preregistrazione. FT1 è implementato-inerte e **non avviato**: audit di potenza fatto il 15/09, con emendamento 1 adottato (① declassata a controllo pre-calcolato, claim di ②a col suo limite, conteggio degli esiti dell'esecutore, momento di lettura, ②b/③b misurabili) — il giudice FT1 è in codice con test sentinella dal 17/09 (`scripts/vol/ft1_execution_judge.py`); vintage macro deciso il 17/09: nessuna promozione (FT1 non legge i forecast); go-live solo su istruzione esplicita e con ledger flat dopo settlement. Il contatore E1 della routine è stato ritirato il 17/09. ENC1 è chiuso con NESSUNA CONCLUSIONE (21/10) e D1 è **ritirato** (22/12): la finestra live era vecchia di 30 ore. Ricalcolato, il modello aggiunge informazione all'ATM a 30h (D1-bis PASS); ENC2 passa val e manca la materialità sul test; nessuna di cinque strategie al netto dei costi passa (STRAT1). FT1 resta bloccato su due punti: una gamba rifiutata lascia senza compensazione le gambe precedenti, e il DVOL è sopra la soglia 0.561, quindi la farfalla che il gate misura non si aprirebbe.
+**Un solo gate è aperto, CONF1:** la media fra rete e alberi senza macro, pesi congelati, sui dati dal 2026-10-22 in poi; una sola lettura dopo il 23/10/2027. Nient'altro in questo file è in corso.
+
+**Il braccio operativo si ferma con il VPS**, il cui contratto scade il 14/01/2027 (D-26 e D-39 in [DECISIONS](DECISIONS.it.md)). FT1, il test della struttura adattiva, quindi **non è stato avviato** (D-08): richiede 16 settimane di esecuzione continua. Il suo giudice è nel codice (`scripts/vol/ft1_execution_judge.py`), e il difetto che lo bloccherebbe è documentato: una gamba rifiutata lascia senza compensazione le gambe precedenti. Le voci qui sotto con `04b` richiedono un nuovo host prima di poter essere provate.
+
+**Che cosa lasciano i gate chiusi.** Il modello aggiunge informazione alla volatilità ATM a 30h (D1-bis PASS), ma contro l'implicita il guadagno su test non è materiale (ENC2), e nessuna delle strategie provate copre i propri costi (STRAT1, STRAT2). E1 stadio 2 ed ENC1 sono chiusi senza conclusione: niente seconde letture.
 
 ## Residui conservati
 
@@ -18,10 +22,10 @@ E1 stadio 2 è **CHIUSO, NESSUNA CONCLUSIONE** (10/09): niente seconde letture n
 | A13 / A13a | Pin-close e gamma cap inerti. Pin-close parcheggiato: unità utile = trigger, n_trig≥20 nel disegno storico; scegliere offline appaiato o forward eseguito. E1 non conclusivo non promuove né declassa automaticamente la leva. | STATUS, `04b --pin-close-hours/--pin-close-band` |
 | A14 | Sizing vega inerte (`--size-mode vega`, `--size-vega-target`). Non attivare sulla base della vecchia checklist post-v1: nuova decisione e preregistrazione sul design corrente. | STATUS, `04b` |
 | MacroNormalizer | Pin implementato-inerte (`--macro-norm` su 04b e replay), riferimento dichiarato 20260730. Pin del normalizzatore e promozione del parquet sono decisioni distinte; nessuna attivazione presunta. | [START](../START.it.md), STATUS 31/07 e stato corrente |
-| B1 / L2 | Stadio 1 non conclusivo per controllo positivo fallito. Non riaprire automaticamente a h=3. A h=30 attendere n_eff=216; date subordinate alla continuità. Nessun produttore permanente delle kline 1m. | STATUS 10/08 e stato corrente |
+| B1 / L2 | Stadio 1 non conclusivo per controllo positivo fallito. Non riaprire automaticamente a h=3. A h=30 il disegno richiede n_eff=216; al 2026-12-22 era 124.1, e il collector si ferma con il VPS a metà gennaio 2027, quindi il campione non sarà raggiunto senza un nuovo host. | STATUS 10/08 e stato corrente |
 | CAFN | Parcheggiato, prior basso; riapertura solo con nuova definizione del perimetro e gate. | [START](../START.it.md), STATUS 20/07 |
 | Replay C1 | La vecchia checklist lasciava pendente il confronto completo su tick live/replay futuri sovrapposti dopo il funding-refresh. Non confonderlo con la parità del solo refactor C2; conservarlo come verifica da riconciliare prima di dichiarare copertura completa. | STATUS 18/07 |
-| Dashboard | D1–D5 conservati (D6 fatto 2026-09-17): proposte ancora utili, non preregistrazioni. Le viste di risultati non possono anticipare gate o descrittivi vincolati. | [DASHBOARD_IMPROVEMENTS](DASHBOARD_IMPROVEMENTS.it.md) |
+| Dashboard | D1–D5 e la parte grafica di D6: proposte, non preregistrazioni. Nessuna vista può calcolare statistiche sul campione riservato. | [DASHBOARD_IMPROVEMENTS](DASHBOARD_IMPROVEMENTS.it.md) |
 
 ## Voci esaurite rimosse dalla coda
 
@@ -35,5 +39,3 @@ E1 stadio 2 è **CHIUSO, NESSUNA CONCLUSIONE** (10/09): niente seconde letture n
 | MFIV | Derivazione completata; comparatore v2 FAIL 18/08, n=41. ATM resta comparatore, MFIV diagnostica; nessuna v3. |
 | C2 / C4 infrastruttura | Refactor 2ter e greeks+sync completati il 18/07, documentati in README/START/THEORY. |
 | R1 | Non è più un'attività da eseguire il 04/08: usare esito e vincoli di provenienza in STATUS/THEORY, senza promozione implicita del modello. |
-
-**Ritiro checklist:** `POST_GATE_V1.md` e `RIPRESA.md` eliminati il 10/09 dopo riconciliazione. I residui sono nella tabella sopra; gli esiti e le preregistrazioni restano nello storico di STATUS e in Git. Le menzioni nelle voci storiche indicano i file presenti a quella data, non istruzioni correnti. Promemoria operativo conservato: rivalutare rinnovo/disdetta VPS verso dicembre 2026.

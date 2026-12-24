@@ -8,7 +8,7 @@
 
 ## Indice
 
-Guida ordinata per **fase operativa**: **0. Stato & comandi rapidi** → **1. Setup e dipendenze** (installazione, Windows/PowerShell, hardware, parametri interval) → **2. Dati** → **3. Modellazione** (train / walk-forward / Optuna / distillation / CAFN) → **4. Valutazione** (backtest / verify / vol-judge / short-vol) → **5. Deploy & inferenza** (routine di sessione, live, vol-paper, collector forward, dashboard) → **Appendice: file layout**. Tutti i comandi si lanciano dalla **root** `E:\quantsys_project`.
+Guida ordinata per **fase operativa**: **0. Stato & comandi rapidi** → **1. Setup e dipendenze** (installazione, Windows/PowerShell, hardware, parametri interval) → **2. Dati** → **3. Modellazione** (train / walk-forward / Optuna / distillation / CAFN) → **4. Valutazione** (backtest / verify / vol-judge / short-vol) → **5. Deploy & inferenza** (routine di sessione, live, vol-paper, collector forward, dashboard) → **Appendice: file layout**. Tutti i comandi si lanciano dalla **root** del repository.
 
 ---
 
@@ -34,7 +34,7 @@ python scripts/99_replay_live_vs_training.py         # diagnostica parity live �
 
 ### 0.2 Stato del sistema
 
-- **Production = linea vol-1h** (`features.target_type: log_rv`, iTransformer **5 membri** in `models/itransformer/`): unico segnale **PASS OOS** del progetto.
+- **Production = linea vol-1h** (`features.target_type: log_rv`, iTransformer **5 membri** in `models/itransformer/`): l'unico target con gate superati fuori campione. Pesi e dati non sono nel repository.
 - **Braccio short-vol** in forward test su Deribit testnet via `04b_vol_paper.py` — servizio **systemd sul VPS 24/7**, non a casa (§5.3). Gate v1 (n=20) **FAIL 0/3 il 2026-07-18**; ⚠ Le previsioni registrate prima del fix del 22/12/2026 sono vecchie di 30 ore: non vanno mai unite a quelle successive.
 - **Linea direzionale** (`target_type: ret`, `03_backtest.py`/`04_live_signals.py`): **nessun alpha OOS a nessun timeframe** — codice vivo e bit-invariato, tenuto come *negative-control* scientifico. Paper-only, nessun ordine reale.
 - **Invariante z-score:** ogni nuovo entry-point deve chiamare `PipelineState.denormalize_predictions(mu, sigma)` prima del trading layer; con target `log_rv` serve l'inversione completa `μ·IQR + centro`. Derivazione in `THEORY.it.md` (§ *Invariante critico*).
@@ -116,7 +116,7 @@ Valori correnti in `config/default.yaml` (verificati sul file). La colonna **era
 **Guard interval (fail-fast operativo):** `RuntimeError` "interval mismatch" in `03_backtest.py` e `04_live_signals.py` — modello addestrato a 1m + config 1h = combinazione invalida, bloccata. I consumer live/replay derivano l'interval da `PipelineState.interval_minutes` (fallback 1 per i pkl legacy), **mai** dalla config. σ safety-net scalata a `0.05·√interval_minutes` (≈0.387 a 1h); annualizzazione `bars_per_year = 525600 // interval_minutes` (1h→8760). **Overlay di risoluzione:** `python run_all.py --interval 1h` (o `1m`) applica `config/interval/{interval}.yaml` sopra `default.yaml` (merge shallow per-sezione, dopo i secrets e prima dell'overlay arch) e propaga `QUANTSYS_INTERVAL` ai subprocess; le `choices` derivano dai file presenti in `config/interval/`.
 
 **Rollback a 1m** (procedura, 3 passi — nessuna modifica al codice: tutte le conversioni sono identità a 1m):
-1. restore di `data/backup_1m/*` sulla copia canonica in `data/`;
+1. restore di `data/backup_1m/*` (backup locale, non nel repository) sulla copia canonica in `data/`;
 2. config a 1m: `data.interval: 1m`, `data.start_time: '2025-05-19'` (+ i valori della colonna *era (1m)* qui sopra, o l'overlay `--interval 1m`);
 3. **retrain obbligatorio** — i checkpoint 1m sono stati eliminati col cleanup 2026-06-12, su disco non ne resta nessuno. Il guard interval config↔state blocca comunque ogni combinazione incoerente prima che produca numeri.
 
@@ -232,7 +232,7 @@ python scripts/02d_cafn_joint_train.py --epochs 20    # reale, richiede data/lst
 
 ### 3.7 Aggiungere una nuova arch
 
-Procedura in 7 passi (dettaglio nella skill `/add-arch`):
+Procedura in 7 passi:
 
 1. Classe in `quantsys/model/` con `forward(x, x_macro=None) -> (mu, ls2, lnu)`
 2. Dispatcher `load_model` in `quantsys/model/__init__.py`
@@ -277,11 +277,11 @@ $env:QUANTSYS_ARCH="itransformer"; python scripts/02_train.py --n-ensemble 5
 $env:QUANTSYS_VOLS_SPLIT="val"; python scripts/vol/dev_vols_qlike.py      # val-first; poi "test" UNA sola volta
 ```
 
-Report in `results/vols/`. ⚠ **NO backtest trading sui modelli vol** (`03_backtest.py` non ha senso su target log-RV). Backup autosufficienti: `models/backup_1h_vols/` (PASS 1h), `models/backup_1m_vols/` (FAIL 1m, tenuto come record). Gli altri giudici e probe della linea vol sono elencati in `scripts/README.it.md`. ⚠ Due leve **inerti di default** vivono su questo path e non vanno accese fuori dal loro gate pre-registrato: `QUANTSYS_QLIKE_SMEARING=1` (correzione di smearing sul giudice, C1) e `model.attn_entropy_lambda` (penalità entropica sull'attention, A10 — overlay `config/arch/itransformer_a10_sparsity.yaml`, sonda `scripts/vol/attn_entropy_probe.py`). Razionale ed esiti: `THEORY.it.md` §12.2 e §12.4.
+Report in `results/vols/`. ⚠ **NO backtest trading sui modelli vol** (`03_backtest.py` non ha senso su target log-RV). Questo giudice riporta HAR-RV (il gate di giugno) e l'HAR-C a coefficienti congelati; il claim pubblicato, contro l'HAR-C ristimato ogni giorno, viene da `scripts/vol/cm1_judge.py`. Backup locali, non nel repository: `models/backup_1h_vols/` (PASS 1h), `models/backup_1m_vols/` (FAIL 1m, tenuto come record). Gli altri giudici e probe della linea vol sono elencati in `scripts/README.it.md`. ⚠ Due leve **inerti di default** vivono su questo path e non vanno accese fuori dal loro gate pre-registrato: `QUANTSYS_QLIKE_SMEARING=1` (correzione di smearing sul giudice, C1) e `model.attn_entropy_lambda` (penalità entropica sull'attention, A10 — sonda `scripts/vol/attn_entropy_probe.py`; l'overlay di config è stato rimosso alla chiusura del gate). Razionale ed esiti: `THEORY.it.md` §12.2 e §12.4.
 
 ### 4.4 Short-vol arm & IVS relative-value (linea vol monetizzazione)
 
-Script di ricerca GPU-free in `scripts/vol/`, **da lanciare dalla root**: famiglia `short_vol_*` (sim offline del forward test, backtest storico FHS-GJR-GARCH 2019→2026, robustness del premio VRP, decomposizione per regime/anno) e coppia `ivs_scout.py`/`ivs_rv_backtest.py` (smile Deribit + reversione dei residui). **Stato:** short-vol = VRP positivo ma debole sul backtest storico (errata 2026-12-22, `THEORY.it.md` §12.2); il gate vero è il **forward test live** di `04b` (gate v1 n=20 **FAIL 0/3** il 2026-07-18; gate successivi in accumulo — soglie e contatori in `STATUS.md`); IVS relative-value = **KILL net-of-cost** (vivrebbe solo da market-maker). Ruolo e flag di ogni script: `scripts/README.it.md`.
+Script di ricerca GPU-free in `scripts/vol/`, **da lanciare dalla root**: famiglia `short_vol_*` (sim offline del forward test, backtest storico FHS-GJR-GARCH 2019→2026, robustness del premio VRP, decomposizione per regime/anno) e coppia `ivs_scout.py`/`ivs_rv_backtest.py` (smile Deribit + reversione dei residui). **Stato:** short-vol = VRP positivo ma debole sul backtest storico (errata 2026-12-22, `THEORY.it.md` §12.2); il gate vero è il **forward test live** di `04b` (gate v1 n=20 **FAIL 0/3** il 2026-07-18; chiusi anche i successivi, nessuno superato, e FT1 non è stato avviato — esiti in `THEORY.it.md` §12); IVS relative-value = **KILL net-of-cost** (vivrebbe solo da market-maker). Ruolo e flag di ogni script: `scripts/README.it.md`.
 
 ---
 
@@ -437,11 +437,11 @@ quantsys_project/
 │   ├── iv/                      # IV Deribit: chain/ (snapshot raw), atm_30h, mfiv_30h, dvol — NON rigenerabile
 │   ├── orderbook/               # L2 features forward (B1) — NON rigenerabile
 │   ├── deribit_trades/          # trade opzioni production (01e) — NON rigenerabile
-│   └── backup_1m/               # raw_candles + regime_probs era-1m (rollback 1m = restore + retrain, §1.4)
+│   └── backup_1m/               # solo locale / local only · raw_candles + regime_probs era-1m (rollback 1m = restore + retrain, §1.4)
 ├── models/
 │   ├── pipeline_state.pkl       # copia canonica (scritta da 01, guard anti-stale in 02)
-│   ├── backup_1h_vols/          # vol-1h PASS autosufficiente (5 membri + state + raw/regime 1h)
-│   ├── backup_1m_vols/          # vol-1m FAIL (record)
+│   ├── backup_1h_vols/          # solo locale / local only · vol-1h PASS autosufficiente (5 membri + state + raw/regime 1h)
+│   ├── backup_1m_vols/          # solo locale / local only · vol-1m FAIL (record)
 │   ├── itransformer/            # PRODUCTION vol-1h (5 membri) — unica arch addestrata su disco
 │   └── lstm/                    # legacy (+ studio Optuna). nhits/ e tcnmamba/ NON esistono: cleanup 2026-06-12
 │       ├── best_model.pt        # checkpoint (best_model_0..4.pt per ensemble multi-seed)
@@ -452,7 +452,7 @@ quantsys_project/
 │   ├── {arch}/                  # dashboard_results.json, live_signals.jsonl
 │   ├── vols/                    # report giudici vol
 │   └── vol_paper/               # forecasts.parquet, trades.jsonl, position.json, baseline_report.json, exec_diag.jsonl (A6: bid/ask+greeks diagnostici / diagnostic), hedge_state.json + hedge_ledger.jsonl (v2, SOLO con --hedge / --hedge only), adaptive.jsonl + adaptive_entry_journal.json (SOLO con --adaptive / --adaptive only) · record a N gambe: corpo = prime 2, campi `_all` solo oltre 2 / N-leg records: body = first 2, `_all` fields only beyond 2
-├── docs/                        # STATUS_ARCHIVE_2026H1.md (storico ante 07-08, read-only), MODEL_IMPROVEMENTS, ROADMAP_VOL_BOOK, paper/
+├── docs/                        # STATUS_ARCHIVE_2026H1.md (storico ante 07-08, read-only), DECISIONS, experiments.yaml, MODEL_IMPROVEMENTS, ROADMAP_VOL_BOOK, pagine del sito
 ├── tests/                       # pytest (test_recent_fixes, test_live_training_parity, test_regime_incremental)
 ├── deploy/vps/                  # kit deploy VPS (setup_vps.sh + README)
 ├── avvio_sessione.ps1           # routine di sessione lato casa (§5.3)

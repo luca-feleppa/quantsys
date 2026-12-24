@@ -139,7 +139,7 @@ text.eg{font-size:11px;fill:var(--re)}
       <label><span id="lb2"></span><input id="pT" type="number" value="120" min="10" max="512"></label>
       <label><span id="lb3"></span><input id="pF" type="number" value="104" min="4" max="400"></label>
       <label><span id="lb4"></span><input id="pD" type="number" value="128" min="8" max="1024"></label>
-      <label><span id="lb5"></span><input id="pP" type="number" value="1" min="1" max="12"></label>
+      <label><span id="lb5"></span><input id="pP" type="number" value="5" min="1" max="12"></label>
       <label><span id="lb6"></span><input id="pE" type="number" value="4" min="2" max="16"></label>
       <label><span id="lb7"></span><input id="pH" type="number" value="4" min="1" max="32"></label>
     </div>
@@ -161,12 +161,12 @@ text.eg{font-size:11px;fill:var(--re)}
        È il motivo per cui i blocchi non possono sovrapporsi.
    EN: the diagrams are DATA: row + lane, the layout computes the rest.
        That is why the blocks cannot overlap. */
-const P = {B:64, T:120, F:104, D:128, PATCH:1, E:4, Q:5, K:3, MACRO:90, NDYN:86,
+const P = {B:64, T:120, F:104, D:128, PATCH:5, E:4, Q:5, K:3, MACRO:90, NDYN:86,
            H:4, KC:3, DIL:4, DST:16, EXP:2, POOL:8, UNITS:7};
 const S = s => String(s).replace(/\{(\w+)\}/g, (_,k)=>{
   const teff = Math.max(1, Math.floor(P.T/P.PATCH));
   const v = {B:P.B, T:P.T, F:P.F, D:P.D, E:P.E, Q:P.Q, K:P.K, MACRO:P.MACRO, NDYN:P.NDYN,
-    TEFF:teff, T5:Math.max(1,Math.floor(teff/5)), T15:Math.max(1,Math.floor(teff/15)),
+    PATCH:P.PATCH, TEFF:teff, T5:Math.max(1,Math.floor(teff/5)), T15:Math.max(1,Math.floor(teff/15)),
     F1:P.F+1, NSTR:Math.max(0,P.F-P.NDYN),
     H:P.H, HD:Math.max(1,Math.floor(P.D/P.H)), D3:P.D*3, D4:P.D*4,
     KC:P.KC, DIL:P.DIL, PAD:(P.KC-1)*P.DIL, DST:P.DST, EXP:P.EXP,
@@ -494,15 +494,15 @@ itr:{
         en:"the history is summarised at three resolutions"},
      s:{it:"{TEFF} · {T5} · {T15} passi → tre proiezioni fuse → ({B}, {F}, {D})",
         en:"{TEFF} · {T5} · {T15} steps → three projections fused → ({B}, {F}, {D})"},
-     info:{it:`<p>La storia di ciascuna grandezza viene compressa <b>tre volte</b>: a risoluzione
-     piena, mediata a blocchi di cinque, mediata a blocchi di quindici. Le tre versioni vengono
+     info:{it:`<p>La storia di ciascuna grandezza viene prima mediata a blocchi di {PATCH} ore,
+     poi letta a <b>tre risoluzioni</b>: {TEFF} passi, {T5} e {T15}. Le tre versioni vengono
      proiettate e poi fuse in un vettore solo.</p>
      <p>Il motivo è che un movimento rapido e una tendenza lenta sono due informazioni diverse, e
      comprimere tutto a una sola risoluzione ne perderebbe una. Alla fine di questo passaggio
      <b>ogni feature è diventata un vettore</b> — un "token" — e le {T} ore di storia sono
      interamente contenute lì dentro.</p>`,
-        en:`<p>The history of each quantity is compressed <b>three times</b>: at full resolution,
-     averaged in blocks of five, averaged in blocks of fifteen. The three versions are projected and
+        en:`<p>The history of each quantity is first averaged into blocks of {PATCH}
+     hours, then read at <b>three resolutions</b>: {TEFF} steps, {T5} and {T15}. The three versions are projected and
      then fused into a single vector.</p>
      <p>The reason is that a fast move and a slow trend are two different pieces of information, and
      compressing everything at a single resolution would lose one of them. At the end of this step

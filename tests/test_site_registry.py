@@ -20,6 +20,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# the page counts come from the production model, absent on a clean clone.
+needs_model = pytest.mark.skipif(not (ROOT / "models" / "itransformer" / "config.json").exists(),
+                                 reason="models/ is not in the repository")
+
 
 @pytest.fixture(scope="module")
 def bs():
@@ -224,6 +228,7 @@ def test_build_stamp_is_present_and_well_formed(bs):
 
 
 # ─────────────────── model facts: derived, not typed by hand ───────────────────
+@needs_model
 def test_model_facts_are_derived_and_internally_coherent(bs):
     # Section 1's counts come from the production model's `config.json`. The
     # test checks they add up: a wrong sum is what a competent reader checks
@@ -234,6 +239,7 @@ def test_model_facts_are_derived_and_internally_coherent(bs):
     assert f["window"] > 0 and f["horizon"] > 0
 
 
+@needs_model
 def test_dropped_features_come_from_the_code_constant(bs):
     # the list of features dropped for live use is NOT transcribed: it is the
     # constant the code actually uses, so it cannot diverge from behaviour.
@@ -385,6 +391,7 @@ def test_one_shot_guard_holds_on_the_english_render_too(bs, reg):
             assert not re.search(r"\d", area.group(1)), f"[{e['id']}/{lang}] cifra in una scheda aperta"
 
 
+@needs_model
 def test_both_languages_render_and_do_not_leak_into_each_other(bs, reg):
     # a forgotten translation breaks nothing: it produces a mixed page, which is
     # how bilingualism silently rots. The sentinels are structural sentences of

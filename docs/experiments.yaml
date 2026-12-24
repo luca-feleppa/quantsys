@@ -73,8 +73,8 @@ experiments:
         - {label: {it: "QLIKE persistenza", en: "naive persistence QLIKE"}, path: metrics.naive.qlike}
         - {label: {it: "rapporto NN/HAR-RV", en: "NN/HAR-RV ratio"}, path: gate.nn_vs_har_ratio}
         - {label: {it: "osservazioni", en: "observations"}, path: gate.n_obs}
-    consequence: {it: "Unico PASS OOS del progetto. Diventa la linea di produzione. Questi sono i numeri del gate di giugno, contro la baseline che il criterio pre-registrato nominava (HAR-RV); il claim attuale è contro HAR-C, più forte — schede C2, C3 e R1. ⚠ Nessun backtest di trading: su un target di varianza non ha senso.",
-                  en: "The project's only OOS PASS. Becomes the production line. These are the June gate's numbers, against the baseline the pre-registered criterion named (HAR-RV); the current claim is against the stronger HAR-C — see the C2, C3 and R1 cards. ⚠ No trading backtest: meaningless on a variance target."}
+    consequence: {it: "Il primo PASS fuori campione del progetto. Diventa la linea di produzione. Questi sono i numeri del gate di giugno, contro la baseline che il criterio pre-registrato nominava (HAR-RV); il claim attuale è contro l'HAR-C ristimato ogni giorno, più forte — schede FAM3 P1 e CM1. ⚠ Nessun backtest di trading: su un target di varianza non ha senso.",
+                  en: "The project's first out-of-sample PASS. Becomes the production line. These are the June gate's numbers, against the baseline the pre-registered criterion named (HAR-RV); the current claim is against the stronger, daily-refitted HAR-C — see the FAM3 P1 and CM1 cards. ⚠ No trading backtest: meaningless on a variance target."}
     teoria: "12.2"
     data_state: riproducibile
 

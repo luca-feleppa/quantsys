@@ -424,10 +424,11 @@ without a positive answer.
   </div>
   <div class="card">
     <h3>Directional line</h3>
-    <div class="big no">no OOS alpha</div>
-    <p>No out-of-sample directional skill at any timeframe tested. The code stays
+    <div class="big no">no edge net of costs</div>
+    <p>No out-of-sample edge after costs at any timeframe tested. The best rule found
+    (gate DIR1, 60 minutes) earns gross less than half of what it costs to trade. The code stays
     alive as a <b>negative control</b>: it shows the measuring apparatus works even
-    when there is no signal to find.</p>
+    when there is nothing to trade.</p>
   </div>
 </div>
 
@@ -467,10 +468,11 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
   </div>
   <div class="card">
     <h3>Linea direzionale</h3>
-    <div class="big no">nessun alpha OOS</div>
-    <p>Nessuna skill direzionale fuori campione a nessun timeframe testato.
+    <div class="big no">nessun vantaggio netto</div>
+    <p>Nessun vantaggio fuori campione dopo i costi a nessun timeframe testato. La regola migliore
+    (gate DIR1, 60 minuti) rende al lordo meno della metà di quanto costa eseguirla.
     Il codice resta vivo come <b>controllo negativo</b>: dimostra che l'apparato
-    di misura funziona anche quando il segnale non c'è.</p>
+    di misura funziona anche quando non c'è nulla da negoziare.</p>
   </div>
 </div>
 
@@ -604,7 +606,7 @@ def render_limits(lang: str = LANG) -> str:
 same method fails its own criterion. Not a detail: it means there is no general law, there is
 a result at one precise scale.</li>
 
-<li><b>On direction there is no out-of-sample edge at all</b>, at any timeframe tried. The
+<li><b>On direction there is no out-of-sample edge net of costs</b>, at any timeframe tried. The
 directional line stays in the code as a negative control, not as a strategy.</li>
 
 <li><b>The operational arm is paper trading on a testnet.</b> No real capital, no real
@@ -623,8 +625,9 @@ the comparison, so it does not favour the model.</li>
 
 <li><b>The effective sample is far smaller than it looks.</b> Forecast windows overlap, so
 observations are not independent: where the raw data counts thousands of points, the
-statistically useful sample is worth a few hundred. Every significance reported here is
-corrected for this.</li>
+statistically useful sample is worth a few hundred. The first correction used
+(30 lags) was too permissive: on 2026-12-24 the claims were recomputed with a calibrated test, and
+one PASS (TAB1) did not hold. The older cards show the p-value they were decided with.</li>
 </ul>
 """.strip()
     # block 1.9 — limits in their own visible section, not in a footnote. It
@@ -636,7 +639,7 @@ corrected for this.</li>
 metodo fallisce il proprio criterio. Non è un dettaglio: significa che non c'è una legge
 generale, c'è un risultato su una scala precisa.</li>
 
-<li><b>Sulla direzione non c'è alcun vantaggio fuori campione</b>, a nessuno dei timeframe
+<li><b>Sulla direzione non c'è vantaggio fuori campione al netto dei costi</b>, a nessuno dei timeframe
 provati. La linea direzionale resta nel codice come controllo negativo, non come strategia.</li>
 
 <li><b>Il braccio operativo è paper trading su testnet.</b> Nessun capitale reale, nessuno
@@ -656,7 +659,9 @@ Vale su entrambi i lati del confronto, quindi non favorisce il modello.</li>
 <li><b>Il campione effettivo è molto più piccolo di quanto sembri.</b> Le finestre di
 previsione si sovrappongono, quindi le osservazioni non sono indipendenti: dove i dati
 grezzi contano migliaia di punti, il campione statisticamente utile ne vale poche centinaia.
-Tutte le significatività riportate sono corrette per questo.</li>
+La prima correzione usata
+(30 ritardi) era troppo permissiva: il 24/12/2026 i claim sono stati ricalcolati con un test
+calibrato, e un PASS (TAB1) non ha retto. Le schede più vecchie mostrano il p con cui sono state decise.</li>
 </ul>
 """.strip()
 
@@ -698,6 +703,9 @@ def _pass_breakdown(f: dict, lang: str = LANG) -> str:
     # HERE. The wording agrees with the number because the tallies are
     # derived and may be 0, 1 or 5 tomorrow.
     ns, no = f["n_pass_signal"], f["n_pass_other"]
+    # a lever PASS concerns the inputs of a model, not the yardstick
+    nl = f["pass_by_scope"].get("leva", 0)
+    no -= nl
     if lang == "en":
         e_sig = ("No PASS answers" if ns == 0 else
                  "A single PASS answers" if ns == 1 else
@@ -710,6 +718,8 @@ def _pass_breakdown(f: dict, lang: str = LANG) -> str:
                   " or certifies the comparison instrument. Where the instrument changed it got"
                   " <i>stricter</i> — the reference econometric baseline was replaced by a"
                   " stronger one, and the claimed edge shrank accordingly.")
+        e_tail += ("" if nl == 0 else
+                   f" Passes on a change to the model, counted apart: {nl}.")
         return (f"<b>These numbers are not a score.</b> {e_sig} the question «is there a "
                 f"signal»: {e_oth}." + e_tail)
     sig = ("Nessuno dei PASS riguarda" if ns == 0 else
@@ -724,6 +734,8 @@ def _pass_breakdown(f: dict, lang: str = LANG) -> str:
             " è diventato più severo — la baseline econometrica di riferimento è stata"
             " sostituita con una più forte, e il vantaggio dichiarato si è ridotto di"
             " conseguenza.")
+    tail += ("" if nl == 0 else
+             f" PASS su una modifica al modello, contati a parte: {nl}.")
     return (f"<b>Questi numeri non sono un punteggio.</b> {sig} la domanda «esiste un "
             f"segnale»: {oth}." + tail)
 

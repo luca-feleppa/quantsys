@@ -22,6 +22,7 @@
 #     inertness has to be proven in both directions, otherwise an unconditional
 #     early return would pass the "candles-only" half of the test.
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
 
@@ -56,8 +57,15 @@ class _FeatureEngineeringReached(RuntimeError):
 # EN: fixture isolating main() from network and disk: no candle is downloaded and
 #     NO file is written (the production parquet stays intact).
 @pytest.fixture
-def stubbed(monkeypatch):
+def stubbed(monkeypatch, tmp_path):
     mod = _load_update()
+    # own working directory: the script only checks that the parquet exists, and a
+    # clean clone has no data/.
+    (tmp_path / "config").mkdir()
+    shutil.copy(ROOT / "config" / "default.yaml", tmp_path / "config")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "raw_candles.parquet").touch()
+    monkeypatch.chdir(tmp_path)
     n_before = 3
 
     class _FakeMeta:
