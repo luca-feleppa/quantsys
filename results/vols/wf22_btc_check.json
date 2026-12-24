@@ -1,0 +1,9 @@
+{
+  "verdict": "REPRODUCED",
+  "n": 26148,
+  "max_abs_log_gap": {
+    "y": 0.0,
+    "wls": 0.0,
+    "wls_lag": 0.0
+  }
+}

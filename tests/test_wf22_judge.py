@@ -18,7 +18,7 @@ def test_preregistered_constants():
     assert W.FAMILY["A"] == {"A1": ("g2", "wls"), "A2": ("wls5", "wls"), "A3": ("g2iv", "wls_iv")}
     assert set(W.FAMILY["B"].values()) == ({(k, "g2") for k in ("g2m", "avg", "g2ev", "tab", "chr", "g2lin")}
                                            | {(k, f"{k}0") for k in ("g2iv", "g2oi", "g2dp", "g2all")})
-    assert W.AVERAGES["avg"] == "wls_lag" and W.COSINES == 50
+    assert W.AVERAGES["avg"] == "wls_lag" and (W.COSINES, W.SHORT, W.COSINES_SHORT) == (50, 13_000, 24)
     assert W.MATERIAL == {"A1": 0.95, "A2": 0.97, "A3": 0.95} | {f"B{i}": 0.98 for i in range(1, 11)}
 
 

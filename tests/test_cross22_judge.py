@@ -91,7 +91,8 @@ def test_size_of_the_test_on_overlapping_gaps():
     assert 0.02 < size < 0.09 and (np.array(bartlett) < -1.645).mean() > size
 
 
-def test_one_asset_gives_the_same_numbers_as_wf22(short):
+def test_one_asset_gives_the_same_numbers_as_wf22(short, monkeypatch):
+    monkeypatch.setattr(W, "SHORT", 0)                                  # this gate was read with 50 transforms at any length
     f = frames({"H1": 0.6, "tokens": 0.6})["ETHBTC"]
     a, b = C.compare({"x": f}, "ml", "wls", f.index), W.compare(f, "ml", "wls", f.index)
     assert all(a[k] == pytest.approx(b[k], rel=1e-9) for k in b)

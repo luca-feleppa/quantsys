@@ -53,6 +53,7 @@ BASELINES = ("wcal", "hlog", "hw2", "hw4", "arfima", "mshar", "tod5")           
 MATERIAL = {"A1": 0.95, "A2": 0.97, "A3": 0.95} | {f"B{i}": 0.98 for i in range(1, 11)}
 RIDGE = (1e-3, 1e-2, 1e-1)                                              # penalties of the linear part of g2lin
 ALPHA, MIN_COVERAGE, WARMUP_D, COSINES = 0.05, 0.90, 180, 50
+SHORT, COSINES_SHORT = 13_000, 24                                       # under a year and a half 50 transforms reject too often (NULL1)
 EVENTS = {"may22": ("2022-05-05", "2022-05-20"), "jun22": ("2022-06-10", "2022-06-25"),
           "nov22": ("2022-11-06", "2022-11-20"), "aug24": ("2024-08-01", "2024-08-12")}
 
@@ -270,7 +271,7 @@ def compare(f: pd.DataFrame, a: str, b: str, t: pd.DatetimeIndex) -> dict:
     loss = lambda c, i=None: F3.qlike_series(rv, np.exp(g[[k for j, k in enumerate(c) if len(c) == 1 or j != i]].mean(axis=1).values))  # noqa: E731
     la, lb, m = loss(ca), loss(cb), max(len(ca), len(cb))
     seeds = np.array([(loss(ca, i) - loss(cb, i)).mean() for i in range(m)]) if m > 1 else np.zeros(1)
-    r = cosine_test(la - lb, (m - 1) / m * float(((seeds - seeds.mean()) ** 2).sum()), COSINES)
+    r = cosine_test(la - lb, (m - 1) / m * float(((seeds - seeds.mean()) ** 2).sum()), COSINES if len(t) > SHORT else COSINES_SHORT)
     return {"qlike_a": float(la.mean()), "qlike_b": float(lb.mean()), "ratio": float(la.mean() / lb.mean()), **r}
 
 
