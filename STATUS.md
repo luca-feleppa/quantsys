@@ -16,11 +16,11 @@
 |---|---|---|
 | CAL20: un HAR-C corretto per ora della settimana batte l'HAR-C su BTC anche nel 2020-2021? (decide la baseline dei gate futuri, non contiene la rete) | giudice pronto e rivisto, nessun numero letto | una decisione dell'autore sul claim, poi pre-registrazione e una lettura |
 | DENS1: intervallo all'80% della varianza, letto insieme a CONF1 | da scrivere dopo CAL20 | pre-registrazione che nomini i dati riservati |
-| Strategie nuove | tre ricerche chiuse il 24/12: nessuna merita un gate oggi (D-47) | riaprire solo se si verifica una delle condizioni di D-47 |
+| Strategie nuove | quattro ricerche chiuse il 24/12: nessuna merita un gate oggi (D-47, D-48) | la condizione più vicina: leggere nell'articolo (Finance Research Letters 107, 110340) quanto vale il rimbalzo dopo la scadenza delle 08:00 UTC; sotto 25 punti base si chiude |
 
 **Da fare, in ordine.**
 1. Chiudere CAL20, poi scrivere DENS1.
-2. Cercare effetti nuovi sui perpetual accessibili (circa 10 punti base andata e ritorno, 4 con ordini passivi): è la via meno costosa verificata.
+2. Leggere quel coefficiente (serve l'accesso alla rivista), poi una nuova ricerca quando cambia un dato, una sede o un costo.
 3. Il 13/01, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
 
 **Scadenze.** **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; poi 12 e 13 gennaio, tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`.
@@ -33,9 +33,9 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read; next, a decision of the author on the claim, then pre-registration and one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. New strategies: three searches closed on 12-24, none deserves a gate today (D-47); reopen only if one of D-47's conditions occurs.
+**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read; next, a decision of the author on the claim, then pre-registration and one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. New strategies: four searches closed on 12-24, none deserves a gate today (D-47, D-48); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
 
-**To do, in order.** (1) Close CAL20, then write DENS1. (2) Look for new effects on the accessible perpetuals (about 10 basis points round trip, 4 with resting orders): the cheapest verified route. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
+**To do, in order.** (1) Close CAL20, then write DENS1. (2) Read that coefficient (it needs access to the journal), then a new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`.
 
