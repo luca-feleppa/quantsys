@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — VPS shutdown corrected, credentials redacted in logs
+
+New `scripts/vps/shutdown_vps.ps1`: `04b` is stopped before the 08 UTC expiry and the last position is settled with the service stopped (`settle_expired.py`), because the service often settles and reopens in the same tick. Procedure in `deploy/vps/README.md`. Logs redact keys and tokens found in URLs.
+
+---
+
 ## 2026-12-24 — NULL2 and NULL3: simulations on the protocol
 
 NULL2 (the real pipeline on simulated candles): no conclusion, the positive control was not detected. NULL3: in future gates `cosine_test` uses at most 24 transforms; with 3-6 years of data the trees recover little or nothing of a true signal.

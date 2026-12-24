@@ -48,6 +48,21 @@ find /opt/quantsys/data -name '*.parquet' -newermt '-1 hour'
 
 Dual polling (home on + VPS) duplicates ticks **by design**: the merge deduplicates (`atm_30h`/`dvol` on `timestamp`; `chain/*` on `snapshot_ts+instrument_name`; `orderbook/*` on `timestamp+symbol`; `deribit_trades/*` on `trade_id`) and sorts, with atomic writes. The canonical copy stays home (`data/iv/`, `data/orderbook/`, `data/deribit_trades/`); the VPS is the continuity source and the redundancy copy of the IV asset. `01d` and `01e` live ONLY on the VPS (no home instance). `04b` at home keeps reading the local file (≤30 min staleness) fed by the local poller while the PC is on. ⚠ Any trades replayed offline over PC-off hours do NOT retroactively enter the v1 gate (pre-registered sample): they go to separate files.
 
+## Shutdown before the contract ends
+
+One step at a time, from home, from the project root. Without options `shutdown_vps.ps1` only reads: services, open position, files that exist only on the server.
+
+| When (UTC) | Command | Expected outcome |
+|---|---|---|
+| 2027-01-07, 07:10-07:50 | `shutdown_vps.ps1 -StopForwardTest` | service and timer `inactive disabled` |
+| 2027-01-07, after 08:05 | `shutdown_vps.ps1 -Settle` | `SETTLED` or `FLAT`, then `book flat`. `NOT EXPIRED` or `WAIT`: repeat later |
+| right after | `pull_vps_data.ps1 -Days 7` | the last settlement is at home (the warning about stale forecasts is expected) |
+| 2027-01-12 | `shutdown_vps.ps1 -StopCollectors` | five units `inactive disabled` |
+| 2027-01-12 | `pull_vps_data.ps1 -Days 400`, then with `-NoMerge`, then `python scripts/vps/verify_vps_pull.py` | `COMPLETE`, exit 0 |
+| 2027-01-13, only with exit 0 | by hand: delete data, logs, `config/secrets.yaml` and keys; revoke the testnet API key and the deploy key | — |
+
+⚠ `04b` is stopped **before** the 08 UTC expiry, not after: it often settles the position and opens another one in the same tick (48 times out of 77 since it has run on the server). The last position expires by itself; `-Settle` records it with `04b`'s own function and cannot send orders.
+
 ## Kit files
 
 | File | Description |
@@ -60,3 +75,4 @@ Dual polling (home on + VPS) duplicates ticks **by design**: the merge deduplica
 | `quantsys-trades.service` | 01e systemd unit (10-min tick, `Restart=always`) |
 | `../../scripts/vps/pull_vps_data.ps1` | Home-side scp pull → staging |
 | `../../scripts/vps/merge_vps_data.py` | Dedup merge → canonical + staleness heartbeat |
+| `../../scripts/vps/shutdown_vps.ps1` | Step-by-step shutdown (above); uses `settle_expired.py` |

@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — Spegnimento del VPS corretto, credenziali oscurate nei log
+
+Nuovo `scripts/vps/shutdown_vps.ps1`: `04b` si ferma prima della scadenza delle 08 UTC e l'ultima posizione si regola a servizio fermo (`settle_expired.py`), perché spesso il servizio regola e riapre nello stesso tick. Procedura in `deploy/vps/README.it.md`. I log oscurano chiavi e token presenti negli URL.
+
+---
+
 ## 2026-12-24 — NULL2 e NULL3: simulazioni sul protocollo
 
 NULL2 (pipeline vera su candele simulate): nessuna conclusione, il controllo positivo non è stato rilevato. NULL3: nei gate futuri `cosine_test` usa al massimo 24 trasformate; con 3-6 anni di dati gli alberi recuperano poco o nulla di un segnale vero.

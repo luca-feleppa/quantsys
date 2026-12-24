@@ -48,6 +48,21 @@ find /opt/quantsys/data -name '*.parquet' -newermt '-1 hour'
 
 Il doppio poller (casa accesa + VPS) produce tick duplicati **by design**: il merge deduplica (`atm_30h`/`dvol` su `timestamp`; `chain/*` su `snapshot_ts+instrument_name`; `orderbook/*` su `timestamp+symbol`; `deribit_trades/*` su `trade_id`) e ordina, con scritture atomiche. La copia canonica resta quella di casa (`data/iv/`, `data/orderbook/`, `data/deribit_trades/`); il VPS è la sorgente di continuità e la seconda copia di ridondanza dell'asset IV. `01d` e `01e` vivono SOLO sul VPS (nessuna istanza casa). `04b` a casa continua a leggere il file locale (staleness ≤30 min) alimentato dal poller locale quando il PC è acceso. ⚠ I trade eventualmente replayati offline sulle ore PC-off NON entrano retroattivamente nel gate v1 (campione pre-registrato): vanno in file separati.
 
+## Spegnimento prima della fine del contratto
+
+Un passo per volta, da casa, dalla root di progetto. Senza opzioni `shutdown_vps.ps1` legge soltanto: servizi, posizione aperta, file che esistono solo sul server.
+
+| Quando (UTC) | Comando | Esito atteso |
+|---|---|---|
+| 07/01/2027, 07:10-07:50 | `shutdown_vps.ps1 -StopForwardTest` | servizio e timer `inactive disabled` |
+| 07/01/2027, dopo le 08:05 | `shutdown_vps.ps1 -Settle` | `SETTLED` o `FLAT`, poi `book flat`. `NOT EXPIRED` o `WAIT`: ripetere più tardi |
+| subito dopo | `pull_vps_data.ps1 -Days 7` | l'ultimo settlement è a casa (l'avviso sulle previsioni ferme è atteso) |
+| 12/01/2027 | `shutdown_vps.ps1 -StopCollectors` | cinque unit `inactive disabled` |
+| 12/01/2027 | `pull_vps_data.ps1 -Days 400`, poi con `-NoMerge`, poi `python scripts/vps/verify_vps_pull.py` | `COMPLETE`, exit 0 |
+| 13/01/2027, solo con exit 0 | a mano: cancellare dati, log, `config/secrets.yaml` e chiavi; revocare la chiave API del testnet e la deploy key | — |
+
+⚠ `04b` si ferma **prima** della scadenza delle 08 UTC, non dopo: spesso regola la posizione e ne apre un'altra nello stesso tick (48 volte su 77 da quando gira sul server). L'ultima posizione scade da sola; `-Settle` la registra con la stessa funzione di `04b` e non può inviare ordini.
+
 ## File del kit
 
 | File | Descrizione |
@@ -60,3 +75,4 @@ Il doppio poller (casa accesa + VPS) produce tick duplicati **by design**: il me
 | `quantsys-trades.service` | Unit systemd 01e (tick 10 min, `Restart=always`) |
 | `../../scripts/vps/pull_vps_data.ps1` | Pull scp lato casa → staging |
 | `../../scripts/vps/merge_vps_data.py` | Merge dedup → canonico + heartbeat staleness |
+| `../../scripts/vps/shutdown_vps.ps1` | Spegnimento a passi (sopra); usa `settle_expired.py` |
