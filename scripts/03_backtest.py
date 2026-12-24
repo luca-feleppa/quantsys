@@ -405,70 +405,69 @@ def main():
         # The model predicts in z-score space; the trading layer works in raw.
         # Centralising the conversion in PipelineState.denormalize_predictions
         # prevents drift across scripts (see also 04_live_signals.py).
+        # Only the state saved with these weights is valid: without it nothing converts z to raw.
         _ps_path = Path("models") / os.environ.get("QUANTSYS_ARCH", "lstm") / "pipeline_state.pkl"
         if not _ps_path.exists():
-            _ps_path = Path("models/lstm/pipeline_state.pkl")
-        if _ps_path.exists():
-            _state = PipelineState.load(str(_ps_path))
-            # Fix #22 — guard against user error if forecast_horizon changed between
-            # training and backtest. Key is features.forecast_horizon (not data.)
-            # — fall back to data. for legacy pipeline states.
-            _cfg_h = cfg.get("features", {}).get("forecast_horizon",
-                       cfg.get("data", {}).get("forecast_horizon", 15))
-            _state_h = _state.forecast_horizon
-            if _cfg_h != _state_h:
-                raise RuntimeError(
-                    f"forecast_horizon mismatch: config={_cfg_h}, training={_state_h}. "
-                    f"Il modello è stato addestrato per orizzonte {_state_h}; backtest a {_cfg_h} "
-                    f"produce metriche invalide. Allinea config/default.yaml o rigenera il modello."
-                )
-            # 1m→1h pivot — block the invalid combo model-at-X-minutes ↔
-            # config-at-Y-minutes: dataset, scalers and TIME-semantic windows
-            # diverge (same pattern as the forecast_horizon guard). Legacy pkl → 1 (=1m).
-            _state_im = getattr(_state, "interval_minutes", 1)
-            if _state_im != interval_minutes:
-                raise RuntimeError(
-                    f"interval mismatch: config={interval_minutes}min, training={_state_im}min. "
-                    f"Il modello è stato addestrato su candele {_state_im}m; backtest a {interval_minutes}m "
-                    f"produce metriche invalide. Allinea config/default.yaml o ri-addestra."
-                )
-            # max_hold_candles ≥ forecast_horizon (don't close before the horizon is covered).
-            _max_hold = rcfg.get("max_hold_candles", 0)
-            if _max_hold < _state_h:
-                log.warning(
-                    f"max_hold_candles ({_max_hold}) < forecast_horizon ({_state_h}). "
-                    f"Il TP/SL potrebbe non avere tempo di triggerare prima del MAX_HOLD."
-                )
-            all_mu, all_sigma = _state.denormalize_predictions(all_mu, all_sigma)
-            # Step 0.5 — experimental σ recalibration (env, default 1.0 = INERT). Step 0
-            # (scripts/archive/dev_step0_regime_sigma.py) showed σ is ~3× too large (std(z)≈0.4)
-            # → SL/TP (σ·price·1.5) ~3× too wide. Scales σ post-denorm to measure the impact
-            # on SL/TP, Kelly (f*=μ/σ²) and the SNR gate (|μ|/σ). Reversible; if promoted it must
-            # be baked into PipelineState.denormalize_predictions (parity-safe: identical backtest↔live).
-            _sigma_scale = float(os.environ.get("QUANTSYS_SIGMA_SCALE", "1") or "1")
-            if _sigma_scale != 1.0:
-                all_sigma = all_sigma * _sigma_scale
-                log.info(f"σ RICALIBRATA sperimentale: ×{_sigma_scale} (QUANTSYS_SIGMA_SCALE)")
-            log.info(
-                f"μ/σ denormalizzate (target_scale={_state.target_scale:.6f}) → "
-                f"μ range [{all_mu.min():.5f}, {all_mu.max():.5f}], "
-                f"σ range [{all_sigma.min():.5f}, {all_sigma.max():.5f}]"
+            raise RuntimeError(f"{_ps_path} non trovato: senza, μ/σ restano in spazio z-score. "
+                               f"Riaddestra il modello con 02_train.py.")
+        _state = PipelineState.load(str(_ps_path))
+        # Fix #22 — guard against user error if forecast_horizon changed between
+        # training and backtest. Key is features.forecast_horizon (not data.)
+        # — fall back to data. for legacy pipeline states.
+        _cfg_h = cfg.get("features", {}).get("forecast_horizon",
+                   cfg.get("data", {}).get("forecast_horizon", 15))
+        _state_h = _state.forecast_horizon
+        if _cfg_h != _state_h:
+            raise RuntimeError(
+                f"forecast_horizon mismatch: config={_cfg_h}, training={_state_h}. "
+                f"Il modello è stato addestrato per orizzonte {_state_h}; backtest a {_cfg_h} "
+                f"produce metriche invalide. Allinea config/default.yaml o rigenera il modello."
             )
-            # Safety check — the safety net catches the z→raw denormalization bug
-            # (σ inflated ~30-100×), NOT the legitimate ~√60 growth of σ over a
-            # 30-hourly-bar horizon — the threshold scales with √interval to preserve
-            # the intent (0.05 at 1m, ≈0.387 at 1h). RuntimeError (not assert) since
-            # `python -O` strips asserts even in production builds.
-            _sigma_cap = 0.05 * math.sqrt(interval_minutes)
-            if all_sigma.max() >= _sigma_cap:
-                raise RuntimeError(
-                    f"σ post-denorm = {all_sigma.max():.4f} >= {_sigma_cap:.4f} "
-                    f"(soglia = 0.05·√{interval_minutes}, timeframe-scaled). "
-                    "Probabile mancata denormalizzazione (target_scale = 1.0?) "
-                    "o scaler corrotto."
-                )
-        else:
-            log.warning(f"pipeline_state.pkl non trovato in {_ps_path} — μ/σ in spazio z-score!")
+        # 1m→1h pivot — block the invalid combo model-at-X-minutes ↔
+        # config-at-Y-minutes: dataset, scalers and TIME-semantic windows
+        # diverge (same pattern as the forecast_horizon guard). Legacy pkl → 1 (=1m).
+        _state_im = getattr(_state, "interval_minutes", 1)
+        if _state_im != interval_minutes:
+            raise RuntimeError(
+                f"interval mismatch: config={interval_minutes}min, training={_state_im}min. "
+                f"Il modello è stato addestrato su candele {_state_im}m; backtest a {interval_minutes}m "
+                f"produce metriche invalide. Allinea config/default.yaml o ri-addestra."
+            )
+        # max_hold_candles ≥ forecast_horizon (don't close before the horizon is covered).
+        _max_hold = rcfg.get("max_hold_candles", 0)
+        if _max_hold < _state_h:
+            log.warning(
+                f"max_hold_candles ({_max_hold}) < forecast_horizon ({_state_h}). "
+                f"Il TP/SL potrebbe non avere tempo di triggerare prima del MAX_HOLD."
+            )
+        all_mu, all_sigma = _state.denormalize_predictions(all_mu, all_sigma)
+        # Step 0.5 — experimental σ recalibration (env, default 1.0 = INERT). Step 0
+        # (scripts/archive/dev_step0_regime_sigma.py) showed σ is ~3× too large (std(z)≈0.4)
+        # → SL/TP (σ·price·1.5) ~3× too wide. Scales σ post-denorm to measure the impact
+        # on SL/TP, Kelly (f*=μ/σ²) and the SNR gate (|μ|/σ). Reversible; if promoted it must
+        # be baked into PipelineState.denormalize_predictions (parity-safe: identical backtest↔live).
+        _sigma_scale = float(os.environ.get("QUANTSYS_SIGMA_SCALE", "1") or "1")
+        if _sigma_scale != 1.0:
+            all_sigma = all_sigma * _sigma_scale
+            log.info(f"σ RICALIBRATA sperimentale: ×{_sigma_scale} (QUANTSYS_SIGMA_SCALE)")
+        log.info(
+            f"μ/σ denormalizzate (target_scale={_state.target_scale:.6f}) → "
+            f"μ range [{all_mu.min():.5f}, {all_mu.max():.5f}], "
+            f"σ range [{all_sigma.min():.5f}, {all_sigma.max():.5f}]"
+        )
+        # Safety check — the safety net catches the z→raw denormalization bug
+        # (σ inflated ~30-100×), NOT the legitimate ~√60 growth of σ over a
+        # 30-hourly-bar horizon — the threshold scales with √interval to preserve
+        # the intent (0.05 at 1m, ≈0.387 at 1h). RuntimeError (not assert) since
+        # `python -O` strips asserts even in production builds.
+        _sigma_cap = 0.05 * math.sqrt(interval_minutes)
+        if all_sigma.max() >= _sigma_cap:
+            raise RuntimeError(
+                f"σ post-denorm = {all_sigma.max():.4f} >= {_sigma_cap:.4f} "
+                f"(soglia = 0.05·√{interval_minutes}, timeframe-scaled). "
+                "Probabile mancata denormalizzazione (target_scale = 1.0?) "
+                "o scaler corrotto."
+            )
     else:
         # Placeholder arrays for the stress test when no model is loaded (use_model=False).
         all_mu    = np.zeros(n_samples, dtype=np.float32)

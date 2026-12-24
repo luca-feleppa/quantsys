@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — The safety nets have their own tests
+
+`tests/test_silent_invariants.py` covers target, scaler, denormalization, horizon and interval guards, embargo, ensemble weights. `03_backtest.py` and `04_live_signals.py` stop if the state saved with the weights is missing; `VolForecaster` also checks the horizon.
+
+---
+
 ## 2026-12-24 — Automatic tests on a clean clone
 
 `.github/workflows/tests.yml` runs the suite on Linux at every push. Ranges in `requirements.txt` aligned with the versions in use; `torchvision` removed, `matplotlib` declared, `statsmodels` below 0.15.

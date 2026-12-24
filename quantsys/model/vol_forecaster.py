@@ -115,6 +115,9 @@ class VolForecaster:
         assert self.c < -3, f"scaler center={self.c:.3f} ≈ 0 → PipelineState NON log-RV (stale?)"
         self.ps = ps
         self.h = int(cfg["features"].get("forecast_horizon", 30))
+        if self.h != ps.forecast_horizon:
+            raise RuntimeError(f"forecast_horizon mismatch: config={self.h} "
+                               f"vs PipelineState={ps.forecast_horizon}")
         self.window_size = int(cfg["model"].get("window_size", 120))
 
         fcfg, mcfg = cfg.get("features", {}), cfg.get("model", {})

@@ -786,26 +786,15 @@ class LiveEngine:
 
         # PipelineState = scaler + columns + training config (live/training parity)
         self.pipeline_state = None
-        _ps_candidates = [
-            self._models_dir / "pipeline_state.pkl",
-            Path("models/pipeline_state.pkl"),
-        ]
-        for _ps_candidate in _ps_candidates:
-            if _ps_candidate.exists():
-                try:
-                    from quantsys.utils import PipelineState
-                    self.pipeline_state = PipelineState.load(str(_ps_candidate))
-                    log.info(f"PipelineState caricato da {_ps_candidate}: {self.pipeline_state}")
-                    # cache in arch dir to speed up next startups
-                    _arch_ps = self._models_dir / "pipeline_state.pkl"
-                    if _ps_candidate != _arch_ps and not _arch_ps.exists():
-                        import shutil as _sh_ps
-                        _sh_ps.copy(_ps_candidate, _arch_ps)
-                except Exception as e:
-                    log.warning(f"PipelineState load fallito da {_ps_candidate} ({e})")
-                break
+        # Only the one saved with the weights: models/pipeline_state.pkl describes the dataset on
+        # disk, which may be newer. An unreadable file raises here.
+        _ps_file = self._models_dir / "pipeline_state.pkl"
+        if _ps_file.exists():
+            from quantsys.utils import PipelineState
+            self.pipeline_state = PipelineState.load(str(_ps_file))
+            log.info(f"PipelineState caricato da {_ps_file}: {self.pipeline_state}")
         if self.pipeline_state is None:
-            log.warning(f"pipeline_state.pkl non trovato in nessun path — scaler non disponibili.")
+            log.warning(f"{_ps_file} non trovato — scaler non disponibili.")
         else:
             # hard-fail if forecast_horizon config != training (invalid signals)
             _cfg_h = cfg.get("features", {}).get("forecast_horizon",
@@ -913,6 +902,10 @@ class LiveEngine:
             log.warning(f"Nessun checkpoint trovato in {self._models_dir}/ — uso rolling stats.")
             self.model     = None
             self.use_model = False
+        # Rolling stats need no scaler; a network without it would trade on z-scores.
+        if self.use_model and self.pipeline_state is None:
+            raise RuntimeError(f"{_ps_file} non trovato: il modello non si può usare senza lo stato "
+                               f"salvato con i suoi pesi. Riaddestra con 02_train.py.")
 
         # run interval — from PipelineState when available (train↔inference contract,
         # inference-side convention), config fallback; the two were already

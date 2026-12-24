@@ -5,7 +5,47 @@
 
 ---
 
-## ⏯️ In corso — 2026-12-24: WF22 e WKND chiusi · In progress — 2026-12-24: WF22 and WKND closed
+## ⏯️ Dove siamo — 2026-12-24 sera · Where we are — 2026-12-24 evening
+
+🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1). **Nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22). Fatti il 24/12: dati del server interamente a casa, test automatici a ogni push, guardiano di CONF1, errori silenziosi che ora fermano l'esecuzione (D-39 → D-46).
+
+**Obiettivo.** Una strategia che guadagni al netto dei costi, su strumenti che un cliente retail può davvero negoziare. Prevedere meglio è un mezzo.
+
+**Strade aperte.**
+| Strada | Stato | Prossimo passo |
+|---|---|---|
+| CAL20: quanto del vantaggio resta contro un HAR-C corretto per ora della settimana | giudice in preparazione, nessun numero letto | revisione, pre-registrazione, una lettura |
+| DENS1: intervallo all'80% della varianza, letto insieme a CONF1 | da scrivere dopo CAL20 | pre-registrazione che nomini i dati riservati |
+| Strumenti accessibili, strategie a basso turnover, dati mai usati | tre ricerche avviate il 24/12 | scegliere che cosa merita un gate |
+
+**Da fare, in ordine.**
+1. Chiudere CAL20, poi scrivere DENS1.
+2. Leggere le tre ricerche e registrare scelte e scarti in `docs/DECISIONS`.
+3. Preparare che cosa cambia a casa dal 13/01, quando il server non c'è più: `avvio_sessione.ps1`, controllo del book, contatori, `START` §5.3, README.
+
+**Scadenze.** **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; poi 12 e 13 gennaio, tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`.
+
+**In attesa di una decisione.** Riscrivere il claim contro l'HAR-C corretto per calendario (lo dirà CAL20) · via libera ai passi di gennaio e revoca della chiave del testnet · continuare a casa la raccolta di opzioni e book dopo il 14/01 · indicare la licenza dei dati Binance (CC BY-NC-SA 4.0) prima di condividere pesi · file Bitstamp e permesso di Kraken (`data/long`, note in `data/wf22/notes`).
+
+**Difetti noti, non corretti.** Dataset e pesi di produzione hanno ancora 21 colonne macro in anticipo di un giorno (i corretti sono in `data/sandbox_cm1/pit`); la barra del 19/07/2026 14:00 UTC in `data/raw_candles.parquet` è parziale e non entra in nessuna etichetta.
+
+**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1). **No strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22). Done on 12-24: the server's data is all at home, automatic tests at every push, a guard for CONF1, silent errors that now stop the run (D-39 → D-46).
+
+**Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
+
+**Open roads.** CAL20 (how much of the advantage is left against a HAR-C corrected for hour of the week): judge being prepared, no number read; next, review, pre-registration, one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. Accessible instruments, low-turnover strategies, data never used: three searches started on 12-24; next, choose what deserves a gate.
+
+**To do, in order.** (1) Close CAL20, then write DENS1. (2) Read the three searches and record choices and rejections in `docs/DECISIONS`. (3) Prepare what changes at home from 01-13, when the server is gone: `avvio_sessione.ps1`, book check, counters, `START` §5.3, README.
+
+**Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`.
+
+**Waiting for a decision.** Rewriting the claim against the calendar-corrected HAR-C (CAL20 will tell) · go-ahead for the January steps and revocation of the testnet key · whether to keep collecting options and book at home after 01-14 · stating the licence of the Binance data (CC BY-NC-SA 4.0) before sharing weights · Bitstamp file and Kraken's permission (`data/long`, notes in `data/wf22/notes`).
+
+**Known defects, not corrected.** The production dataset and weights still carry 21 macro columns one day early (the corrected ones are in `data/sandbox_cm1/pit`); the bar of 2026-07-19 14:00 UTC in `data/raw_candles.parquet` is partial and enters no label.
+
+---
+
+## 🧭 WF22, WKND e NULL3 chiusi · 2026-12-24 · WF22, WKND and NULL3 closed
 
 🇮🇹 **Dove siamo.** WF22 è chiuso. Sul 2022-2024 gli alberi non battono in modo dimostrato l'HAR-C (0.950, p 0.15). **L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore** (0.934 su BTC, 0.936 su ETH), ma un HAR-C che la vede fa altrettanto. La media con Chronos passa su BTC e non su ETH. Il claim resta limitato al 2024-26.
 

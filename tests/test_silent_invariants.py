@@ -61,12 +61,14 @@ def test_live_forecast_inverts_scale_and_centre(monkeypatch):
     assert f.forecast()["rv_pred"] == pytest.approx(np.exp(0.4 * 1.5 - 7.0), rel=1e-5)
 
 
-@pytest.mark.parametrize("interval,centre,err", [("1m", -7.0, RuntimeError), ("1h", 0.0, AssertionError)])
-def test_live_forecaster_refuses_another_interval_or_a_directional_state(monkeypatch, interval, centre, err):
-    ps = SimpleNamespace(interval=interval, scale_cols=["target_ret"],
+@pytest.mark.parametrize("interval,centre,horizon,err,msg", [
+    ("1m", -7.0, 30, RuntimeError, "interval mismatch"), ("1h", 0.0, 30, AssertionError, "log-RV"),
+    ("1h", -7.0, 15, RuntimeError, "forecast_horizon mismatch")])
+def test_live_forecaster_refuses_a_state_that_is_not_its_own(monkeypatch, interval, centre, horizon, err, msg):
+    ps = SimpleNamespace(interval=interval, scale_cols=["target_ret"], forecast_horizon=horizon,
                          scaler=SimpleNamespace(center_=np.array([centre]), scale_=np.array([1.0])))
     monkeypatch.setattr(V.PipelineState, "load", classmethod(lambda cls, p: ps))
-    with pytest.raises(err, match="interval mismatch" if err is RuntimeError else "log-RV"):
+    with pytest.raises(err, match=msg):
         V.VolForecaster({"data": {"interval": "1h"}, "features": {}, "model": {}}, "cpu")
 
 
@@ -120,6 +122,38 @@ def test_live_engine_refuses_a_model_of_another_horizon_or_interval(tmp_path, mo
         _script("04_live_signals.py").LiveEngine(_cfg(tmp_path), torch.device("cpu"))
 
 
+# 04: weights without their own state stop the engine, even if the dataset's canonical one exists;
+# without weights it still starts on rolling statistics.
+@pytest.mark.parametrize("weights", [True, False])
+def test_live_engine_never_runs_a_network_without_its_state(tmp_path, monkeypatch, weights):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "models" / "lstm").mkdir(parents=True)
+    _state().save(str(tmp_path / "models" / "pipeline_state.pkl"))
+    m = _script("04_live_signals.py")
+
+    def load(*a):
+        if not weights:
+            raise FileNotFoundError
+        return SimpleNamespace(n_members=1)
+    monkeypatch.setattr(m.EnsembleModel, "load", load)
+    monkeypatch.setattr("quantsys.model.ensemble.get_distillation_archs", lambda cfg: [])
+    monkeypatch.setattr("quantsys.data.fetch_funding_rate", lambda **k: pd.DataFrame())
+    if weights:
+        with pytest.raises(RuntimeError, match="non trovato"):
+            m.LiveEngine(_cfg(tmp_path), torch.device("cpu"))
+    else:
+        assert m.LiveEngine(_cfg(tmp_path), torch.device("cpu")).use_model is False
+    assert not (tmp_path / "models" / "lstm" / "pipeline_state.pkl").exists()
+
+
+def test_live_engine_stops_on_an_unreadable_state(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "models" / "lstm").mkdir(parents=True)
+    (tmp_path / "models" / "lstm" / "pipeline_state.pkl").write_bytes(b"cut")
+    with pytest.raises(Exception, match="(?i)pickle|truncated|load key|opcode"):
+        _script("04_live_signals.py").LiveEngine(_cfg(tmp_path), torch.device("cpu"))
+
+
 # 03: the real main() on a synthetic dataset, with a stub in place of the network.
 @pytest.fixture
 def backtest(tmp_path, monkeypatch):
@@ -158,7 +192,8 @@ def backtest(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["03_backtest.py"])
 
     def run(state):
-        state.save(str(tmp_path / "models" / "lstm" / "pipeline_state.pkl"))
+        if state is not None:
+            state.save(str(tmp_path / "models" / "lstm" / "pipeline_state.pkl"))
         m.main()
         return np.array(seen)
     run.X, run.t, run.dir = X, t, tmp_path
@@ -176,6 +211,13 @@ def test_backtest_trades_on_raw_units(backtest):
 def test_backtest_refuses_a_model_of_another_horizon_or_interval(backtest, horizon, interval, msg):
     with pytest.raises(RuntimeError, match=msg):
         backtest(_state(horizon, interval))
+
+
+def test_backtest_refuses_weights_without_their_state(backtest, monkeypatch):
+    _state().save(str(backtest.dir / "models" / "lstm" / "pipeline_state.pkl"))
+    monkeypatch.setenv("QUANTSYS_ARCH", "itransformer")         # another model's state is not enough
+    with pytest.raises(RuntimeError, match="pipeline_state.pkl non trovato"):
+        backtest(None)
 
 
 # The cap that catches a sigma still in z units (scale 1.0 = nothing was converted).
@@ -248,7 +290,7 @@ def test_walk_forward_keeps_the_embargo():
 
 # Windows measured in minutes follow the model's interval, not a default.
 def test_live_forecaster_builds_features_at_the_interval_of_the_model(monkeypatch):
-    ps = SimpleNamespace(interval="1h", interval_minutes=60, scale_cols=["target_ret"],
+    ps = SimpleNamespace(interval="1h", interval_minutes=60, forecast_horizon=30, scale_cols=["target_ret"],
                          scaler=SimpleNamespace(center_=np.array([-7.0]), scale_=np.array([1.0])))
     got = {}
 

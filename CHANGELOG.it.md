@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — Le reti di sicurezza hanno i loro test
+
+`tests/test_silent_invariants.py` copre target, scaler, denormalizzazione, guardie di orizzonte e intervallo, embargo, pesi dell'ensemble. `03_backtest.py` e `04_live_signals.py` si fermano se manca lo stato salvato con i pesi; `VolForecaster` controlla anche l'orizzonte.
+
+---
+
 ## 2026-12-24 — Test automatici su un clone pulito
 
 `.github/workflows/tests.yml` lancia la suite su Linux a ogni push. Limiti di `requirements.txt` allineati alle versioni usate; `torchvision` tolto, `matplotlib` dichiarato, `statsmodels` sotto la 0.15.
