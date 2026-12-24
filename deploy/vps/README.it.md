@@ -2,7 +2,7 @@
 
 # Deploy collector 24/7 su VPS
 
-Kit per i tre collector leggeri (`01c_iv_poller`, `01d_orderbook_recorder`, `01e_trades_recorder`) su un VPS Linux always-on (Ubuntu 24.04 o Debian 12+) (decisione 2026-06-24; acquisto VPS EU entry-level 2026-07-14; 01e aggiunto 2026-07-16). Obiettivo: eliminare i buchi PC-off nella serie IV (dato non rigenerabile), sbloccare B1 (book L2 continuo), rendere replayabile offline il forward test `04b` e accumulare i trade opzioni per gli spread realizzati (retention API ~24h: anche questo non ricostruibile ex-post). Nessun secret sul VPS: tutti i collector usano solo endpoint pubblici non autenticati. Training/GPU restano a casa.
+Kit per i tre collector leggeri (`01c_iv_poller`, `01d_orderbook_recorder`, `01e_trades_recorder`) su un VPS Linux always-on (Ubuntu 24.04 o Debian 12+) (decisione 2026-06-24; acquisto VPS EU entry-level 2026-07-14; 01e aggiunto 2026-07-16). Obiettivo: eliminare i buchi PC-off nella serie IV (dato non rigenerabile), sbloccare B1 (book L2 continuo), rendere replayabile offline il forward test `04b` e accumulare i trade opzioni per gli spread realizzati (retention API ~24h: anche questo non ricostruibile ex-post). I collector usano solo endpoint pubblici non autenticati; il forward test `04b`, sul server dal 18/07/2026, usa invece la chiave API del testnet in `config/secrets.yaml`. Training/GPU restano a casa.
 
 ## Sequenza di deploy
 
@@ -46,7 +46,7 @@ find /opt/quantsys/data -name '*.parquet' -newermt '-1 hour'
 
 ## Semantica dei dati
 
-Il doppio poller (casa accesa + VPS) produce tick duplicati **by design**: il merge deduplica (`atm_30h`/`dvol` su `timestamp`; `chain/*` su `snapshot_ts+instrument_name`; `orderbook/*` su `timestamp+symbol`; `deribit_trades/*` su `trade_id`) e ordina, con scritture atomiche. La copia canonica resta quella di casa (`data/iv/`, `data/orderbook/`, `data/deribit_trades/`); il VPS è la sorgente di continuità e la seconda copia di ridondanza dell'asset IV. `01d` e `01e` vivono SOLO sul VPS (nessuna istanza casa). `04b` a casa continua a leggere il file locale (staleness ≤30 min) alimentato dal poller locale quando il PC è acceso. ⚠ I trade eventualmente replayati offline sulle ore PC-off NON entrano retroattivamente nel gate v1 (campione pre-registrato): vanno in file separati.
+Il doppio poller (casa accesa + VPS) produce tick duplicati **by design**: il merge deduplica (`atm_30h`/`dvol` su `timestamp`; `chain/*` su `snapshot_ts+instrument_name`; `orderbook/*` su `timestamp+symbol`; `deribit_trades/*` su `trade_id`) e ordina, con scritture atomiche. La copia canonica resta quella di casa (`data/iv/`, `data/orderbook/`, `data/deribit_trades/`); il VPS è la sorgente di continuità e la seconda copia di ridondanza dell'asset IV. `01d` e `01e` vivono SOLO sul VPS (nessuna istanza casa). `04b` gira solo sul VPS (dal 18/07/2026). A parità di chiave resta la riga di casa, tranne in `dvol.parquet` e nei registri di `04b`, dove vale quella del server: il poller riscrive l'ora in corso finché non si chiude. ⚠ I trade eventualmente replayati offline sulle ore PC-off NON entrano retroattivamente nel gate v1 (campione pre-registrato): vanno in file separati.
 
 ## Spegnimento prima della fine del contratto
 
@@ -58,8 +58,9 @@ Un passo per volta, da casa, dalla root di progetto. Senza opzioni `shutdown_vps
 | 07/01/2027, dopo le 08:05 | `shutdown_vps.ps1 -Settle` | `SETTLED` o `FLAT`, poi `book flat`. `NOT EXPIRED` o `WAIT`: ripetere più tardi |
 | subito dopo | `pull_vps_data.ps1 -Days 7` | l'ultimo settlement è a casa (l'avviso sulle previsioni ferme è atteso) |
 | 12/01/2027 | `shutdown_vps.ps1 -StopCollectors` | cinque unit `inactive disabled` |
-| 12/01/2027 | `pull_vps_data.ps1 -Days 400`, poi con `-NoMerge`, poi `python scripts/vps/verify_vps_pull.py` | `COMPLETE`, exit 0 |
-| 13/01/2027, solo con exit 0 | a mano: cancellare dati, log, `config/secrets.yaml` e chiavi; revocare la chiave API del testnet e la deploy key | — |
+| 12/01/2027 | `pull_vps_data.ps1 -Days 400`, poi con `-NoMerge`, poi `python scripts/vps/verify_vps_pull.py` (circa 3 minuti) | `COMPLETE`, exit 0. Richiede servizi fermi, nessuna posizione aperta ed elenco del server più recente di 24 ore; confronta i valori di ogni riga, non solo le chiavi |
+| 12/01/2027 | `python scripts/archive_data.py data/iv data/orderbook data/deribit_trades data/vps_staging results/vol_paper --to D:/quantsys_archive/server_final` | `VERIFIED` |
+| 13/01/2027, solo con exit 0 | a mano, nell'ordine: revocare la chiave API del testnet e la deploy key; cancellare dati, log, journal di systemd, `config/secrets.yaml`, chiavi e i residui fuori dal progetto elencati da `shutdown_vps.ps1` | — |
 
 ⚠ `04b` si ferma **prima** della scadenza delle 08 UTC, non dopo: spesso regola la posizione e ne apre un'altra nello stesso tick (48 volte su 77 da quando gira sul server). L'ultima posizione scade da sola; `-Settle` la registra con la stessa funzione di `04b` e non può inviare ordini.
 

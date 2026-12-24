@@ -200,10 +200,17 @@ def poll_once(greeks: bool = False) -> dict:
     iv30 = interp_iv_at_tenor(term, TENOR_HOURS)
 
     # latest DVOL point (2h window to cover the in-progress hourly candle).
+    # Fail-soft: a DVOL error must not cost the ATM and greeks rows of the tick;
+    # readers of atm_30h.dvol already skip NaN (04b read_dvol).
     end_ms = int(now.timestamp() * 1000)
-    dvol_df = fetch_dvol(end_ms - 2 * 3600 * 1000, end_ms)
-    dvol_last = float(dvol_df["dvol"].iloc[-1]) if not dvol_df.empty else float("nan")
-    append_parquet(DVOL_PATH, dvol_df, ["timestamp"])
+    dvol_last = float("nan")
+    try:
+        dvol_df = fetch_dvol(end_ms - 2 * 3600 * 1000, end_ms)
+        if not dvol_df.empty:
+            dvol_last = float(dvol_df["dvol"].iloc[-1])
+            append_parquet(DVOL_PATH, dvol_df, ["timestamp"])
+    except Exception as e:
+        log.warning(f"DVOL fallito/failed — tick IV NON impattato: {type(e).__name__}: {e}")
 
     # wide summary row: iv@30h + the N ATM expiries (tenor/iv/forward).
     row = {"timestamp": now, "iv_30h": iv30, "dvol": dvol_last,

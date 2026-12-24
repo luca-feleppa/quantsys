@@ -23,6 +23,8 @@
 # Hence: the in-progress hour is EXCLUDED from the span, and gaps falling in the
 # recent tail are flagged PROVISIONAL and excluded from the cost estimate. A gap
 # is a fact only after it survives a second pull.
+# The span ends at the last tick, so a recorder that stopped leaves no gap in it: the
+# age of the last tick is checked on its own (silent_hours).
 import argparse
 import glob
 import sys
@@ -96,6 +98,12 @@ def analyze(ts: pd.DatetimeIndex, days: int, provisional_h: int = PROVISIONAL_H)
     }
 
 
+# hours since the last tick when they exceed the pull lag, else None.
+def silent_hours(last: pd.Timestamp, now: pd.Timestamp, limit_h: float = PROVISIONAL_H) -> float | None:
+    age = (now - last).total_seconds() / 3600
+    return age if age > limit_h else None
+
+
 def main() -> int:
     for _s in (sys.stdout, sys.stderr):
         try:
@@ -119,6 +127,11 @@ def main() -> int:
 
     ts = pd.concat([pd.read_parquet(f, columns=["timestamp"]) for f in files])["timestamp"]
     ts = pd.DatetimeIndex(pd.to_datetime(ts, utc=True)).sort_values()
+    silent = silent_hours(ts[-1], pd.Timestamp.now(tz="UTC"), args.provisional_hours)
+    if silent is not None:
+        print(f"[l2] ⚠ NESSUN DATO da {silent:.0f}h (ultimo tick {ts[-1]:%Y-%m-%d %H:%M} UTC): recorder "
+              f"fermo o pull mancante; le righe sotto descrivono solo fino a li' / NO DATA for {silent:.0f}h: "
+              f"recorder stopped or pull missing; the lines below stop there")
     r = analyze(ts, args.days, args.provisional_hours)
     if r["empty"]:
         print("[l2] meno di un'ora consolidata / less than one consolidated hour")
@@ -157,7 +170,7 @@ def main() -> int:
         print(f"[l2] ⚠ costo stimato/estimated cost: ~{lost} finestre = ~{lost / H:.0f} n_eff "
               f"= ~{lost / H / (24 / H):.0f} giorni di accumulo / days of accrual "
               f"({len(gaps)} rotture x {T_WIN + H - 1} + {tot}h non prodotte)")
-    elif not prov:
+    elif not prov and silent is None:
         print(f"[l2] nessun buco negli ultimi {args.days}g / no gap in the last {args.days}d")
     return 0
 

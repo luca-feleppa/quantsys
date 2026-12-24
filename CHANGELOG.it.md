@@ -6,6 +6,18 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-24 — Preparazione dati: errori che ora fermano l'esecuzione
+
+Solo candele chiuse nei file; funding o serie macro mancanti fermano la ricostruzione (`--allow-missing-series` per accettarla); stato canonico e scaler sempre allineati al dataset; `--regime-only` esce con errore se fallisce; `--help` non avvia più download o training. I numeri pubblicati non cambiano.
+
+---
+
+## 2026-12-24 — Dati del server: verifica riga per riga e archivio su un secondo disco
+
+`verify_vps_pull.py` confronta i valori e non solo le chiavi; `merge_vps_data.py` unisce per chiave; nuovo `scripts/archive_data.py` (copia datata con hash). Il poller dell'implicita non perde più il tick se il DVOL non risponde; il controllo del book L2 segnala un recorder fermo.
+
+---
+
 ## 2026-12-24 — Documenti riletti da un clone, guardiano per CONF1
 
 README, START, THEORY e sito corretti dove istruzioni o frasi non corrispondevano più alle prove; i numeri del claim non cambiano. I test che richiedono dataset o pesi ora si saltano su un clone invece di fallire. Nuovo `scripts/vol/conf1_guard.py`: conserva le candele della lettura unica, la blocca se la fonte è incompleta e può solo ritirare un PASS.

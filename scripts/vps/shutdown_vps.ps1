@@ -26,8 +26,13 @@ if ($StopForwardTest) {
 }
 
 if ($Settle -or $StopCollectors) {
-    ssh @VpsSshOpts $cfg.Host "! systemctl is-active -q quantsys-volpaper.service"
-    if ($LASTEXITCODE -ne 0) { throw "04b still active or server unreachable: run -StopForwardTest first" }
+    # "not active" is not enough: a crash loop reads "activating", and an enabled unit or its
+    # timer starts 04b again.
+    $stopped = "for u in quantsys-volpaper.service quantsys-volpaper-restart.timer; do " +
+        "systemctl is-active `$u | grep -qxE 'inactive|failed' || exit 1; " +
+        "systemctl is-enabled `$u | grep -qxE 'disabled|masked' || exit 1; done"
+    ssh @VpsSshOpts $cfg.Host $stopped
+    if ($LASTEXITCODE -ne 0) { throw "04b or its timer still active, restarting or enabled, or server unreachable: run -StopForwardTest first" }
 }
 if ($Settle) {
     scp -q @VpsSshOpts (Join-Path $PSScriptRoot "settle_expired.py") "$($cfg.Host):/tmp/settle_expired.py"
@@ -46,6 +51,7 @@ $status = "date -u '+now %F %T UTC'; " +
     "for u in quantsys-volpaper.service quantsys-volpaper-restart.timer quantsys-iv.service quantsys-ob.service quantsys-trades.service; " +
     "do echo `$u: `$(systemctl is-active `$u) `$(systemctl is-enabled `$u); done; cd $Root; " +
     "if [ -f results/vol_paper/position.json ]; then grep -E 'entry_ts|expiry_ms' results/vol_paper/position.json; else echo 'book flat'; fi; " +
+    "echo 'leftovers outside the project, to delete by hand (names only):'; ls -d /root/bak_* /tmp/settle_expired.py 2>/dev/null; " +
     "echo 'untracked files no pull covers (bytes, path):'; git ls-files --others data results logs | " +
     "grep -vE '^data/(iv/chain|orderbook|deribit_trades)/[^/]*[.]parquet`$|^data/iv/(atm_30h|dvol|atm_greeks)[.]parquet`$|^results/vol_paper/(forecasts[.]parquet|(trades|hedge_ledger|exec_diag|adaptive)[.]jsonl|(position|hedge_state|adaptive_entry_journal)[.]json)`$' | xargs -r -d '\n' stat -c '%s %n'"
 ssh @VpsSshOpts $cfg.Host $status

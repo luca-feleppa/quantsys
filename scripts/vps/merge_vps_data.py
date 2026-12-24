@@ -1,12 +1,13 @@
 # VPS DATA MERGE → CANONICAL COPY (home side). Reconciles the files pulled
 # by pull_vps_data.ps1 (data/vps_staging/) into data/iv/ and data/orderbook/:
-#   - atm_30h.parquet / dvol.parquet : concat + dedup on timestamp + sort
+#   - atm_30h / atm_greeks.parquet : union on timestamp + sort; dvol: same, server's row wins
 #   - iv/chain/*.parquet (dailies): dedup on (snapshot_ts, instrument_name)
 #   - orderbook/*.parquet (dailies): dedup on (timestamp, symbol)
 #   - deribit_trades/*.parquet (dailies): dedup on trade_id
 # Dual polling (home on + VPS) duplicates ticks by design: dedup IS the
 # merge semantics, not a workaround. Atomic writes (atomic_save_parquet:
 # tmp + os.replace — THEORY.md §12.5 safety net).
+# A file that cannot be read is left alone, the others are merged, exit code 1.
 # HEARTBEAT: warns when the latest VPS tick (staging file, NOT the merged
 # one) is older than --stale-hours → collector down on the VPS.
 import argparse
@@ -17,6 +18,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -51,32 +53,46 @@ DAILY_DIRS = [
 ]
 
 
-def merge_one(staged: Path, canon: Path, keys: list[str], ts_col: str) -> tuple[int, int]:
-    # merges ONE staged file into the canonical one: pure copy if the
-    # canonical is missing; else concat (canonical first → keep='first'
-    # keeps the home row on duplicates, content identical anyway) + dedup
-    # + sort. Returns (canonical rows before, after) for logging.
-    new = pd.read_parquet(staged)
-    if canon.exists():
+# Files where the server's row replaces home's on the same key. dvol: the poller rewrites the
+# hour in progress until it closes, so a home row merged mid-hour would stay unfinished forever.
+SERVER_WINS = {"dvol.parquet", "forecasts.parquet"}
+
+
+def merge_one(staged: Path, canon: Path, keys: list[str], ts_col: str,
+              server_wins: bool = False) -> tuple[int, int]:
+    # merges ONE staged file into the canonical one: home's rows stay as they are, the staged
+    # rows with a key home lacks are added (with server_wins they also replace home's).
+    # What decides is the keys, not the row counts: duplicates at home could offset new rows.
+    # Returns (canonical rows before, after) for logging.
+    new = pd.read_parquet(staged).drop_duplicates(subset=keys, keep="last" if server_wins else "first")
+    if not canon.exists():
+        n_before, merged = 0, new
+    else:
         old = pd.read_parquet(canon)
         n_before = len(old)
+        if server_wins:
+            old = old[~has_key(old, new, keys)]
+        else:
+            new = new[~has_key(new, old, keys)]
+            if new.empty:
+                return n_before, n_before
         merged = pd.concat([old, new], ignore_index=True)
-    else:
-        n_before = 0
-        merged = new
-    merged = (merged.drop_duplicates(subset=keys, keep="first")
-                    .sort_values(ts_col).reset_index(drop=True))
-    if len(merged) != n_before or n_before == 0:
-        canon.parent.mkdir(parents=True, exist_ok=True)
-        atomic_save_parquet(merged, canon)
+    merged = merged.sort_values(ts_col, kind="stable").reset_index(drop=True)
+    canon.parent.mkdir(parents=True, exist_ok=True)
+    atomic_save_parquet(merged, canon, index=False)
     return n_before, len(merged)
+
+
+# For each row of `a`: is its key in `b`?
+def has_key(a: pd.DataFrame, b: pd.DataFrame, keys: list[str]) -> np.ndarray:
+    m = a[keys].merge(b[keys].drop_duplicates(), on=keys, how="left", indicator=True)
+    return (m["_merge"] == "both").to_numpy()
 
 
 # ── vol-paper (04b on the VPS since 2026-07-18) ──────────────────────────
 # The VPS is the AUTHORITATIVE forward-test source: on duplicates the
-# staging rows win (keep='last' with canonical first — unlike collectors,
-# whose rows are identical by construction so keep='first' is equivalent).
-# Jsonl files are key-merged; position/hedge_state/adaptive journal are PRESENCE-mirrored
+# staging rows win (SERVER_WINS), unlike the collectors, where home's row stays.
+# Jsonl files are merged by key; position/hedge_state/adaptive journal are PRESENCE-mirrored
 # (absent on VPS = flat) only under the _pulled.ok marker.
 VP_STAGING = STAGING / "vol_paper"
 VP_CANON = ROOT / "results" / "vol_paper"
@@ -89,53 +105,73 @@ VP_JSONL = [
 VP_MIRROR = ["position.json", "hedge_state.json", "adaptive_entry_journal.json"]
 
 
-def merge_jsonl(staged: Path, canon: Path, keys: tuple) -> tuple[int, int]:
-    # key-based union (canonical first, staging wins on duplicates), sorted
-    # by key; atomic write (.tmp + os.replace, repo safety net).
-    def _load(p: Path) -> list:
-        if not p.exists():
-            return []
-        return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines()
-                if l.strip()]
+def read_jsonl(p: Path) -> list:
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
 
-    old, new = _load(canon), _load(staged)
-    by_key = {tuple(str(r.get(k)) for k in keys): r for r in old}
-    n_before = len(by_key)
-    for r in new:
-        by_key[tuple(str(r.get(k)) for k in keys)] = r
-    rows = sorted(by_key.values(), key=lambda r: tuple(str(r.get(k)) for k in keys))
-    if len(rows) != n_before or n_before == 0:
+
+# One record as text: NaN equals NaN and field order does not matter.
+def record(r: dict) -> str:
+    return json.dumps(r, sort_keys=True, default=str)
+
+
+def merge_jsonl(staged: Path, canon: Path, keys: tuple) -> tuple[int, int]:
+    # key-based union, sorted by key; atomic write (.tmp + os.replace, repo safety net).
+    # The server's records replace home's under the same key, but a key can hold several
+    # events (timestamps have one-second resolution): all of them are kept, and a server
+    # that holds fewer than home never removes any.
+    def groups(rows):
+        out = {}
+        for r in rows:
+            out.setdefault(tuple(str(r.get(k)) for k in keys), []).append(r)
+        return out
+
+    old, server = read_jsonl(canon), groups(read_jsonl(staged))
+    merged, replaced = groups(old), 0
+    for k, rows in server.items():
+        have, same = merged.get(k, []), {record(r) for r in rows}
+        only_home = [r for r in have if record(r) not in same]
+        fewer = len(rows) < len(have)
+        merged[k] = rows + only_home if fewer else rows
+        replaced += 0 if fewer else len(only_home)
+    if replaced:
+        log.warning(f"{canon.name}: {replaced} record di casa sostituiti dalla versione del server / "
+                    f"home records replaced by the server's version")
+    rows = [r for k in sorted(merged) for r in merged[k]]
+    if [record(r) for r in rows] != [record(r) for r in old] or not canon.exists():
         canon.parent.mkdir(parents=True, exist_ok=True)
         tmp = canon.with_suffix(canon.suffix + ".tmp")
         tmp.write_text("".join(json.dumps(r, default=str) + "\n" for r in rows),
                        encoding="utf-8")
         os.replace(tmp, canon)
-    return n_before, len(rows)
+    return len(old), len(rows)
 
 
-def merge_vol_paper():
-    if not VP_STAGING.exists():
-        return
-    # forecasts: dedup on candle_ts, VPS rows winning (see section header).
-    staged_fc = VP_STAGING / "forecasts.parquet"
-    if staged_fc.exists():
-        new = pd.read_parquet(staged_fc)
-        canon_fc = VP_CANON / "forecasts.parquet"
-        if canon_fc.exists():
-            old = pd.read_parquet(canon_fc)
-            n_before = len(old)
-            merged = pd.concat([old, new], ignore_index=True)
-        else:
-            n_before, merged = 0, new
-        merged = (merged.drop_duplicates(subset="candle_ts", keep="last")
-                        .sort_values("candle_ts").reset_index(drop=True))
-        atomic_save_parquet(merged, canon_fc, index=False)
-        log.info(f"merge vol_paper/forecasts: {n_before} → {len(merged)} righe/rows")
-    for name, keys in VP_JSONL:
-        staged = VP_STAGING / name
-        if staged.exists():
-            b, a = merge_jsonl(staged, VP_CANON / name, keys)
-            log.info(f"merge vol_paper/{name}: {b} → {a} righe/rows (+{a - b})")
+# Every staged file into its canonical copy. One unreadable file must not cost the others:
+# it is left as it is (reading fails before any write), logged and returned.
+def merge_all(single: list, daily: list, vp_staging: Path, vp_canon: Path, vp_jsonl: list) -> list:
+    jobs = [(merge_one, s, c, k, ts, s.name in SERVER_WINS) for s, c, k, ts in single]
+    jobs += [(merge_one, f, c / f.name, k, ts) for s, c, k, ts in daily for f in sorted(s.glob("*.parquet"))]
+    jobs.append((merge_one, vp_staging / "forecasts.parquet", vp_canon / "forecasts.parquet",
+                 ["candle_ts"], "candle_ts", True))
+    jobs += [(merge_jsonl, vp_staging / name, vp_canon / name, k) for name, k in vp_jsonl]
+    failed = []
+    for fn, staged, canon, *rest in jobs:
+        if not staged.exists():
+            continue
+        name = f"{canon.parent.name}/{canon.name}"
+        try:
+            b, a = fn(staged, canon, *rest)
+        except Exception as e:
+            log.error(f"merge {name} FALLITO/FAILED, copia di casa intatta / home copy untouched: "
+                      f"{type(e).__name__}: {e}")
+            failed.append(name)
+            continue
+        if a != b or canon.parent == vp_canon or staged.parent.name == "iv":
+            log.info(f"merge {name}: {b} → {a} righe/rows (+{a - b})")
+    return failed
+
+
+def mirror_vol_paper():
     # presence mirror ONLY after a successful pull (marker): copy or delete.
     if (VP_STAGING / "_pulled.ok").exists():
         for name in VP_MIRROR:
@@ -218,19 +254,15 @@ def main() -> int:
         log.error(f"staging assente/missing: {STAGING} — lancia prima pull_vps_data.ps1")
         return 1
 
-    # 1) append-only single files.  2) per-directory dailies.
-    for staged, canon, keys, ts in SINGLE_FILES:
-        if staged.exists():
-            b, a = merge_one(staged, canon, keys, ts)
-            log.info(f"merge {canon.relative_to(ROOT)}: {b} → {a} righe/rows (+{a - b})")
-    for sdir, cdir, keys, ts in DAILY_DIRS:
-        for staged in sorted(sdir.glob("*.parquet")) if sdir.exists() else []:
-            b, a = merge_one(staged, cdir / staged.name, keys, ts)
-            if a != b:
-                log.info(f"merge {(cdir / staged.name).relative_to(ROOT)}: {b} → {a} (+{a - b})")
-    merge_vol_paper()
+    failed = merge_all(SINGLE_FILES, DAILY_DIRS, VP_STAGING, VP_CANON, VP_JSONL)
+    mirror_vol_paper()
+    if failed:
+        log.error(f"merge INCOMPLETO/INCOMPLETE: {len(failed)} file non uniti, staging conservato / "
+                  f"files not merged, staging kept: {', '.join(failed)}")
 
     fresh = heartbeat(args.stale_hours)
+    if failed:
+        return 1
     # 2026-07-18 hygiene — staging duplicates ~40 MB already merged into the
     # canonical copies: cleaned AFTER the heartbeat (which reads it) and ONLY
     # when the heartbeat is healthy; on WARN it stays on disk as debug

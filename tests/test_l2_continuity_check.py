@@ -111,3 +111,23 @@ def test_windows_and_n_eff_count_only_contiguous_runs():
     # IT: sotto T+h non esiste nemmeno una finestra -> zero, non un numero piccolo.
     # EN: below T+h not even one window exists -> zero, not a small number.
     assert C.analyze(_ts(100), days=7)["windows"] == 0
+
+
+def _run_main(monkeypatch, tmp_path, capsys, age_h):
+    end = pd.Timestamp.now(tz="UTC").floor("s") - pd.Timedelta(hours=age_h)
+    ts = pd.date_range((end - pd.Timedelta(hours=48)).floor("h"), end, freq="5s")     # full first hour
+    pd.DataFrame({"timestamp": ts}).to_parquet(tmp_path / "l2_features_x.parquet")
+    monkeypatch.setattr(C, "L2_GLOB", str(tmp_path / "*.parquet"))
+    monkeypatch.setattr(sys, "argv", ["l2"])
+    assert C.main() == 0
+    return capsys.readouterr().out
+
+
+def test_a_recorder_that_stopped_is_not_reported_as_without_gaps(monkeypatch, tmp_path, capsys):
+    out = _run_main(monkeypatch, tmp_path, capsys, age_h=100)
+    assert "NO DATA for 100h" in out and "no gap" not in out
+
+
+def test_a_fresh_series_still_reports_no_gap(monkeypatch, tmp_path, capsys):
+    out = _run_main(monkeypatch, tmp_path, capsys, age_h=1)
+    assert "NO DATA" not in out and "no gap" in out

@@ -103,3 +103,24 @@ def test_no_live_expiry_raises(monkeypatch):
     ch = _chain()
     with pytest.raises(RuntimeError):
         P.fetch_atm_greeks(ch, NOW + pd.Timedelta(days=10))
+
+
+@pytest.mark.parametrize("fail", ["fetch", "write"])
+def test_dvol_error_does_not_cost_the_atm_and_greeks_rows(monkeypatch, tmp_path, fail):
+    def boom(*a, **k):
+        raise ConnectionError("dvol down")
+    now = pd.Timestamp.now(tz="UTC")
+    chain = _chain()
+    chain["expiry"] += now - NOW
+    monkeypatch.setattr(P, "_get", _fake_get_factory())
+    monkeypatch.setattr(P, "fetch_chain_snapshot", lambda t: chain.assign(snapshot_ts=t))
+    monkeypatch.setattr(P, "fetch_dvol", boom if fail == "fetch" else lambda a, b: pd.DataFrame({"timestamp": [now], "dvol": [40.0]}))
+    for name, f in (("CHAIN_DIR", ""), ("ATM_PATH", "atm.parquet"), ("DVOL_PATH", "dvol.parquet"), ("GREEKS_PATH", "greeks.parquet")):
+        monkeypatch.setattr(P, name, tmp_path / f)
+    if fail == "write":
+        (tmp_path / "dvol.parquet").write_bytes(b"broken")
+    P.poll_once(greeks=True)
+    atm = pd.read_parquet(tmp_path / "atm.parquet")
+    assert len(atm) == 1 and atm["dvol"].dtype == "float64" and atm["iv_30h"].iloc[0] == pytest.approx(40.0)
+    assert np.isnan(atm["dvol"].iloc[0]) if fail == "fetch" else atm["dvol"].iloc[0] == 40.0
+    assert len(pd.read_parquet(tmp_path / "greeks.parquet")) == 1

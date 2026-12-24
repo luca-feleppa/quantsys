@@ -41,6 +41,29 @@ New-Item -ItemType Directory -Force (Join-Path $Staging "orderbook")       | Out
 New-Item -ItemType Directory -Force (Join-Path $Staging "deribit_trades")  | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $Staging "vol_paper")       | Out-Null
 
+# first of all: a manifest left by an earlier pull must never vouch for this one.
+$Manifest = Join-Path $Staging "manifest.txt"
+if (Test-Path $Manifest) { Remove-Item $Manifest -Force }
+
+$IvFiles = @("atm_30h.parquet", "dvol.parquet", "atm_greeks.parquet")
+$VpFiles = @("forecasts.parquet", "trades.jsonl", "position.json", "hedge_state.json", "hedge_ledger.jsonl",
+             "exec_diag.jsonl", "adaptive.jsonl", "adaptive_entry_journal.json")
+
+# EVERY data file on the server whatever -Days ("<bytes> <path>"), with the date and the state
+# of the services on lines starting with #. verify_vps_pull.py reads it.
+function Get-ServerList {
+    $cmd = "date -u '+#listed %Y-%m-%dT%H:%M:%S+00:00' && " +
+        "for u in quantsys-volpaper.service quantsys-iv.service quantsys-ob.service quantsys-trades.service; " +
+        "do echo '#unit' `$u `$(systemctl is-active `$u); done && " +
+        "find $RemoteRoot/data/iv/chain $RemoteRoot/data/orderbook $RemoteRoot/data/deribit_trades -ignore_readdir_race -name '*.parquet' -printf '%s %p\n' && " +
+        "find $RemoteRoot/data/iv $RemoteRoot/results/vol_paper -maxdepth 1 -ignore_readdir_race -type f -printf '%s %p\n'"
+    $lines = ssh @SshOpts $VpsHost $cmd
+    if ($LASTEXITCODE -ne 0) { throw "elenco dei file del VPS fallito / listing the VPS files failed (exit $LASTEXITCODE)" }
+    $single = @($IvFiles | ForEach-Object { "$RemoteRoot/data/iv/$_" }) + @($VpFiles | ForEach-Object { "$RemoteRoot/results/vol_paper/$_" })
+    $lines | Where-Object { $_ -match '^#|/data/(iv/chain|orderbook|deribit_trades)/.+[.]parquet$' -or $single -contains ($_ -split ' ', 2)[1] }
+}
+function Get-ServerPaths { Get-ServerList | Where-Object { $_ -notmatch '^#' } | ForEach-Object { ($_ -split ' ', 2)[1] } }
+
 # never print the host (private): only the time window.
 Write-Output "[pull] finestra/window: $Days giorni/days"
 
@@ -109,16 +132,21 @@ if (Test-Path $macroLocal) {
     }
 }
 
-# 1) append-only single files (small: re-copied whole every time).
-scp -q @SshOpts "${VpsHost}:$RemoteRoot/data/iv/atm_30h.parquet" (Join-Path $Staging "iv\")
-if ($LASTEXITCODE -ne 0) { throw "scp atm_30h.parquet fallito/failed" }
-scp -q @SshOpts "${VpsHost}:$RemoteRoot/data/iv/dvol.parquet" (Join-Path $Staging "iv\")
-if ($LASTEXITCODE -ne 0) { Write-Warning "dvol.parquet non copiato (puo' non esistere ancora) / not copied (may not exist yet)" }
-# C4 (2026-07-18): --greeks poller ATM greeks - without this line the VPS
-# accumulates but home never sees the series (2026-07-16 note). Fail-soft:
-# may be missing in the first post-activation ticks.
-scp -q @SshOpts "${VpsHost}:$RemoteRoot/data/iv/atm_greeks.parquet" (Join-Path $Staging "iv\")
-if ($LASTEXITCODE -ne 0) { Write-Warning "atm_greeks.parquet non copiato (puo' non esistere ancora) / not copied (may not exist yet)" }
+# 1) what the server holds now. The single files it lists must arrive; one it does not list is
+# removed from staging, or an old copy would pass for the server's.
+$have = @(Get-ServerPaths)
+
+# append-only single files (small: re-copied whole every time).
+foreach ($f in $IvFiles) {
+    if ($have -contains "$RemoteRoot/data/iv/$f") {
+        scp -q @SshOpts "${VpsHost}:$RemoteRoot/data/iv/$f" (Join-Path $Staging "iv\")
+        if ($LASTEXITCODE -ne 0) { throw "scp $f fallito/failed" }
+    } elseif ($f -eq "atm_30h.parquet") { throw "atm_30h.parquet assente sul VPS / absent on VPS"
+    } else {
+        Remove-Item (Join-Path $Staging "iv\$f") -Force -ErrorAction SilentlyContinue
+        Write-Warning "$f assente sul VPS (puo' non esistere ancora) / absent on VPS (may not exist yet)"
+    }
+}
 
 # 2) recent dailies - remote list via find -mtime, then per-file scp
 #    (no rsync on Windows; files are a few MB, cost is negligible).
@@ -127,16 +155,11 @@ $pairs = @(
     @{ remote = "$RemoteRoot/data/orderbook";      local = (Join-Path $Staging "orderbook") },
     @{ remote = "$RemoteRoot/data/deribit_trades"; local = (Join-Path $Staging "deribit_trades") }
 )
-# "<bytes> <path>" of every listed file: verify_vps_pull.py checks it before the
-# server is deleted.
-$manifest = @()
 foreach ($p in $pairs) {
-    $listCmd = "find $($p.remote) -name '*.parquet' -mtime -$Days -printf '%s %p\n' 2>/dev/null"
+    $listCmd = "find $($p.remote) -name '*.parquet' -mtime -$Days 2>/dev/null"
     $files = ssh @SshOpts $VpsHost $listCmd
     if ($LASTEXITCODE -ne 0) { throw "ssh find fallito/failed su $($p.remote)" }
     $files = @($files | Where-Object { $_ -and $_.Trim() })
-    $manifest += $files
-    $files = @($files | ForEach-Object { ($_ -split ' ', 2)[1] })
     Write-Output "[pull] $($p.remote): $($files.Count) file recenti/recent files"
     foreach ($f in $files) {
         scp -q @SshOpts "${VpsHost}:$f" $p.local
@@ -144,11 +167,9 @@ foreach ($p in $pairs) {
     }
 }
 
-$manifest | Out-File -Encoding ascii (Join-Path $Staging "manifest.txt")
-
 # 2b) vol-paper (04b on the VPS since 2026-07-18): forward-test log + state
 # files. forecasts/trades = judgment record (fatal if missing);
-# position/hedge/exec_diag = optional (may legitimately not exist: flat
+# the others = optional (may legitimately not exist: flat
 # book, hedge never enabled). The _pulled.ok marker authorizes the merge to
 # mirror the PRESENCE of position/hedge_state (absent on VPS = flat = must
 # be removed from the canonical copy too). adaptive.jsonl and the adaptive
@@ -157,19 +178,25 @@ $manifest | Out-File -Encoding ascii (Join-Path $Staging "manifest.txt")
 $vpStaging = Join-Path $Staging "vol_paper"
 Remove-Item (Join-Path $vpStaging "*") -Force -ErrorAction SilentlyContinue
 $vpRemote = "$RemoteRoot/results/vol_paper"
-foreach ($f in @("forecasts.parquet", "trades.jsonl")) {
-    scp -q @SshOpts "${VpsHost}:$vpRemote/$f" $vpStaging
-    if ($LASTEXITCODE -ne 0) { throw "scp vol_paper/$f fallito/failed" }
-}
-# NO 2>$null redirect on native exes: under PS 5.1 with EAP=Stop the stderr
-# wrapped as an ErrorRecord would become terminating (known repo gotcha).
-foreach ($f in @("position.json", "hedge_state.json", "hedge_ledger.jsonl", "exec_diag.jsonl",
-                 "adaptive.jsonl", "adaptive_entry_journal.json")) {
-    scp -q @SshOpts "${VpsHost}:$vpRemote/$f" $vpStaging
-    if ($LASTEXITCODE -ne 0) { Write-Output "[pull] vol_paper/$f assente sul VPS (ok se flat/hedge off) / absent on VPS (ok when flat/hedge off)" }
+$have = @(Get-ServerPaths)      # again: the book may have changed while the dailies were copied
+foreach ($f in $VpFiles) {
+    if ($have -contains "$vpRemote/$f") {
+        # listed but gone: settled in between. Fatal, or the merge would mirror a wrong book.
+        scp -q @SshOpts "${VpsHost}:$vpRemote/$f" $vpStaging
+        if ($LASTEXITCODE -ne 0) { throw "scp vol_paper/$f fallito, rilanciare il pull / failed, run the pull again" }
+    } elseif ($f -in @("forecasts.parquet", "trades.jsonl")) { throw "vol_paper/$f assente sul VPS / absent on VPS"
+    } else { Write-Output "[pull] vol_paper/$f assente sul VPS (ok se flat/hedge off) / absent on VPS (ok when flat/hedge off)" }
 }
 New-Item -ItemType File -Force (Join-Path $vpStaging "_pulled.ok") | Out-Null
 Write-Output "[pull] vol_paper: staging aggiornato / staging updated"
+
+# 2c) manifest = the server AFTER the copies: a file that grew or appeared meanwhile no longer
+# matches staging, and verify_vps_pull.py says so. Missing manifest = no verification, not a failure.
+try { Get-ServerList | Out-File -Encoding ascii $Manifest }
+catch {
+    if (Test-Path $Manifest) { Remove-Item $Manifest -Force }
+    Write-Warning "manifest non scritto: verify_vps_pull.py non potra' dare COMPLETE / not written: no COMPLETE from verify_vps_pull.py"
+}
 
 # 3) merge into the canonical copy + staleness heartbeat (unless -NoMerge).
 # Merge exit 2 = merge OK but stale heartbeat (warning already logged,

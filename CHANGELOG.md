@@ -6,6 +6,18 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-24 — Data preparation: errors that now stop the run
+
+Only closed candles in the files; missing funding or macro series stop the rebuild (`--allow-missing-series` to accept it); canonical state and scaler always match the dataset; `--regime-only` exits with an error if it fails; `--help` no longer starts downloads or training. Published numbers do not change.
+
+---
+
+## 2026-12-24 — Server data: row-by-row verification and archive on a second drive
+
+`verify_vps_pull.py` compares values and not only keys; `merge_vps_data.py` merges by key; new `scripts/archive_data.py` (dated copy with hashes). The implied-volatility poller no longer loses the tick when DVOL does not answer; the L2 book check reports a stopped recorder.
+
+---
+
 ## 2026-12-24 — Documents reread from a clone, guard for CONF1
 
 README, START, THEORY and site corrected where instructions or statements no longer matched the evidence; the claim's numbers do not change. Tests that need the dataset or the weights are now skipped on a clone instead of failing. New `scripts/vol/conf1_guard.py`: it keeps the candles of the single reading, stops it if the source is incomplete and can only withdraw a PASS.
