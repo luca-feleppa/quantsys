@@ -13,16 +13,16 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://luca-feleppa.github.io/quantsys/index.it.html">
 <meta property="og:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
-<meta property="og:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
+<meta property="og:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486): quasi tutto calendario settimanale. Gate pre-registrati, e il registro completo dei risultati negativi.">
 <meta property="og:image" content="https://luca-feleppa.github.io/quantsys/assets/og_card.it.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-25T13:53:31Z">
+<meta property="article:modified_time" content="2026-12-25T14:02:42Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
-<meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
+<meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486): quasi tutto calendario settimanale. Gate pre-registrati, e il registro completo dei risultati negativi.">
 <meta name="twitter:image" content="https://luca-feleppa.github.io/quantsys/assets/og_card.it.png">
 <style>
 :root{--bg:#fbfaf7;--fg:#1b1a17;--mut:#6b6862;--line:#e2ded5;--accent:#8a5a2b;
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-25 13:53 UTC · commit 6a462f3
+  <p class="stamp">build 2026-12-25 14:02 UTC · commit f06ca10
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -116,8 +116,9 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
     (da −16.3% a −20.6%). Split di test: modello <b>0.243</b>,
     HAR-C <b>0.307</b>, persistenza ingenua <b>0.793</b>. Più basso è
     meglio. Gli ingressi macro entrano solo dopo la pubblicazione. Il claim vale per BTC: su altre
-    dieci monete i pesi addestrati su BTC non battono HAR-C. Un HAR-C corretto per l'ora della
-    settimana fa ancora meglio sul 2022-2024 (gate WF22): queste percentuali sono contro la versione senza.</p>
+    dieci monete i pesi addestrati su BTC non battono HAR-C. <b>Quasi tutto il vantaggio è il
+    calendario settimanale:</b> lo stesso HAR-C corretto per l'ora della settimana guadagna da solo il 20.7%, e contro
+    quello la rete non mostra un vantaggio (0.3% in media; p 0.37 con tutti i 20 semi).</p>
   </div>
   <div class="card">
     <h3>Linea direzionale</h3>

@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-25 — Il claim dice da dove viene
+
+Il −21.0% contro l'HAR-C resta, ma quasi tutto è calendario settimanale: l'HAR-C corretto per l'ora della settimana guadagna da solo il 20.7%, e contro quello il vantaggio della rete non è dimostrato (p 0.37). `scripts/vol/claim_calendar.py`, README, THEORY §12.2, sito.
+
+---
+
 ## 2026-12-25 — OPA1, le offerte pubbliche di acquisto non pagano abbastanza
 
 94 offerte italiane, 2008-2026: +0.42% netto l'una, p 0.10, non dimostrato. `scripts/research/opa1_judge.py`, THEORY §12.3-bis.

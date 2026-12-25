@@ -428,18 +428,21 @@ def test_english_cards_show_no_italian_schema_values(bs, reg):
 
 def test_hero_claim_is_read_from_the_canonical_reports(bs):
     # the headline band is 1 - mean ratio of the four CM1 ensembles. Never a typed number.
-    reports = bs.load_reports({bs.HERO_GATE_REPORT, bs.HERO_BASELINE_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
+    reports = bs.load_reports({bs.HERO_GATE_REPORT, bs.HERO_BASELINE_REPORT, bs.HERO_CALENDAR_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
     h = bs.hero_facts(reports)
     for split in bs.HERO_CLAIM_REPORTS:
         b = reports[bs.HERO_BASELINE_REPORT]["band"][split]
         assert h[f"{split}_edge_pct"] == pytest.approx((1 - sum(g["ratio"] for g in b["groups"]) / 4) * 100)
         assert h[f"{split}_lo"] < h[f"{split}_edge_pct"] < h[f"{split}_hi"]
     out = bs.render_hero(reports, "en")
+    c = reports[bs.HERO_CALENDAR_REPORT]["test"]                        # the claim never appears without its limit
+    assert h["net_cal_pct"] == pytest.approx((1 - sum(c["net_over_cal_groups"]["each"]) / 4) * 100)
+    assert f"{h['cal_edge_pct']:.1f}% on its own" in out and f"{h['net_cal_pct']:.1f}% on average" in out
     assert f"−{h['test_edge_pct']:.1f}%" in out and f"−{h['val_edge_pct']:.1f}%" in out
 
 
 def test_hero_refuses_an_unverified_claim_report(bs):
-    reports = bs.load_reports({bs.HERO_GATE_REPORT, bs.HERO_BASELINE_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
+    reports = bs.load_reports({bs.HERO_GATE_REPORT, bs.HERO_BASELINE_REPORT, bs.HERO_CALENDAR_REPORT, *bs.HERO_CLAIM_REPORTS.values()})
     rel = bs.HERO_CLAIM_REPORTS["test"]
     broken = dict(reports, **{rel: dict(reports[rel], provenance={"matches": None})})
     with pytest.raises(bs.RegistrySchemaError, match="provenance"):

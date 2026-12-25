@@ -465,6 +465,7 @@ measurements, and both are true.
 | **Previous claim** (2026-07-31 to 2026-12-22, gate C3) | **HAR-C**, frozen coefficients | −22.42% to −31.65% | superseded by FAM3 P1 |
 | **One-day claim** (2026-12-22, gate FAM3 P1 and macro erratum) | **HAR-C refitted daily (WLS)** | −21.30% to −21.60%, a single draw of 5 seeds | superseded by CM1: it contained early macro data |
 | **Published claim** (since 2026-12-23, gate CM1) | **HAR-C refitted daily (WLS)** | **test −21.0%** (from −18.8% to −24.5%), **val −18.8%** (from −16.3% to −20.6%); calibrated test on the 20-seed ensemble: `p = 0.0004` test, `0.0007` val (at lag 30, too permissive: `p ≤ 1.6·10⁻³`, Errata 4) | **current** — mean of four independent ensembles |
+| **Scope of the claim** (2026-12-25, description, no gate) | **HAR-C refitted every day × mean error of each hour of the week** (WF22 definition, re-estimated every quarter on the past) | the correction alone is worth **−20.7% test**, −15.6% val against HAR-C; the network against the corrected HAR-C: **test −0.3%** (from −4.7% to +2.5%), val −3.8%; 20-seed ensemble 0.984 (`p = 0.37`, 90% interval 0.91-1.06) and 0.951 (`p = 0.21`) | **limits the claim**: nearly all of the advantage is weekly calendar, an advantage beyond it is not shown. `scripts/vol/claim_calendar.py` |
 
 ⚠ **The ranges in the band are the minimum and maximum of four 5-seed trainings, not a confidence
 interval.** They say what a single run of the recipe can give.

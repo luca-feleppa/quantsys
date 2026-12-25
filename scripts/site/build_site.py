@@ -68,6 +68,7 @@ HERO_CLAIM_REPORTS = {"val": "results/vols/qlike_report_1h_val_canonical_1h_vols
 # The claim since 2026-12-23 (gate CM1): the recipe retrained on macro at publication dates, mean over
 # four disjoint 5-seed ensembles, against HAR-C refitted every day by WLS (FAM3 P1).
 HERO_BASELINE_REPORT = "results/vols/cm1_band.json"
+HERO_CALENDAR_REPORT = "results/vols/claim_calendar.json"
 OPEN_STATES = {"aperto", "in-attesa-campione"}
 VERDICT_CLASS = {"PASS": "ok", "FAIL": "no", "NESSUNA CONCLUSIONE": "mid"}
 
@@ -388,6 +389,10 @@ def hero_facts(reports: dict) -> dict:
         out[f"{split}_harc"] = band["groups"][0]["qlike_b"]
         out[f"{split}_naive"] = r["metrics"]["naive"]["qlike"]
         out[f"{split}_n"] = r["gate"]["n_obs"]
+    # share of the claim that a weekly calendar explains: same mean over the four ensembles, p of the 20-seed one
+    c = reports[HERO_CALENDAR_REPORT]["test"]
+    out["cal_edge_pct"] = (1.0 - c["cal_over_har"]["ratio"]) * 100.0
+    out["net_cal_pct"], out["net_cal_p"] = (1.0 - c["net_over_cal_groups"]["mean"]) * 100.0, c["net_over_cal"]["p_one_sided"]
     return out
 
 
@@ -419,8 +424,9 @@ without a positive answer.
     (from −{h["val_lo"]:.1f}% to −{h["val_hi"]:.1f}%).
     Test split: model <b>{h["test_nn"]:.3f}</b>, HAR-C <b>{h["test_harc"]:.3f}</b>, naive persistence <b>{h["test_naive"]:.3f}</b>. Lower is better.
     Macro inputs enter only after their publication. The claim is about BTC: on ten other coins
-    the weights trained on BTC do not beat HAR-C. A HAR-C corrected by hour of the week does better
-    still over 2022-2024 (gate WF22): these percentages are against the version without it.</p>
+    the weights trained on BTC do not beat HAR-C. <b>Nearly all of the advantage is the weekly
+    calendar:</b> the same HAR-C corrected by hour of the week gains {h["cal_edge_pct"]:.1f}% on its own, and against that
+    the network shows no advantage ({h["net_cal_pct"]:.1f}% on average; p {h["net_cal_p"]:.2f} with all 20 seeds).</p>
   </div>
   <div class="card">
     <h3>Directional line</h3>
@@ -465,8 +471,9 @@ monetizzazione è una domanda separata, e finora senza risposta positiva.
     (da −{h["val_lo"]:.1f}% a −{h["val_hi"]:.1f}%). Split di test: modello <b>{h["test_nn"]:.3f}</b>,
     HAR-C <b>{h["test_harc"]:.3f}</b>, persistenza ingenua <b>{h["test_naive"]:.3f}</b>. Più basso è
     meglio. Gli ingressi macro entrano solo dopo la pubblicazione. Il claim vale per BTC: su altre
-    dieci monete i pesi addestrati su BTC non battono HAR-C. Un HAR-C corretto per l'ora della
-    settimana fa ancora meglio sul 2022-2024 (gate WF22): queste percentuali sono contro la versione senza.</p>
+    dieci monete i pesi addestrati su BTC non battono HAR-C. <b>Quasi tutto il vantaggio è il
+    calendario settimanale:</b> lo stesso HAR-C corretto per l'ora della settimana guadagna da solo il {h["cal_edge_pct"]:.1f}%, e contro
+    quello la rete non mostra un vantaggio ({h["net_cal_pct"]:.1f}% in media; p {h["net_cal_p"]:.2f} con tutti i 20 semi).</p>
   </div>
   <div class="card">
     <h3>Linea direzionale</h3>
@@ -1062,7 +1069,7 @@ PAGE_CHROME = {
            "desc": "Come funziona un motore predittivo su BTC/USDT, e la storia completa di cosa e' stato provato e com'e' andata.",
            "og_title": "QUANTSYS — previsione di volatilità su BTC/USDT",
            "og_desc": ("Una rete neurale batte un HAR-C ristimato ogni giorno del {edge:.1f}% in QLIKE out-of-sample sulla "
-                       "varianza delle prossime 30 ore (n = {n:,}). Gate pre-registrati, e il "
+                       "varianza delle prossime 30 ore (n = {n:,}): quasi tutto calendario settimanale. Gate pre-registrati, e il "
                        "registro completo dei risultati negativi."),
            "og_alt": ("Errore di previsione QLIKE sul test split: rete neurale {nn:.3f}, "
                       "HAR-C {harc:.3f}, naive {naive:.3f}."),
@@ -1080,7 +1087,7 @@ PAGE_CHROME = {
            "desc": "How a BTC/USDT forecasting engine works, and the full record of what was tried and how it went.",
            "og_title": "QUANTSYS — volatility forecasting on BTC/USDT",
            "og_desc": ("A neural network beats a daily-refitted HAR-C by {edge:.1f}% in out-of-sample QLIKE on the "
-                       "variance of the next 30 hours (n = {n:,}). Pre-registered gates, and the "
+                       "variance of the next 30 hours (n = {n:,}): nearly all of it weekly calendar. Pre-registered gates, and the "
                        "full record of the negative results."),
            "og_alt": ("QLIKE forecast loss on the test split: neural network {nn:.3f}, "
                       "HAR-C {harc:.3f}, naive {naive:.3f}."),
@@ -1193,7 +1200,7 @@ def main() -> int:
     # confusable with a data problem.
     assert_one_shot_discipline(exps)
     assert_teoria_pointers(exps)
-    reports = load_reports(required_reports(exps) | {HERO_GATE_REPORT, HERO_BASELINE_REPORT, *HERO_CLAIM_REPORTS.values()})
+    reports = load_reports(required_reports(exps) | {HERO_GATE_REPORT, HERO_BASELINE_REPORT, HERO_CALENDAR_REPORT, *HERO_CLAIM_REPORTS.values()})
     hero_facts(reports)
     facts = load_model_facts()
     stamp = build_stamp()

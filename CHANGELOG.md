@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-25 — The claim says where it comes from
+
+The −21.0% against HAR-C stays, but nearly all of it is weekly calendar: HAR-C corrected by hour of the week gains 20.7% on its own, and against that the network's advantage is not shown (p 0.37). `scripts/vol/claim_calendar.py`, README, THEORY §12.2, site.
+
+---
+
 ## 2026-12-25 — OPA1, tender offers do not pay enough
 
 94 Italian offers, 2008-2026: +0.42% net each, p 0.10, not shown. `scripts/research/opa1_judge.py`, THEORY §12.3-bis.

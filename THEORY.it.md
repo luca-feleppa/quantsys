@@ -465,6 +465,7 @@ entrambe sono vere.
 | **Claim precedente** (dal 2026-07-31 al 2026-12-22, gate C3) | **HAR-C**, coefficienti congelati | −22.42% ÷ −31.65% | superato da FAM3 P1 |
 | **Claim di un giorno** (2026-12-22, gate FAM3 P1 ed errata macro) | **HAR-C ristimato ogni giorno (WLS)** | −21.30% ÷ −21.60%, un solo sorteggio di 5 semi | superato da CM1: conteneva macro in anticipo |
 | **Claim pubblicato** (dal 2026-12-23, gate CM1) | **HAR-C ristimato ogni giorno (WLS)** | **test −21.0%** (da −18.8% a −24.5%), **val −18.8%** (da −16.3% a −20.6%); test calibrato sull'ensemble da 20 semi: `p = 0.0004` test, `0.0007` val (a ritardo 30, troppo permissivo: `p ≤ 1.6·10⁻³`, Errata 4) | **corrente** — media di quattro ensemble indipendenti |
+| **Portata del claim** (2026-12-25, descrizione, nessun gate) | **HAR-C ristimato ogni giorno × errore medio di ogni ora della settimana** (definizione di WF22, ristimata ogni trimestre sul passato) | la sola correzione vale **−20.7% test**, −15.6% val contro l'HAR-C; la rete contro l'HAR-C corretto: **test −0.3%** (da −4.7% a +2.5%), val −3.8%; ensemble da 20 semi 0.984 (`p = 0.37`, intervallo al 90% 0.91-1.06) e 0.951 (`p = 0.21`) | **limita il claim**: quasi tutto il vantaggio è calendario settimanale, un vantaggio oltre quello non è dimostrato. `scripts/vol/claim_calendar.py` |
 
 ⚠ **Gli intervalli della banda sono il minimo e il massimo di quattro addestramenti da 5 semi, non
 un intervallo di confidenza.** Dicono quanto può dare una singola esecuzione della ricetta.
