@@ -1178,6 +1178,31 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: fed1
+    name: {it: "FED1 — il dollaro continua a muoversi dopo la Fed?",
+           en: "FED1 — does the dollar keep moving after the Fed?"}
+    line: flussi
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-25, closed: 2026-12-25}
+    question: {it: "Nei quattro giorni dopo una decisione della Fed, il dollaro prosegue nella direzione dei tassi brevi abbastanza da pagare i costi? 36 riunioni, 2022-2026.",
+               en: "In the four days after a Fed decision, does the dollar go on in the direction of short yields enough to pay the costs? 36 meetings, 2022-2026."}
+    prior: {it: "12%.", en: "12%."}
+    lever: {it: "regola fissa sul segno della variazione dei tassi a 1 e 2 anni", en: "fixed rule on the sign of the change of 1 and 2-year yields"}
+    threshold: {it: "media netta > 0 con p ≤ 0.05 **e** positiva da settembre 2024, una lettura", en: "net mean > 0 with p ≤ 0.05 **and** positive since September 2024, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/fed1_read.json
+      keys:
+        - {label: {it: "punti base netti a operazione", en: "net basis points a trade"}, path: result.net.mean_bps}
+        - {label: {it: "p", en: "p"}, path: result.net.p}
+        - {label: {it: "operazioni", en: "trades"}, path: result.net.n}
+    consequence: {it: "Non dimostrato. Il dollaro reagisce subito all'annuncio e poi non prosegue. **Strada chiusa.**",
+                  en: "Not shown. The dollar reacts at once to the announcement and then does not go on. **Road closed.**"}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",

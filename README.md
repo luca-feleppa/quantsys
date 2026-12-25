@@ -33,7 +33,7 @@ This project asks two questions about Bitcoin. First: can a neural network forec
 - **2024-26 only.** Over 2022-2024 a tree model on the same data is not shown to beat HAR-C (0.950, p 0.15; gate WF22), and the network was not judged there.
 - **HAR-C is not the strongest baseline tested.** Corrected by hour of the week, over 2022-2024 it lowers QLIKE by another 10% on BTC (ratio 0.896, off gate, WF22). The percentages above are against the version without the correction.
 
-**Scoreboard** (from [docs/experiments.yaml](docs/experiments.yaml), 2026-12-25): of 44 pre-registered experiments 43 are closed, with 12 passed, 27 failed and 4 without a conclusion; one is open. Three of the 12 passes are forecasting results, and one of those three, the average of network and trees (TAB1), did not survive the recalibration of the significance test. A fourth is about another market: euro area 10-year government bonds in the last three days of the month (MEND1), positive net of costs over 2010-2026 but not since 2021, and not found in Japan and Sweden (MEND2).
+**Scoreboard** (from [docs/experiments.yaml](docs/experiments.yaml), 2026-12-25): of 45 pre-registered experiments 44 are closed, with 12 passed, 28 failed and 4 without a conclusion; one is open. Three of the 12 passes are forecasting results, and one of those three, the average of network and trees (TAB1), did not survive the recalibration of the significance test. A fourth is about another market: euro area 10-year government bonds in the last three days of the month (MEND1), positive net of costs over 2010-2026 but not since 2021, and not found in Japan and Sweden (MEND2).
 
 **Check it yourself.** From a clone, with no data and no install:
 

@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-25 — FED1, nessuna deriva del dollaro dopo la Fed
+
+36 riunioni, 2022-2026: −13.7 punti base netti a operazione, non dimostrato. `scripts/research/fed1_judge.py`, THEORY §12.3-bis.
+
+---
+
 ## 2026-12-25 — MEND2, la replica di fine mese non riesce
 
 Stessa regola di MEND1 su Giappone e Svezia, 2000-2026: non dimostrato, +0.6 punti base netti al mese e −2.4 dal 2021. La strada del fine mese sui titoli di stato è chiusa. `scripts/research/mend2_judge.py`, THEORY §12.3-bis. Corretto lo scaricamento dei dati di MEND1, che da zero non funzionava; i risultati non cambiano.

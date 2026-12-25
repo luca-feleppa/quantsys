@@ -580,6 +580,8 @@ Letture secondarie, solo val: **le bande VWAP non aggiungono direzione** (ridge 
 
 **MEND2 — la regola di fine mese vale anche in Giappone e Svezia? No (pre-registrato e chiuso il 2026-12-25).** Stessa regola di MEND1, senza modifiche, su un paniere a pesi uguali, 2000-2026, 321 mesi, titolo alla pari con cedole. Condizioni: rendimento oltre il costo di 4 punti base, oltre tre giorni medi, e media netta positiva anche dal 2021. **Non dimostrato:** +0.6 netti (t 0.28, p 0.39), −2.4 dal 2021. Il limite superiore al 95% dell'effetto lordo è 8.2 punti base, sotto i 9-14 attesi dall'effetto europeo; la potenza era 60-95%. Fuori gate: Giappone −3.3, Svezia +4.5 (t 1.3); la serie svedese ha salti di fine mese che sembrano cambi del titolo di riferimento. Il PASS di MEND1 resta limitato all'area euro del 2010-2020 e la strada è chiusa. Rapporto `results/vols/mend2_read.json`.
 
+**FED1 — il dollaro continua a muoversi nei giorni dopo la Fed? Non dimostrato (pre-registrato e chiuso il 2026-12-25).** Un articolo del 2024 trova, su 33 riunioni del 2016-2020, che il dollaro prosegue per quattro giorni nella direzione dei tassi brevi. Prova su 36 riunioni successive, 2022-2026: ingresso al cambio BCE del giorno dopo, uscita dopo quattro, paniere di euro, sterlina e dollaro australiano, 4 punti base di costo, 29 operazioni. **−13.7 punti base netti, p 0.71.** Il limite superiore dell'effetto lordo è 31, sotto i 52 della versione forte. La reazione immediata c'è (+44 punti base, controllo superato), la deriva no. Rapporto `results/vols/fed1_read.json`.
+
 ### 12.4 Lever di training falsificati sulla linea vol
 
 Tutti giudicati **contro una baseline riaddestrata** sullo stesso dataset e scaler, soglia di PASS −3% in QLIKE:

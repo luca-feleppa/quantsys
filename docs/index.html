@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-25T12:53:18Z">
+<meta property="article:modified_time" content="2026-12-25T13:12:00Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats a daily-refitted HAR-C by 21.0% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486). Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-12-25 12:53 UTC · commit d2ad2ac
+  <p class="stamp">build 2026-12-25 13:12 UTC · commit b8584b7
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -237,24 +237,24 @@ care as the positive one. A documented failure is what stops you from trying the
 again in six months having forgotten why it was abandoned.</li>
 </ol>
 
-<p>Across 44 registered experiments — 43 closed and 1
+<p>Across 45 registered experiments — 44 closed and 1
 still open, spread over 5 research lines — the outcomes distribute like this:</p>
 
 <div class="grid">
   <div class="card">
     <h3>threshold passed</h3>
     <div class="big ok">12</div>
-    <p>of 43 closed experiments · outcome «PASS»</p>
+    <p>of 44 closed experiments · outcome «PASS»</p>
   </div>
   <div class="card">
     <h3>threshold missed</h3>
-    <div class="big no">27</div>
-    <p>of 43 closed experiments · outcome «FAIL»</p>
+    <div class="big no">28</div>
+    <p>of 44 closed experiments · outcome «FAIL»</p>
   </div>
   <div class="card">
     <h3>measurement inconclusive</h3>
     <div class="big mid">4</div>
-    <p>of 43 closed experiments · outcome «NO CONCLUSION»</p>
+    <p>of 44 closed experiments · outcome «NO CONCLUSION»</p>
   </div>
 </div>
 
@@ -567,6 +567,13 @@ prior was falsified <i>in its direction</i>, that is said explicitly.</p>
   · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3-bis</p>
   <dl><dt>Question</dt><dd>Does the MEND1 rule, unchanged, earn net of costs on two countries never looked at, 2000-2026, and since 2021 too?</dd><dt>Declared prior</dt><dd>30%.</dd><dt>Lever</dt><dd>fixed calendar rule, no estimated parameter</dd><dt>Threshold</dt><dd>return above 4 basis points of cost <b>and</b> above three average days of the month, p ≤ 0.05, <b>and</b> positive net mean since 2021, one reading</dd><dt>Consequence</dt><dd>Not shown. An effect as large as the European one is refuted. <b>The month-end road on government bonds is closed.</b></dd></dl>
   <div class="nums"><span>net basis points a month <b>0.6115</b></span><span>p <b>0.3904</b></span><span>net basis points since 2021 <b>-2.3642</b></span><div class="prov">read from the judges' report at this build</div></div>
+</div>
+<div class="exp no">
+  <h3>FED1 — does the dollar keep moving after the Fed?</h3>
+  <p class="meta">Forced flows · is there a signal? · pre-reg 2026-12-25 → closed 2026-12-25 · split test
+  · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3-bis</p>
+  <dl><dt>Question</dt><dd>In the four days after a Fed decision, does the dollar go on in the direction of short yields enough to pay the costs? 36 meetings, 2022-2026.</dd><dt>Declared prior</dt><dd>12%.</dd><dt>Lever</dt><dd>fixed rule on the sign of the change of 1 and 2-year yields</dd><dt>Threshold</dt><dd>net mean &gt; 0 with p ≤ 0.05 <b>and</b> positive since September 2024, one reading</dd><dt>Consequence</dt><dd>Not shown. The dollar reacts at once to the announcement and then does not go on. <b>Road closed.</b></dd></dl>
+  <div class="nums"><span>net basis points a trade <b>-13.6586</b></span><span>p <b>0.714</b></span><span>trades <b>29</b></span><div class="prov">read from the judges' report at this build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — is the published band reproducible from an artifact?</h3>

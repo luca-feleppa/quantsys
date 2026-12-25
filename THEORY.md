@@ -580,6 +580,8 @@ Secondary readings, val only: **VWAP bands add no direction** (ridge on that gro
 
 **MEND2 — does the month-end rule hold in Japan and Sweden too? No (pre-registered and closed 2026-12-25).** Same rule as MEND1, unchanged, on an equal-weight basket, 2000-2026, 321 months, par bond with coupons. Conditions: return above the cost of 4 basis points, above three average days, and a positive net mean since 2021 too. **Not shown:** +0.6 net (t 0.28, p 0.39), −2.4 since 2021. The 95% upper bound of the gross effect is 8.2 basis points, below the 9-14 expected from the European effect; power was 60-95%. Off gate: Japan −3.3, Sweden +4.5 (t 1.3); the Swedish series has month-end jumps that look like changes of benchmark bond. The PASS of MEND1 stays limited to the euro area of 2010-2020 and the road is closed. Report `results/vols/mend2_read.json`.
 
+**FED1 — does the dollar keep moving in the days after the Fed? Not shown (pre-registered and closed 2026-12-25).** A 2024 paper finds, on 33 meetings of 2016-2020, that the dollar goes on for four days in the direction of short yields. Trial on 36 later meetings, 2022-2026: entry at the ECB rate of the day after, exit after four, basket of euro, sterling and Australian dollar, 4 basis points of cost, 29 trades. **−13.7 basis points net, p 0.71.** The upper bound of the gross effect is 31, below the 52 of the strong version. The immediate reaction is there (+44 basis points, control passed), the drift is not. Report `results/vols/fed1_read.json`.
+
 ### 12.4 Falsified training levers on the vol line
 
 All judged **against a retrained baseline** on the same dataset and scaler, PASS threshold −3% in QLIKE:

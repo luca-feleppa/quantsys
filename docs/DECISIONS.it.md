@@ -157,3 +157,14 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Curva dei future sull'energia (prezzi negoziati 1983-2024, ente pubblico USA) | in attesa dell'autore | il sito rifiuta gli accessi automatici, e non si aggira | l'autore scarica i file dal browser o chiede la chiave gratuita dell'API |
 *Indietro:* nessun codice cambiato.
 
+**D-53 · Dati di pubblico dominio: un solo gate, FED1, chiuso (25/12/2026).** *Che cosa:* cercati premi documentati che si possano provare con dati ufficiali liberi. Provata la deriva del dollaro dopo la Fed: non dimostrata, −13.7 punti base netti. *Scelta sui dati:* ingresso al cambio BCE del giorno dopo e non a quello della Banca del Giappone, più vicino all'annuncio, perché quest'ultimo è riservato a usi non commerciali, lo stesso motivo per cui è stata esclusa la Svizzera in MEND2. *Corretto dalla revisione, prima dei numeri:* l'effetto atteso era 70 punti base per un errore di scala, ora 52.
+| Scartato | Motivo |
+|---|---|
+| Dollaro corto nei giorni della Fed | potenza 37-66%, segno che cambia nei cicli di rialzo |
+| Fixing di Tokyo nei giorni di pagamento | repliche altrui: da 6.4 a 0.4 punti base netti dal 2021 |
+| Oscillazione intorno ai fixing, coperture di fine mese | 1-4 punti base contro 2-3 di costo |
+| Carry, value e momentum fra le valute principali | con Sharpe 0.3 servono 72 anni |
+| Posizioni CFTC, rapporti USDA, aste italiane, aste CO2, meteo | nessuno storico di prezzi con licenza, o effetto sotto il costo |
+*Indietro:* nessun codice in esercizio cambiato.
+
+

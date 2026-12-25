@@ -7,7 +7,7 @@
 
 ## ⏯️ Dove siamo — 2026-12-25 · Where we are — 2026-12-25
 
-🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1). **Su cripto nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. Fuori dalle cripto MEND1 era un segnale positivo, ma la replica MEND2 non lo ritrova: strada chiusa. L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22). Fatti il 24/12: dati del server interamente a casa, test automatici a ogni push, guardiano di CONF1, errori silenziosi che ora fermano l'esecuzione (D-39 → D-46).
+🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1). **Su cripto nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. Fuori dalle cripto MEND1 era un segnale positivo, ma la replica MEND2 non lo ritrova; anche la deriva del dollaro dopo la Fed (FED1) non è dimostrata. Strade chiuse. L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22). Fatti il 24/12: dati del server interamente a casa, test automatici a ogni push, guardiano di CONF1, errori silenziosi che ora fermano l'esecuzione (D-39 → D-46).
 
 **Obiettivo.** Una strategia che guadagni al netto dei costi, su strumenti che un cliente retail può davvero negoziare. Prevedere meglio è un mezzo.
 
@@ -31,7 +31,7 @@
 
 **Difetti noti, non corretti.** Dataset e pesi di produzione hanno ancora 21 colonne macro in anticipo di un giorno (i corretti sono in `data/sandbox_cm1/pit`); la barra del 19/07/2026 14:00 UTC in `data/raw_candles.parquet` è parziale e non entra in nessuna etichetta.
 
-**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1). **On crypto no strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. Outside crypto MEND1 was a positive sign, but the replication MEND2 does not find it: road closed. The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22). Done on 12-24: the server's data is all at home, automatic tests at every push, a guard for CONF1, silent errors that now stop the run (D-39 → D-46).
+**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1). **On crypto no strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. Outside crypto MEND1 was a positive sign, but the replication MEND2 does not find it; the drift of the dollar after the Fed (FED1) is not shown either. Roads closed. The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22). Done on 12-24: the server's data is all at home, automatic tests at every push, a guard for CONF1, silent errors that now stop the run (D-39 → D-46).
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
@@ -47,7 +47,11 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — FED1: il dollaro continua a muoversi dopo la Fed? · 2026-12-25 · PRE-REGISTRATION
+## 🎯 PRE-REGISTRAZIONE GATE — FED1: il dollaro continua a muoversi dopo la Fed? · 2026-12-25 · PRE-REGISTRATION · **CHIUSO 2026-12-25: NON DIMOSTRATO (netto −13.7 punti base a operazione, p 0.71); strada chiusa**
+
+🇮🇹 **Esito (25/12, una lettura, controlli superati).** 29 operazioni: −13.7 punti base netti in media (errore standard 23.9), −22.8 nelle 12 da settembre 2024. Il limite superiore al 95% dell'effetto lordo è 31 punti base: la versione forte (52) è smentita, metà di essa (26) no, quindi il verdetto registrato è «non dimostrato». Il controllo sull'annuncio passa con +44 punti base: il dollaro reagisce subito, poi non prosegue. **Fuori gate:** l'operazione migliore (+460, settembre 2022) coincide con la crisi della sterlina; senza le cinque più estreme la media lorda è +3.2, sotto il costo. **Verifica:** un secondo programma ritrova la stessa media.
+
+**EN** **Outcome (12-25, one reading, controls passed).** 29 trades: −13.7 basis points net on average (standard error 23.9), −22.8 in the 12 since September 2024. The 95% upper bound of the gross effect is 31 basis points: the strong version (52) is refuted, half of it (26) is not, so the registered verdict is "not shown". The announcement control passes with +44 basis points: the dollar reacts at once, then does not go on. **Off gate:** the best trade (+460, September 2022) coincides with the sterling crisis; without the five most extreme the gross mean is +3.2, below the cost. **Check:** a second program finds the same mean.
 
 🇮🇹 **Perché.** Roussanov e Wang (gennaio 2024, non ancora su rivista) trovano che nei giorni dopo una decisione della Fed il dollaro continua ad andare nella direzione dei tassi brevi: i fondi comprano con qualche giorno di ritardo e chi li anticipa incassa. L'effetto forte sta in 33 riunioni del 2016-2020: 9.1 punti base di dollaro per punto base di tasso il primo giorno, 16.7 il quarto. Dal 2000 intero la deriva è tutta nel primo giorno (4.0, poi 3.6 al quarto): lì chi entra il giorno dopo non prende nulla. Le tabelle dell'articolo si fermano a gennaio 2020. La prova costa pochi minuti e serve a chiudere o tenere aperta la versione forte.
 

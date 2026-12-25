@@ -157,3 +157,14 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | Energy futures curve (traded prices 1983-2024, US public agency) | waiting for the author | the site refuses automated access, and this is not bypassed | the author downloads the files with a browser or asks for the free API key |
 *Way back:* no code changed.
 
+**D-53 · Public-domain data: a single gate, FED1, closed (2026-12-25).** *What:* a search for documented premia that can be tested with free official data. The drift of the dollar after the Fed was tested: not shown, −13.7 basis points net. *Choice of data:* entry at the ECB rate of the day after and not at the Bank of Japan one, closer to the announcement, because the latter is reserved for non-commercial use, the same reason why Switzerland was left out of MEND2. *Corrected by the review, before the numbers:* the expected effect was 70 basis points because of a scale error, now 52.
+| Discarded | Reason |
+|---|---|
+| Short dollar on Fed days | power 37-66%, sign that changes in hiking cycles |
+| Tokyo fixing on payment days | replications by others: from 6.4 to 0.4 basis points net since 2021 |
+| Swing around the fixings, month-end hedging | 1-4 basis points against 2-3 of cost |
+| Carry, value and momentum among major currencies | with a Sharpe of 0.3 it takes 72 years |
+| CFTC positions, USDA reports, Italian auctions, CO2 auctions, weather | no licensed price history, or effect below cost |
+*Way back:* no code in operation changed.
+
+

@@ -1,0 +1,31 @@
+{
+  "count": {
+    "meetings": 36,
+    "trades": 29,
+    "late": 12,
+    "up": 12,
+    "mean_abs_signal_bps": 7.6,
+    "days_from_meeting_to_entry": [
+      1
+    ],
+    "verdict": "COUNTED"
+  },
+  "announcement": {
+    "n": 29,
+    "mean_bps": 44.48945039872559,
+    "se": 11.069215205427097,
+    "p": 0.00019955390170269473,
+    "upper_95": 63.31963480272444
+  },
+  "quiet_windows": 634,
+  "sd_quiet_bps": 90.1,
+  "pass_rate_by_gross_effect": {
+    "0.0": 0.0285,
+    "4.0": 0.0445,
+    "10.0": 0.1065,
+    "20.0": 0.2475,
+    "26.0": 0.3625,
+    "52.0": 0.8715
+  },
+  "verdict": "PASSED"
+}
