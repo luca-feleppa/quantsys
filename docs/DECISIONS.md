@@ -146,3 +146,14 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | Third Friday on SMI | postponed | same mechanism and no study found, but it needs a paid month and proof that the ETF opens with the auction of the shares | verified data |
 | Euro Stoxx 50, DAX, FTSE MIB, Nikkei | discarded | settlement at midday, or no source with readable terms | a lawful source |
 *Way back:* no code in operation changed.
+
+**D-52 · Premia open only to small size and bond instruments: what is left (2026-12-25).** *What:* two searches, no return computed. *Chosen for the next gate:* **Italian tender offers**. Whoever buys at the offer price in a mandatory offer has an exit at that price and keeps for free the chance of a raise; in 2020-2023 the price changed in 15 offers of 73 (Consob). The bidder who wants to reach the delisting pays. The documents filed with Consob contain the price before publication, the final price and the outcome, and the terms allow reuse for study and research with citation.
+| Idea | Decision | Reason | Reopens if |
+|---|---|---|---|
+| Italian retail government bonds, subscribed and sold on the first day | discarded | about 12 basis points gross in only two cases, i.e. 50 € per issue on 50 thousand | – |
+| German shares after a delisting | undecidable | the published cases are chosen among those that ended well | a complete list of the offers |
+| American tenders with priority below 100 shares | discarded | 30% withholding on the proceeds for non-residents | – |
+| Month end with real futures | stays closed | the mini Bund on Euronext costs about 2.7 equivalent basis points, so cost is not the constraint; MEND2 did not find the effect and since 2021 power is 38% | an article of October 2026 (Soebhag, Verwijmeren, Martinetti, "Buying Duration", not read yet) shows the Bund above costs after 2020 |
+| Energy futures curve (traded prices 1983-2024, US public agency) | waiting for the author | the site refuses automated access, and this is not bypassed | the author downloads the files with a browser or asks for the free API key |
+*Way back:* no code changed.
+

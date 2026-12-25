@@ -146,3 +146,14 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Terzo venerdì su SMI | rimandata | stesso meccanismo e nessuno studio trovato, ma servono un mese a pagamento e la prova che l'ETF apra con l'asta dei titoli | dati verificati |
 | Euro Stoxx 50, DAX, FTSE MIB, Nikkei | scartate | liquidazione a mezzogiorno, oppure nessuna fonte con termini leggibili | una fonte lecita |
 *Indietro:* nessun codice in esercizio cambiato.
+
+**D-52 · Premi accessibili solo a piccola taglia e strumenti obbligazionari: che cosa resta (25/12/2026).** *Che cosa:* due ricerche, nessun rendimento calcolato. *Scelto per il prossimo gate:* le **offerte pubbliche di acquisto italiane**. Chi compra al prezzo d'offerta in un'offerta obbligatoria ha un'uscita a quel prezzo e tiene gratis la possibilità di un rilancio; nel 2020-2023 il corrispettivo è cambiato in 15 offerte su 73 (Consob). Paga l'offerente che vuole arrivare al delisting. I documenti depositati alla Consob contengono prezzo prima della pubblicazione, prezzo finale ed esito, e i termini ne consentono il riuso per studio e ricerca citando la fonte.
+| Idea | Decisione | Motivo | Si riapre se |
+|---|---|---|---|
+| BTP riservati ai privati, sottoscritti e venduti il primo giorno | scartata | circa 12 punti base lordi in due soli casi, cioè 50 € a emissione su 50 mila | – |
+| Azioni tedesche dopo il delisting | non decidibile | i casi pubblicati sono scelti fra quelli finiti bene | elenco completo delle offerte |
+| Tender americani con priorità sotto 100 azioni | scartata | ritenuta del 30% sull'incasso per i non residenti | – |
+| Fine mese con future veri | resta chiusa | il mini Bund su Euronext costa circa 2.7 punti base equivalenti, quindi il costo non è il vincolo; MEND2 non ha ritrovato l'effetto e dal 2021 la potenza è 38% | un articolo dell'ottobre 2026 (Soebhag, Verwijmeren, Martinetti, «Buying Duration», non ancora letto) mostra il Bund dopo il 2020 sopra i costi |
+| Curva dei future sull'energia (prezzi negoziati 1983-2024, ente pubblico USA) | in attesa dell'autore | il sito rifiuta gli accessi automatici, e non si aggira | l'autore scarica i file dal browser o chiede la chiave gratuita dell'API |
+*Indietro:* nessun codice cambiato.
+
