@@ -193,6 +193,9 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | Insider purchases, US cash mergers, buybacks, warrants | discarded | published gain equal to or below costs, or cash | – |
 *Data:* lawful, free European prices exist by law (art. 13 MiFIR, 15 minutes delayed) but with history only since September 2025; Euronext publishes the files of the day before. *Way back:* no code in operation changed.
 
+**D-58 · CONF1CAL registered, DENS1 suspended (2026-12-25).** *CONF1CAL:* in October 2027 the frozen forecasts are also compared with the HAR-C corrected by hour of the week; CONF1 does not change. *Why now:* the rule is written before reading, and it is known today how the claim will be qualified. *From the review:* the first draft computed the power on the models with macro inputs. The frozen ones have none and do worse: the average 0.911 on val and 0.921 on test (p 0.15 and 0.12), **the network alone 1.003 and 1.006, no advantage beyond the calendar**. Hence a single hypothesis, on the average, and the stated power is low: 39-54% if the true ratio is 0.90. *Discarded:* extending the sample to 18 months, because it would mean changing CONF1. *DENS1 (80% interval of the variance):* suspended, because no open strategy would use that interval; it reopens if one appears, and can be registered until the reading of CONF1. *Way back:* nothing in operation changes.
+
+
 
 
 

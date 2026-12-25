@@ -672,6 +672,25 @@ experiments:
     teoria: "12.2"
     data_state: riproducibile
 
+  - id: conf1cal
+    name: {it: "CONF1CAL — il vantaggio va oltre il calendario settimanale?",
+           en: "CONF1CAL — does the advantage go beyond the weekly calendar?"}
+    line: vol-1h
+    scope: segnale
+    status: in-attesa-campione
+    dates: {prereg: 2026-12-25, closed: null}
+    question: {it: "Sullo stesso campione riservato di CONF1, la media rete-alberi congelata batte anche un HAR-C corretto per l'ora della settimana?",
+               en: "On the same reserved sample as CONF1, does the frozen network-tree average also beat a HAR-C corrected by hour of the week?"}
+    prior: {it: "30%: la potenza è bassa, 39-54% se il rapporto vero è 0.90.", en: "30%: power is low, 39-54% if the true ratio is 0.90."}
+    lever: {it: "nessuna: le previsioni sono quelle salvate dalla lettura di CONF1", en: "none: the forecasts are those saved by the reading of CONF1"}
+    threshold: {it: "rapporto ≤ 0.95 e p ≤ 0.05, solo se CONF1 conferma la media contro l'HAR-C", en: "ratio ≤ 0.95 and p ≤ 0.05, only if CONF1 confirms the average against HAR-C"}
+    split: forward
+    verdict: null
+    consequence: {it: "Una sola lettura, subito dopo CONF1. Se non passa, accanto al claim si scrive che il vantaggio oltre l'ora della settimana non è dimostrato.",
+                  en: "A single reading, right after CONF1. If it does not pass, the claim is accompanied by the statement that the advantage beyond the hour of the week is not shown."}
+    teoria: "12.2"
+    data_state: riproducibile
+
   # ─────────────────────── short-vol arm ───────────────────────
   - id: gate-v1-shortvol
     name: {it: "Gate v1 — la regola di ingresso monetizza il premio di rischio?",

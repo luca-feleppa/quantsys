@@ -3,6 +3,7 @@
 #         on labels realized 31 hours earlier, hours with HAR-C on its floor left out: definition and code of WF22, fixed
 #         before these numbers. A first run on 2026-12-24 forgot the floor hours: network / cal 0.907 on val, 0.960 on test
 #   net   the CM1 network, mean of 20 seeds, and its four independent groups of 5
+#   avg   its log average with the TAB1 trees, the kind of object that CONF1 confirms (there without macro inputs)
 # The daily labels behind it are not in the repository; the report is results/vols/claim_calendar.json.
 import argparse
 import importlib.util
@@ -62,10 +63,10 @@ def measure() -> dict:
         def loss(f):
             return fam.qlike_series(np.exp(y), np.exp(f))
         k = w.COSINES if len(y) > w.SHORT else w.COSINES_SHORT
-        ls = {"har": loss(x["wls"].values), "cal": loss(cal[t[s]].values), "net": loss(nets.mean(0))}
+        ls = {"har": loss(x["wls"].values), "cal": loss(cal[t[s]].values), "net": loss(nets.mean(0)), "avg": loss((nets.mean(0) + x["G2"].values) / 2)}
         r = {"n": len(y), "first": str(t[s][0]), "last": str(t[s][-1])}
-        for a, b in (("cal", "har"), ("net", "har"), ("net", "cal")):
-            c = cosine_test(ls[a] - ls[b], fam.seed_var(y, nets) if a == "net" else 0.0, k)
+        for a, b in (("cal", "har"), ("net", "har"), ("net", "cal"), ("avg", "har"), ("avg", "cal")):
+            c = cosine_test(ls[a] - ls[b], fam.seed_var(y, nets) if a in ("net", "avg") else 0.0, k)
             ratio = float(ls[a].mean() / ls[b].mean())
             r[f"{a}_over_{b}"] = {"ratio": ratio, "se_ratio": abs((ratio - 1) / c["t"]), "t": float(c["t"]), "p_one_sided": float(c["p_one_sided"])}
         groups = trees_lib.CM.groups(nets)

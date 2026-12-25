@@ -193,6 +193,9 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Acquisti di insider, fusioni USA in contanti, buyback, warrant | scartate | guadagno pubblicato pari o inferiore ai costi, o alla liquidità | – |
 *Dati:* prezzi europei leciti e gratuiti esistono per legge (art. 13 MiFIR, differiti di 15 minuti) ma con storia solo dal settembre 2025; Euronext pubblica i file del giorno prima. *Indietro:* nessun codice in esercizio cambiato.
 
+**D-58 · CONF1CAL registrato, DENS1 sospeso (25/12/2026).** *CONF1CAL:* nell'ottobre 2027 le previsioni congelate si confrontano anche con l'HAR-C corretto per l'ora della settimana; CONF1 non cambia. *Perché ora:* la regola si scrive prima di leggere, e oggi si sa già come verrà qualificato il claim. *Dalla revisione:* la prima stesura calcolava la potenza sui modelli con le macro. Quelli congelati non le hanno e vanno peggio: la media 0.911 su val e 0.921 su test (p 0.15 e 0.12), **la rete da sola 1.003 e 1.006, nessun vantaggio oltre il calendario**. Perciò resta una sola ipotesi, sulla media, e la potenza dichiarata è bassa: 39-54% se il rapporto vero è 0.90. *Scartato:* allungare il campione a 18 mesi, perché vorrebbe dire cambiare CONF1. *DENS1 (intervallo all'80% della varianza):* sospeso, perché nessuna strategia aperta userebbe quell'intervallo; si riapre se ne nasce una, e si può registrare fino alla lettura di CONF1. *Indietro:* nulla in esercizio cambia.
+
+
 
 
 

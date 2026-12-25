@@ -15,15 +15,14 @@
 | Strada | Stato | Prossimo passo |
 |---|---|---|
 | CAL20: un HAR-C corretto per ora della settimana batte l'HAR-C su BTC anche nel 2020-2021? (decide la baseline dei gate futuri, non contiene la rete) | giudice pronto e rivisto, nessun numero letto; claim riscritto (D-56) | pre-registrazione e una lettura |
-| DENS1: intervallo all'80% della varianza, letto insieme a CONF1 | da scrivere dopo CAL20 | pre-registrazione che nomini i dati riservati |
 | Strategie nuove su cripto | quattro ricerche chiuse il 24/12: nessuna merita un gate oggi (D-47, D-48) | la condizione più vicina: leggere nell'articolo (Finance Research Letters 107, 110340) quanto vale il rimbalzo dopo la scadenza delle 08:00 UTC; sotto 25 punti base si chiude |
 
 **Da fare, in ordine.**
-1. Cercare fonti di premio nuove: CAL20, poi DENS1.
+1. Pubblicare e leggere CAL20; cercare fonti di premio nuove. DENS1 è sospeso: nessuna strategia userebbe quell'intervallo (D-58).
 2. Leggere quel coefficiente (serve l'accesso alla rivista), poi una nuova ricerca quando cambia un dato, una sede o un costo.
 3. Il 13/01, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
 
-**Scadenze.** **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; poi 12 e 13 gennaio, tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`.
+**Scadenze.** **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; poi 12 e 13 gennaio, tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`, poi subito CONF1CAL con `scripts/vol/conf1_cal_judge.py read` (il vantaggio va oltre il calendario?).
 
 **In attesa di una decisione.** Raccolta quotidiana dei prezzi di Borsa Italiana dai file gratuiti di Euronext, che coprono solo il giorno prima: serve il sì ai termini, e ogni giorno non salvato è perso (D-57) · account gratuito Sparcero, prezzi europei dal settembre 2025 (D-57) · Scaricare dal browser i prezzi EIA dei future su greggio, gas, benzina e gasolio, contratti 1-4 (D-52) · leggere «Buying Duration» su SSRN: che cosa fa il Bund dopo il 2020 (D-52) · aggiornare la descrizione del repository su GitHub, che parla ancora del 30% contro HAR-RV (D-56) · via libera ai passi di gennaio e revoca della chiave del testnet · continuare a casa la raccolta di opzioni e book dopo il 14/01 · indicare la licenza dei dati Binance (CC BY-NC-SA 4.0) prima di condividere pesi · conto Kraken: serve solo per misurare lo spread delle opzioni su richiesta di prezzo (D-47) · file Bitstamp e permesso di Kraken (`data/long`, note in `data/wf22/notes`).
 
@@ -33,17 +32,49 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read, claim rewritten (D-56); next, pre-registration and one reading. DENS1 (80% interval of the variance, read together with CONF1): to be written after CAL20, with a pre-registration that names the reserved data. New strategies on crypto: four searches closed on 12-24, none deserves a gate today (D-47, D-48); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
+**Open roads.** CAL20 (does a HAR-C corrected for hour of the week beat HAR-C on BTC in 2020-2021 too? It decides the baseline of future gates and does not contain the network): judge ready and reviewed, no number read, claim rewritten (D-56); next, pre-registration and one reading. New strategies on crypto: four searches closed on 12-24, none deserves a gate today (D-47, D-48); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
 
-**To do, in order.** (1) Look for new sources of premium: CAL20, then DENS1. (2) Read that coefficient (it needs access to the journal), then a new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
+**To do, in order.** (1) Publish and read CAL20; look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (2) Read that coefficient (it needs access to the journal), then a new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
-**Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`.
+**Deadlines.** **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; then January 12 and 13, table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`, then at once CONF1CAL with `scripts/vol/conf1_cal_judge.py read` (does the advantage go beyond the calendar?).
 
 **Waiting for a decision.** Daily collection of Borsa Italiana prices from the free Euronext files, which cover only the day before: it needs a yes to the terms, and every day not saved is lost (D-57) · free Sparcero account, European prices since September 2025 (D-57) · Downloading with a browser the EIA prices of crude, gas, gasoline and heating oil futures, contracts 1-4 (D-52) · reading "Buying Duration" on SSRN: what the Bund does after 2020 (D-52) · updating the description of the repository on GitHub, which still speaks of 30% against HAR-RV (D-56) · go-ahead for the January steps and revocation of the testnet key · whether to keep collecting options and book at home after 01-14 · stating the licence of the Binance data (CC BY-NC-SA 4.0) before sharing weights · a Kraken account: needed only to measure the spread of options by quote request (D-47) · Bitstamp file and Kraken's permission (`data/long`, notes in `data/wf22/notes`).
 
 **Known defects, not corrected.** The production dataset and weights still carry 21 macro columns one day early (the corrected ones are in `data/sandbox_cm1/pit`); the bar of 2026-07-19 14:00 UTC in `data/raw_candles.parquet` is partial and enters no label.
 
 ---
+
+## 🎯 PRE-REGISTRAZIONE GATE — CONF1CAL: le previsioni congelate contro un HAR-C che conosce il calendario · 2026-12-25 · PRE-REGISTRATION · **APERTO: una lettura, subito dopo CONF1**
+
+> Scritto senza aver letto alcuna statistica dal 2026-10-22 in poi · Written with no statistic read from 2026-10-22 onward. Giudice/judge: `scripts/vol/conf1_cal_judge.py`; costanti bloccate da / constants locked by `tests/test_conf1_cal_judge.py`.
+
+🇮🇹 **Perché.** CONF1 confronta la media rete-alberi con l'HAR-C, che ignora l'ora della settimana. Sui dati già letti quasi tutto il vantaggio della rete è quel calendario (D-56). CONF1 da sola non può dire se resta qualcosa oltre. La sua regola non cambia: questo è un documento separato sullo **stesso campione riservato** (etichette dal 2026-10-22 al 2027-10-21).
+
+**Baseline B\*.** L'HAR-C di CONF1 (ristimato ogni giorno) moltiplicato per il suo errore medio in ciascuna delle 168 ore della settimana, UTC. Le medie si ristimano all'inizio di ogni trimestre su tutte le etichette già realizzate da 31 ore, esclusi i primi 180 giorni di storia e le ore con l'HAR-C sul pavimento. È la definizione del claim pubblicato, stesso codice (`claim_calendar.py`). È una regola, non un modello congelato: nei trimestri successivi usa anche etichette del campione già realizzate.
+
+**Una sola ipotesi, a una coda, 5%. K1:** la media rete-alberi batte B\*, rapporto di QLIKE ≤ 0.95 e p ≤ 0.05 (`cosine_test`, 24 trasformate). Si prova solo se `conf1_guard.py after` dà H1 di CONF1 **confermata**. Un PASS deve reggere anche senza le ore che il guardiano conta sul pavimento. Pesi fissi, quindi la varianza da seme non entra. **Errore:** CONF1 ha la sua catena al 5% e questo documento la sua; la probabilità di almeno un falso positivo nei due insieme è al più circa il 10%.
+
+**Che cosa è già noto.** I modelli congelati, senza macro, contro B\* su dati già letti: la **media** vale 0.911 su val (p 0.15) e 0.921 su test (p 0.12); la **rete da sola** 1.003 e 1.006, cioè nessun vantaggio. Per questo la rete non è un'ipotesi e resta fuori gate. La media è nata su quegli stessi dati, quindi quei rapporti possono essere ottimisti.
+
+**Potenza con 12 mesi pieni: bassa.** Con la dispersione delle letture chiuse K1 passa nel 39-54% dei casi se il rapporto vero è 0.90, nel 29-40% se è 0.92, nel 17-22% se è 0.95; per passare serve un rapporto osservato di circa 0.90. Non conta la condizione su H1 né quella sul pavimento, che possono solo abbassarla. **Un «non dimostrato» è quindi l'esito più probabile anche se il vantaggio esiste, e va scritto accanto all'esito.** Il gate si tiene perché non costa nulla e fissa oggi come il claim verrà qualificato.
+
+**Lettura.** Una sola, dopo `conf1_guard.py prepare`, `read` e `after`, sulle stesse candele. Se target o HAR-C ricalcolati differiscono da quelli salvati per più di 10⁻⁶ in log, o se le previsioni non ridanno i rapporti H1 e H3 di CONF1, non si calcola nulla.
+
+**Conseguenze sul claim.** K1 PASS: la media batte anche l'HAR-C corretto, e si scrive. H1 confermata e K1 no: «il vantaggio oltre l'ora della settimana non è dimostrato», in apertura del README accanto al numero contro l'HAR-C. H1 non confermata: vale la conseguenza di CONF1, K1 non testata. **Fuori gate:** rete e alberi da soli contro B\*, B\* contro HAR-C. **Vietato:** altre definizioni del calendario, letture intermedie, altre date o pesi, prolungare il campione. **Prior:** 30%.
+
+**EN** **Why.** CONF1 compares the network-tree average with HAR-C, which ignores the hour of the week. On data already read nearly all of the network's advantage is that calendar (D-56). CONF1 alone cannot tell whether anything is left beyond it. Its rule does not change: this is a separate document on the **same reserved sample** (labels from 2026-10-22 to 2027-10-21).
+
+**Baseline B\*.** CONF1's HAR-C (refitted every day) times its mean error in each of the 168 hours of the week, UTC. The means are re-estimated at the start of every quarter on all labels realized 31 hours earlier, leaving out the first 180 days of history and the hours with HAR-C on its floor. It is the definition of the published claim, same code (`claim_calendar.py`). It is a rule, not a frozen model: in later quarters it also uses labels of the sample already realized.
+
+**A single hypothesis, one-sided, 5%. K1:** the network-tree average beats B\*, QLIKE ratio ≤ 0.95 and p ≤ 0.05 (`cosine_test`, 24 transforms). Tested only if `conf1_guard.py after` gives H1 of CONF1 **confirmed**. A PASS must also hold without the hours that the guard counts on the floor. Fixed weights, so seed variance does not enter. **Error:** CONF1 has its own 5% chain and this document has its own; the chance of at least one false positive in the two together is at most about 10%.
+
+**What is already known.** The frozen models, without macro inputs, against B\* on data already read: the **average** scores 0.911 on val (p 0.15) and 0.921 on test (p 0.12); the **network alone** 1.003 and 1.006, i.e. no advantage. This is why the network is not a hypothesis and stays off gate. The average was born on those same data, so those ratios may be optimistic.
+
+**Power with 12 full months: low.** With the dispersion of the closed readings K1 passes 39-54% of the time if the true ratio is 0.90, 29-40% if it is 0.92, 17-22% if it is 0.95; to pass it needs an observed ratio of about 0.90. This does not count the condition on H1 nor the one on the floor, which can only lower it. **"Not shown" is therefore the likeliest outcome even if the advantage exists, and it must be written next to the outcome.** The gate is kept because it costs nothing and fixes today how the claim will be qualified.
+
+**Reading.** Once, after `conf1_guard.py prepare`, `read` and `after`, on the same candles. If the recomputed target or HAR-C differ from the saved ones by more than 10⁻⁶ in logs, or if the forecasts do not give back the ratios H1 and H3 of CONF1, nothing is computed.
+
+**Consequences on the claim.** K1 PASS: the average beats the corrected HAR-C too, and it is written. H1 confirmed and K1 not: "the advantage beyond the hour of the week is not shown", at the top of the README next to the number against HAR-C. H1 not confirmed: the consequence of CONF1 holds, K1 not tested. **Off gate:** network and trees alone against B\*, B\* against HAR-C. **Forbidden:** other definitions of the calendar, interim readings, other dates or weights, extending the sample. **Prior:** 30%.
 
 ## 🎯 PRE-REGISTRAZIONE GATE — TF1: il picco all'apertura del terzo venerdì esiste ancora? · 2026-12-25 · PRE-REGISTRATION · **CHIUSO 2026-12-25: SMENTITO (netto +0.7 punti base, limite superiore 23.2); strada chiusa**
 
