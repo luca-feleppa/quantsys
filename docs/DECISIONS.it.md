@@ -209,6 +209,16 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 
 **D-61 · CAL20 non passa per poco; doppia baseline nei gate futuri (25/12/2026).** *Esito:* l'HAR-C corretto per l'ora della settimana vale 0.951 contro l'HAR-C su BTC 2020-2021, p 0.062. *Regola:* la baseline resta l'HAR-C, ma un PASS futuro senza volatilità implicita deve reggere anche contro la versione corretta. *Perché:* sul 2022-2026 la correzione vince nettamente (0.827 nel 2022-2024), quindi un modello potrebbe passare imparando solo il calendario. La regola era scritta prima della lettura. *Scartato:* leggere comunque le sette monete, togliere marzo 2020 o cambiare finestra: sarebbero scelte a numeri visti. *Da sapere:* il 56% del guadagno sta in due giorni di marzo 2020. *Indietro:* nulla in esercizio cambia.
 
+**D-62 · Non comprare un archivio di prezzi azionari (25/12/2026).** *Domanda:* pagare 20-100 € renderebbe decidibile qualche strategia? *Risposta:* no. Un archivio adatto esiste (azioni USA dal 1997, titoli delistati compresi, 39 $ per un mese), ma nessuna idea ha insieme potenza e guadagno.
+| Strategia su azioni USA | Potenza, effetto pubblicato / ridotto del 58% dopo la pubblicazione |
+|---|---|
+| Società scorporate (spin-off) contro titoli simili | 72% / 23% |
+| Redditività, solo acquisti | 27% / 11% |
+| Titoli esclusi dall'S&P 500 | 14% / 8% |
+| Inversione mensile · deriva dopo gli utili · trend su singole azioni | 13% / 2% · 11% / 4% · 10% / 5% |
+*Assunzioni:* spread, rotazione e parte delle volatilità sono ipotesi; la potenza vera è più bassa, perché le posizioni si sovrappongono. *Non verificato:* un estratto di ricerca dice che l'indice degli spin-off non ha battuto le azioni di media taglia nei dieci anni al marzo 2025; la tabella ufficiale non è stata trovata e quel dato non conta nella decisione. *Contaminazione dichiarata:* cercando si sono visti rendimenti di un ETF sugli spin-off fino al 30/11/2026: su quel tema il 2024-2026 non è più un campione cieco. *Si riapre se:* un'idea con un meccanismo proprio arriva all'80% di potenza a metà dell'effetto pubblicato.
+
+
 
 
 

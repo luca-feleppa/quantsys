@@ -209,6 +209,16 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-61 · CAL20 narrowly does not pass; double baseline in future gates (2026-12-25).** *Outcome:* HAR-C corrected by hour of the week scores 0.951 against HAR-C on BTC 2020-2021, p 0.062. *Rule:* the baseline stays HAR-C, but a future PASS without implied volatility must also hold against the corrected version. *Why:* on 2022-2026 the correction wins clearly (0.827 in 2022-2024), so a model could pass by learning the calendar only. The rule was written before the reading. *Discarded:* reading the seven coins anyway, dropping March 2020 or changing the window: they would be choices made on numbers already seen. *To know:* 56% of the gain sits in two days of March 2020. *Way back:* nothing in operation changes.
 
+**D-62 · Do not buy an archive of stock prices (2026-12-25).** *Question:* would paying 20-100 € make any strategy decidable? *Answer:* no. A suitable archive exists (US stocks since 1997, delisted ones included, 39 $ for one month), but no idea has both power and gain.
+| Strategy on US stocks | Power, published effect / reduced by 58% after publication |
+|---|---|
+| Spin-offs against similar stocks | 72% / 23% |
+| Profitability, long only | 27% / 11% |
+| Stocks removed from the S&P 500 | 14% / 8% |
+| Monthly reversal · drift after earnings · trend on single stocks | 13% / 2% · 11% / 4% · 10% / 5% |
+*Assumptions:* spreads, turnover and part of the volatilities are assumed; true power is lower, because positions overlap. *Not verified:* a search snippet says that the spin-off index did not beat mid-cap stocks in the ten years to March 2025; the official table was not found and that number does not count in the decision. *Stated contamination:* while searching, returns of a spin-off ETF up to 2026-11-30 were seen: on that subject 2024-2026 is no longer a blind sample. *It reopens if:* an idea with a mechanism of its own reaches 80% power at half the published effect.
+
+
 
 
 

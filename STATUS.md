@@ -14,7 +14,7 @@
 **Strade aperte.**
 | Strada | Stato | Prossimo passo |
 |---|---|---|
-| Strategie nuove | ricerche del 24 e 25/12 su cripto, eventi societari, titoli di stato, rendimenti da contratto e segnali fra monete: nessuna merita un gate oggi (D-47 → D-60) | la condizione più vicina: leggere nell'articolo (Finance Research Letters 107, 110340) quanto vale il rimbalzo dopo la scadenza delle 08:00 UTC; sotto 25 punti base si chiude |
+| Strategie nuove | ricerche del 24 e 25/12 su cripto, eventi societari, titoli di stato, rendimenti da contratto, segnali fra monete e azioni USA con dati a pagamento: nessuna merita un gate oggi (D-47 → D-62) | la condizione più vicina: leggere nell'articolo (Finance Research Letters 107, 110340) quanto vale il rimbalzo dopo la scadenza delle 08:00 UTC; sotto 25 punti base si chiude |
 
 **Da fare, in ordine.**
 1. Cercare fonti di premio nuove. DENS1 è sospeso: nessuna strategia userebbe quell'intervallo (D-58).
@@ -31,7 +31,7 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** New strategies: the searches of 12-24 and 12-25 on crypto, corporate events, government bonds, contractual returns and signals across coins: none deserves a gate today (D-47 → D-60); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
+**Open roads.** New strategies: the searches of 12-24 and 12-25 on crypto, corporate events, government bonds, contractual returns, signals across coins and US stocks with paid data: none deserves a gate today (D-47 → D-62); the closest condition is reading in the article (Finance Research Letters 107, 110340) the size of the rebound after the 08:00 UTC expiry: below 25 basis points it is closed.
 
 **To do, in order.** (1) Look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (2) Read that coefficient (it needs access to the journal), then a new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
