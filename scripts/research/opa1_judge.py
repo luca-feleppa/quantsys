@@ -24,7 +24,7 @@ COST_IN, COST_OUT = 0.60, 0.40                                          # percen
 ALPHA, MATERIAL, RECENT = 0.05, 0.50, "2020"                            # percent a deal
 MIN_DEALS, MIN_KNOWN = 60, 0.90                                         # buyable deals, share of them whose outcome is found
 FIRST, LAST = "2008-01-01", "2026-10-21"                                # LAST also bounds the payment: later data are reserved
-SHA = {"offers": "7dd93584a329b6cc", "outcomes": "", "rate": "171fa82e79e1a6e9"}     # outcomes: committed after the two readings, before `read`
+SHA = {"offers": "7dd93584a329b6cc", "outcomes": "074ae12e47abd5bf", "rate": "171fa82e79e1a6e9"}     # outcomes: committed after the two readings, before `read`
 SEEN = [13, 15, 19, 20]                                                 # raises of that period were counted before the registration
 
 
