@@ -220,6 +220,16 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 
 **D-63 · Rimbalzo dopo la scadenza delle 08:00 UTC chiuso; raccolta Euronext ferma (25/12/2026).** *Rimbalzo:* lo studio (1.059 scadenze, 2021-2023) lo trova solo nelle giornate con il 10% più alto di contratti aperti vicino al prezzo, e nessuna fonte accessibile ne riporta la dimensione. Quella condizione da noi si osserva solo dal giugno 2026: circa 13 giornate prima del campione riservato. Anche con tutti i dati dal 2024 (circa 100 giornate) servirebbe un effetto lordo di **29 punti base** per vederlo nell'80% dei casi, con 10 di costo; la dispersione è misurata su ore lontane dalla scadenza. *Si riapre se:* si trovano i contratti aperti per scadenza dal 2024 **e** un effetto pubblicato di almeno 30 punti base. *Euronext:* l'autore ha accettato i termini, ma le condizioni generali del sito, lette per intero dopo, vietano i programmi automatici senza permesso scritto; quelle dei file differiti non pongono limiti all'uso, e nessuna delle due dice quale prevale. *Scelta:* nessuno scaricamento automatico finché l'autore non decide sapendolo, o Euronext non risponde. *Costo dell'attesa:* minimo, la prossima seduta è il 28/12.
 
+**D-64 · I file EIA sui future dell'energia non servono (25/12/2026).** *Perché si riapre D-52:* secondo le fonti trovate la serie si ferma al 5 aprile 2024; prima di chiedere all'autore di scaricarla si è valutato a tavolino se basta per una prova. *Risposta:* no, nessuna idea ha insieme un effetto documentato dopo la pubblicazione, i costi coperti e il 70% di potenza.
+| Idea | Motivo |
+|---|---|
+| Anticipare il rollio degli indici di materie prime | due studi sul 2010-2019 lo trovano circa nullo |
+| Inversione dello spread fra le prime due scadenze | la migliore, ma senza prove solide dopo il 2013; sui 10 anni fuori campione serve uno Sharpe netto di 0.68, una strategia affine è scesa a 0.20 dal 2009 |
+| Pendenza della curva sulle sole energie | potenza 8-20% |
+| Stagionalità e scorte del gas | nessuno studio leggibile con rendimenti; potenza 11-50% |
+*Assunzioni:* spread dei contratti piccoli ipotizzati. *Si riapre se:* il testo completo dello studio sull'inversione (Lubnau e Todorova, 1992-2013) mostra i rolli gestiti per contratto e uno Sharpe netto di almeno 0.7 nel 2009-2013.
+
+
 
 
 

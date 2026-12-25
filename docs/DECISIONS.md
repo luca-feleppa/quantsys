@@ -220,6 +220,16 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-63 · Rebound after the 08:00 UTC expiry closed; Euronext collection on hold (2026-12-25).** *Rebound:* the study (1,059 expiries, 2021-2023) finds it only on days in the top 10% of open interest near the price, and no accessible source gives its size. Here that condition is observed only since June 2026: about 13 days before the reserved sample. Even with all the data since 2024 (about 100 days) it would take a gross effect of **29 basis points** to see it 80% of the time, with 10 of cost; the dispersion is measured at hours far from the expiry. *It reopens if:* open interest by expiry since 2024 is found **and** a published effect of at least 30 basis points. *Euronext:* the author accepted the terms, but the general conditions of the site, read in full afterwards, forbid automated programs without written permission; those of the delayed files place no limit on use, and neither says which one prevails. *Choice:* no automatic download until the author decides knowing this, or Euronext answers. *Cost of waiting:* minimal, the next session is on 12-28.
 
+**D-64 · The EIA files on energy futures are not needed (2026-12-25).** *Why D-52 is reopened:* according to the sources found the series stops on 5 April 2024; before asking the author to download it, a desk study checked whether it is enough for a test. *Answer:* no, no idea has an effect documented after publication, costs covered and 70% power all together.
+| Idea | Reason |
+|---|---|
+| Trading ahead of the roll of commodity indices | two studies on 2010-2019 find it about zero |
+| Reversal of the spread between the first two maturities | the best, but without solid evidence after 2013; on the 10 years out of sample it takes a net Sharpe of 0.68, a related strategy fell to 0.20 since 2009 |
+| Slope of the curve on energy alone | power 8-20% |
+| Seasonality and storage of gas | no readable study with returns; power 11-50% |
+*Assumptions:* spreads of the small contracts are assumed. *It reopens if:* the full text of the study on the reversal (Lubnau and Todorova, 1992-2013) shows rolls handled by contract and a net Sharpe of at least 0.7 in 2009-2013.
+
+
 
 
 
