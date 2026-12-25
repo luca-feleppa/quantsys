@@ -438,7 +438,7 @@ running</i>, say far more than an isolated PASS — because the threshold existe
 number, and the negative results are written up with the same care as the positive ones. One of the
 three (the network-tree average) does not survive a significance test calibrated afterwards, and is marked so.
 A fourth PASS is about another market: euro area government bonds earned more in the last three days of the
-month over 2010-2026, net of an assumed cost, but not since 2021. It is not a strategy in use.</p>
+month over 2010-2026, net of an assumed cost, but not since 2021, and Japan and Sweden do not show it. It is not a strategy in use.</p>
 """.strip()
     return f"""
 <div class="warn">
@@ -485,7 +485,7 @@ la soglia esisteva prima del numero, e i risultati negativi sono scritti con la 
 cura di quelli positivi. Uno dei tre (la media
 rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.
 Un quarto PASS riguarda un altro mercato: nel 2010-2026 i titoli di stato dell'area euro hanno reso di più
-negli ultimi tre giorni del mese, al netto di un costo ipotizzato, ma non dal 2021. Non è una strategia in uso.</p>
+negli ultimi tre giorni del mese, al netto di un costo ipotizzato, ma non dal 2021, e in Giappone e Svezia non si ritrova. Non è una strategia in uso.</p>
 """.strip()
 
 

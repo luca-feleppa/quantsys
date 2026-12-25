@@ -1153,6 +1153,31 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: mend2
+    name: {it: "MEND2 — la regola di fine mese vale anche in Giappone e Svezia?",
+           en: "MEND2 — does the month-end rule hold in Japan and Sweden too?"}
+    line: flussi
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-25, closed: 2026-12-25}
+    question: {it: "La regola di MEND1, senza modifiche, guadagna al netto dei costi su due paesi mai guardati, 2000-2026, e anche dal 2021?",
+               en: "Does the MEND1 rule, unchanged, earn net of costs on two countries never looked at, 2000-2026, and since 2021 too?"}
+    prior: {it: "30%.", en: "30%."}
+    lever: {it: "regola fissa di calendario, senza parametri stimati", en: "fixed calendar rule, no estimated parameter"}
+    threshold: {it: "rendimento oltre 4 punti base di costo **e** oltre tre giorni medi del mese, p ≤ 0.05, **e** media netta positiva dal 2021, una lettura", en: "return above 4 basis points of cost **and** above three average days of the month, p ≤ 0.05, **and** positive net mean since 2021, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/mend2_read.json
+      keys:
+        - {label: {it: "punti base netti al mese", en: "net basis points a month"}, path: basket.A_net.mean_bps}
+        - {label: {it: "p", en: "p"}, path: basket.p}
+        - {label: {it: "punti base netti dal 2021", en: "net basis points since 2021"}, path: basket.C_net_since_recent.mean_bps}
+    consequence: {it: "Non dimostrato. Un effetto grande come quello europeo è smentito. **La strada del fine mese sui titoli di stato è chiusa.**",
+                  en: "Not shown. An effect as large as the European one is refuted. **The month-end road on government bonds is closed.**"}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",

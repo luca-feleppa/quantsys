@@ -33,7 +33,7 @@ Questo progetto pone due domande su Bitcoin. La prima: una rete neurale può pre
 - **Solo 2024-26.** Sul 2022-2024 un modello ad alberi con gli stessi dati non batte in modo dimostrato l'HAR-C (0.950, p 0.15; gate WF22), e la rete lì non è stata giudicata.
 - **L'HAR-C non è la baseline più forte provata.** Corretto per l'ora della settimana, sul 2022-2024 riduce il QLIKE di un altro 10% su BTC (rapporto 0.896, fuori gate, WF22). Le percentuali qui sopra sono contro la versione senza correzione.
 
-**Bilancio** (da [docs/experiments.yaml](docs/experiments.yaml), 24/12/2026): di 43 esperimenti pre-registrati 42 sono chiusi, con 12 superati, 26 falliti e 4 senza conclusione; uno è aperto. Tre dei 12 superati sono risultati di previsione, e uno dei tre, la media fra rete e alberi (TAB1), non ha retto alla ricalibrazione del test di significatività. Un quarto riguarda un altro mercato: i titoli di stato a 10 anni dell'area euro negli ultimi tre giorni del mese (MEND1), positivo al netto dei costi nel 2010-2026 ma non dal 2021.
+**Bilancio** (da [docs/experiments.yaml](docs/experiments.yaml), 25/12/2026): di 44 esperimenti pre-registrati 43 sono chiusi, con 12 superati, 27 falliti e 4 senza conclusione; uno è aperto. Tre dei 12 superati sono risultati di previsione, e uno dei tre, la media fra rete e alberi (TAB1), non ha retto alla ricalibrazione del test di significatività. Un quarto riguarda un altro mercato: i titoli di stato a 10 anni dell'area euro negli ultimi tre giorni del mese (MEND1), positivo al netto dei costi nel 2010-2026 ma non dal 2021, e non ritrovato in Giappone e Svezia (MEND2).
 
 **Verificalo da te.** Da un clone, senza dati e senza installare nulla:
 

@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-24T21:20:20Z">
+<meta property="article:modified_time" content="2026-12-25T12:53:18Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-24 21:20 UTC · commit 6c9ddc6
+  <p class="stamp">build 2026-12-25 12:53 UTC · commit d2ad2ac
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -136,7 +136,7 @@ la soglia esisteva prima del numero, e i risultati negativi sono scritti con la 
 cura di quelli positivi. Uno dei tre (la media
 rete-alberi) non regge a un test di significatività calibrato in seguito, ed è segnalato.
 Un quarto PASS riguarda un altro mercato: nel 2010-2026 i titoli di stato dell'area euro hanno reso di più
-negli ultimi tre giorni del mese, al netto di un costo ipotizzato, ma non dal 2021. Non è una strategia in uso.</p>
+negli ultimi tre giorni del mese, al netto di un costo ipotizzato, ma non dal 2021, e in Giappone e Svezia non si ritrova. Non è una strategia in uso.</p>
 
 <h2>I dati in ingresso</h2>
 <p>Il punto di partenza è una sola serie: candele orarie di BTC/USDT dal 2019 a oggi, più
@@ -242,7 +242,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 43 esperimenti registrati — 42 chiusi e 1 ancora
+<p>Su 44 esperimenti registrati — 43 chiusi e 1 ancora
 aperti, distribuiti su 5 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -250,17 +250,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">12</div>
-    <p>su 42 esperimenti chiusi · esito «PASS»</p>
+    <p>su 43 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">26</div>
-    <p>su 42 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">27</div>
+    <p>su 43 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 42 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 43 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -567,6 +567,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict ok">PASS</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Chi compra negli ultimi tre giorni del mese, quando i fondi indicizzati devono comprare titoli più lunghi, guadagna al netto dei costi? Area euro 2010-2026 e Stati Uniti 2019-2026.</dd><dt>Prior dichiarato</dt><dd>Area euro 40%, Stati Uniti 35%.</dd><dt>Leva</dt><dd>regola fissa di calendario, senza parametri stimati</dd><dt>Soglia</dt><dd>rendimento oltre 4 punti base di costo <b>e</b> oltre tre giorni medi del mese, Holm su 2, una lettura</dd><dt>Conseguenza</dt><dd>Passa nell&#x27;area euro, non dimostrato negli Stati Uniti. <b>Non è una strategia da usare oggi:</b> dal 2021 il guadagno europeo è circa zero al netto dei costi, e i prezzi negoziati non sono ancora stati guardati.</dd></dl>
   <div class="nums"><span>area euro, punti base netti al mese <b>11.6623</b></span><span>p area euro <b>0.0049</b></span><span>Stati Uniti, punti base netti al mese <b>12.8775</b></span><span>p Stati Uniti <b>0.0712</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>MEND2 — la regola di fine mese vale anche in Giappone e Svezia?</h3>
+  <p class="meta">Flussi obbligati · esiste un segnale? · pre-reg 2026-12-25 → chiuso 2026-12-25 · split test
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>La regola di MEND1, senza modifiche, guadagna al netto dei costi su due paesi mai guardati, 2000-2026, e anche dal 2021?</dd><dt>Prior dichiarato</dt><dd>30%.</dd><dt>Leva</dt><dd>regola fissa di calendario, senza parametri stimati</dd><dt>Soglia</dt><dd>rendimento oltre 4 punti base di costo <b>e</b> oltre tre giorni medi del mese, p ≤ 0.05, <b>e</b> media netta positiva dal 2021, una lettura</dd><dt>Conseguenza</dt><dd>Non dimostrato. Un effetto grande come quello europeo è smentito. <b>La strada del fine mese sui titoli di stato è chiusa.</b></dd></dl>
+  <div class="nums"><span>punti base netti al mese <b>0.6115</b></span><span>p <b>0.3904</b></span><span>punti base netti dal 2021 <b>-2.3642</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — la banda pubblicata è riproducibile da un artefatto?</h3>

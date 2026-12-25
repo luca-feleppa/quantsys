@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-25 — MEND2, la replica di fine mese non riesce
+
+Stessa regola di MEND1 su Giappone e Svezia, 2000-2026: non dimostrato, +0.6 punti base netti al mese e −2.4 dal 2021. La strada del fine mese sui titoli di stato è chiusa. `scripts/research/mend2_judge.py`, THEORY §12.3-bis. Corretto lo scaricamento dei dati di MEND1, che da zero non funzionava; i risultati non cambiano.
+
+---
+
 ## 2026-12-24 — MEND1, il primo gate fuori dalle cripto
 
 Titoli di stato a 10 anni negli ultimi tre giorni di borsa del mese, da curve ufficiali. Area euro 2010-2026: PASS, +11.7 punti base netti al mese, ma circa zero dal 2021. Stati Uniti 2019-2026: non dimostrato. `scripts/research/mend1_judge.py`, THEORY §12.3-bis.

@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-25 — MEND2, the month-end replication fails
+
+Same rule as MEND1 on Japan and Sweden, 2000-2026: not shown, +0.6 basis points net a month and −2.4 since 2021. The month-end road on government bonds is closed. `scripts/research/mend2_judge.py`, THEORY §12.3-bis. Fixed the MEND1 download, which did not work from scratch; the results do not change.
+
+---
+
 ## 2026-12-24 — MEND1, the first gate outside crypto
 
 10-year government bonds in the last three trading days of the month, from official curves. Euro area 2010-2026: PASS, +11.7 basis points net a month, but about zero since 2021. United States 2019-2026: not shown. `scripts/research/mend1_judge.py`, THEORY §12.3-bis.
