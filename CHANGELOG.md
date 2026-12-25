@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-25 — CAL20, the calendar correction is not shown in 2020-2021; CONF1CAL registered
+
+HAR-C corrected by hour of the week against HAR-C on BTC: 0.951, p 0.062. From now on a PASS must hold against both. `scripts/vol/cal20_judge.py`, `conf1_cal_judge.py`, THEORY §12, D-58 and D-61.
+
+---
+
 ## 2026-12-25 — TF1, the third-Friday spike is gone
 
 55 events since 2022: +0.7 basis points net against the published 24, refuted; in 2003-2021 the control finds it. `scripts/research/tf1_judge.py`, THEORY §12.3-bis.

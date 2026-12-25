@@ -207,6 +207,9 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Volume, illiquidità, stagionalità, open interest, anticipo di BTC | nessun effetto pubblicato dopo il 2021, o più piccolo del costo |
 *Da sapere:* nel pannello di STRAT2 131 contratti cessati continuano con barre piatte a volume zero; pesano 39 giorni-moneta su 84.800, quindi l'esito non cambia, ma una regola nuova deve fermarsi all'ultimo giorno scambiato. *Si riapre se:* uno studio con monete delistate e costi trova l'effetto dei salti dopo il 2024.
 
+**D-61 · CAL20 non passa per poco; doppia baseline nei gate futuri (25/12/2026).** *Esito:* l'HAR-C corretto per l'ora della settimana vale 0.951 contro l'HAR-C su BTC 2020-2021, p 0.062. *Regola:* la baseline resta l'HAR-C, ma un PASS futuro senza volatilità implicita deve reggere anche contro la versione corretta. *Perché:* sul 2022-2026 la correzione vince nettamente (0.827 nel 2022-2024), quindi un modello potrebbe passare imparando solo il calendario. La regola era scritta prima della lettura. *Scartato:* leggere comunque le sette monete, togliere marzo 2020 o cambiare finestra: sarebbero scelte a numeri visti. *Da sapere:* il 56% del guadagno sta in due giorni di marzo 2020. *Indietro:* nulla in esercizio cambia.
+
+
 
 
 

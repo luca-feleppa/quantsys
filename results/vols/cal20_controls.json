@@ -1,0 +1,23 @@
+{
+  "coverage": 0.9742932056543547,
+  "finite": true,
+  "har_vs_naive": {
+    "qlike_a": 0.43351727318973227,
+    "qlike_b": 0.6636452461489206,
+    "ratio": 0.6532364628623466,
+    "nu": 24,
+    "se": 0.05426567238818763,
+    "t": -4.240765162052647,
+    "p_one_sided": 0.0001431465559635981,
+    "n": 17093
+  },
+  "rotation_passes": {
+    "78": false,
+    "84": false,
+    "90": false
+  },
+  "verdict": "PASSED",
+  "causal_gap": 0.0,
+  "false_passes": 0,
+  "positive_passes": 0.9
+}

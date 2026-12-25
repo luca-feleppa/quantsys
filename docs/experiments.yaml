@@ -672,6 +672,31 @@ experiments:
     teoria: "12.2"
     data_state: riproducibile
 
+  - id: cal20
+    name: {it: "CAL20 — il calendario settimanale aiutava già nel 2020-2021?",
+           en: "CAL20 — did the weekly calendar already help in 2020-2021?"}
+    line: vol-1h
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-25, closed: 2026-12-25}
+    question: {it: "Un HAR-C corretto per l'ora della settimana batte l'HAR-C su BTC nel 2020-2021, anni mai valutati con una correzione di calendario?",
+               en: "Does a HAR-C corrected by hour of the week beat HAR-C on BTC in 2020-2021, years never scored with a calendar correction?"}
+    prior: {it: "75%.", en: "75%."}
+    lever: {it: "rendimenti divisi per il fattore della loro ora della settimana, stimato ogni trimestre sul passato", en: "returns divided by the factor of their hour of the week, estimated every quarter on the past"}
+    threshold: {it: "rapporto di QLIKE ≤ 0.97 **e** p ≤ 0.05, una lettura", en: "QLIKE ratio ≤ 0.97 **and** p ≤ 0.05, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/cal20_read.json
+      keys:
+        - {label: {it: "rapporto di QLIKE", en: "QLIKE ratio"}, path: H1.ratio}
+        - {label: {it: "p", en: "p"}, path: H1.p_one_sided}
+        - {label: {it: "etichette", en: "labels"}, path: H1.n}
+    consequence: {it: "Non dimostrato, per poco. Da ora un modello nuovo deve battere **sia** l'HAR-C **sia** la versione corretta.",
+                  en: "Not shown, narrowly. From now on a new model must beat **both** HAR-C **and** the corrected version."}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   - id: conf1cal
     name: {it: "CONF1CAL — il vantaggio va oltre il calendario settimanale?",
            en: "CONF1CAL — does the advantage go beyond the weekly calendar?"}

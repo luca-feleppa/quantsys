@@ -207,6 +207,9 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | Volume, illiquidity, seasonality, open interest, BTC lead | no effect published after 2021, or smaller than the cost |
 *To know:* in the STRAT2 panel 131 ceased contracts go on with flat bars at zero volume; they weigh 39 coin-days out of 84,800, so the outcome does not change, but a new rule must stop at the last traded day. *It reopens if:* a study with delisted coins and costs finds the jump effect after 2024.
 
+**D-61 · CAL20 narrowly does not pass; double baseline in future gates (2026-12-25).** *Outcome:* HAR-C corrected by hour of the week scores 0.951 against HAR-C on BTC 2020-2021, p 0.062. *Rule:* the baseline stays HAR-C, but a future PASS without implied volatility must also hold against the corrected version. *Why:* on 2022-2026 the correction wins clearly (0.827 in 2022-2024), so a model could pass by learning the calendar only. The rule was written before the reading. *Discarded:* reading the seven coins anyway, dropping March 2020 or changing the window: they would be choices made on numbers already seen. *To know:* 56% of the gain sits in two days of March 2020. *Way back:* nothing in operation changes.
+
+
 
 
 
