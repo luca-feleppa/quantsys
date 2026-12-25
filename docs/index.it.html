@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-25T13:12:00Z">
+<meta property="article:modified_time" content="2026-12-25T13:53:31Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486). Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-25 13:12 UTC · commit b8584b7
+  <p class="stamp">build 2026-12-25 13:53 UTC · commit 6a462f3
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -242,7 +242,7 @@ di quello positivo. Un fallimento documentato è ciò che impedisce di ri-tentar
 strada fra sei mesi avendo dimenticato perché era stata abbandonata.</li>
 </ol>
 
-<p>Su 45 esperimenti registrati — 44 chiusi e 1 ancora
+<p>Su 46 esperimenti registrati — 45 chiusi e 1 ancora
 aperti, distribuiti su 5 linee di ricerca — la distribuzione degli esiti è
 questa:</p>
 
@@ -250,17 +250,17 @@ questa:</p>
   <div class="card">
     <h3>soglia superata</h3>
     <div class="big ok">12</div>
-    <p>su 44 esperimenti chiusi · esito «PASS»</p>
+    <p>su 45 esperimenti chiusi · esito «PASS»</p>
   </div>
   <div class="card">
     <h3>soglia mancata</h3>
-    <div class="big no">28</div>
-    <p>su 44 esperimenti chiusi · esito «FAIL»</p>
+    <div class="big no">29</div>
+    <p>su 45 esperimenti chiusi · esito «FAIL»</p>
   </div>
   <div class="card">
     <h3>misura non conclusiva</h3>
     <div class="big mid">4</div>
-    <p>su 44 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
+    <p>su 45 esperimenti chiusi · esito «NESSUNA CONCLUSIONE»</p>
   </div>
 </div>
 
@@ -581,6 +581,13 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
   · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
   <dl><dt>Domanda</dt><dd>Nei quattro giorni dopo una decisione della Fed, il dollaro prosegue nella direzione dei tassi brevi abbastanza da pagare i costi? 36 riunioni, 2022-2026.</dd><dt>Prior dichiarato</dt><dd>12%.</dd><dt>Leva</dt><dd>regola fissa sul segno della variazione dei tassi a 1 e 2 anni</dd><dt>Soglia</dt><dd>media netta &gt; 0 con p ≤ 0.05 <b>e</b> positiva da settembre 2024, una lettura</dd><dt>Conseguenza</dt><dd>Non dimostrato. Il dollaro reagisce subito all&#x27;annuncio e poi non prosegue. <b>Strada chiusa.</b></dd></dl>
   <div class="nums"><span>punti base netti a operazione <b>-13.6586</b></span><span>p <b>0.714</b></span><span>operazioni <b>29</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
+</div>
+<div class="exp no">
+  <h3>OPA1 — offerte pubbliche di acquisto comprate al prezzo d&#x27;offerta</h3>
+  <p class="meta">Flussi obbligati · esiste un segnale? · pre-reg 2026-12-25 → chiuso 2026-12-25 · split test
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  <dl><dt>Domanda</dt><dd>Chi compra un&#x27;azione italiana al prezzo di un&#x27;offerta pubblica di acquisto, e aderisce, guadagna abbastanza dai rilanci? 94 offerte, 2008-2026.</dd><dt>Prior dichiarato</dt><dd>30%.</dd><dt>Leva</dt><dd>regola fissa: comprare se l&#x27;ultimo prezzo prima del documento non supera l&#x27;offerta</dd><dt>Soglia</dt><dd>guadagno netto medio ≥ 0.5% con p ≤ 0.05, positivo dal 2020 <b>e</b> al prezzo d&#x27;offerta pieno, una lettura</dd><dt>Conseguenza</dt><dd>Non dimostrato. Rilancia solo l&#x27;11% delle offerte e il guadagno sparisce al prezzo pieno. <b>Strada chiusa.</b></dd></dl>
+  <div class="nums"><span>guadagno netto a offerta, % <b>0.4228</b></span><span>p <b>0.0984</b></span><span>al prezzo d&#x27;offerta pieno, % <b>-0.2078</b></span><span>offerte <b>94</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
 <div class="exp ok">
   <h3>R1 — la banda pubblicata è riproducibile da un artefatto?</h3>

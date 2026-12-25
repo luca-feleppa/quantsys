@@ -582,6 +582,8 @@ Secondary readings, val only: **VWAP bands add no direction** (ridge on that gro
 
 **FED1 — does the dollar keep moving in the days after the Fed? Not shown (pre-registered and closed 2026-12-25).** A 2024 paper finds, on 33 meetings of 2016-2020, that the dollar goes on for four days in the direction of short yields. Trial on 36 later meetings, 2022-2026: entry at the ECB rate of the day after, exit after four, basket of euro, sterling and Australian dollar, 4 basis points of cost, 29 trades. **−13.7 basis points net, p 0.71.** The upper bound of the gross effect is 31, below the 52 of the strong version. The immediate reaction is there (+44 basis points, control passed), the drift is not. Report `results/vols/fed1_read.json`.
 
+**OPA1 — buying at the offer price and keeping the raise for free? Not shown (pre-registered and closed 2026-12-25).** 94 Italian cash tender offers, 2008-2026, bought if the last price before the document does not exceed the offer; outcomes from the Consob documents, two readings that agree. **+0.42% net an offer, errors by half year, p 0.10**, against a threshold of 0.5%; −0.21% when buying at the full offer price. 11% of offers are raised, by 7.2% on average, all voluntary; 2% lapse. Report `results/vols/opa1_read.json`.
+
 ### 12.4 Falsified training levers on the vol line
 
 All judged **against a retrained baseline** on the same dataset and scaler, PASS threshold −3% in QLIKE:

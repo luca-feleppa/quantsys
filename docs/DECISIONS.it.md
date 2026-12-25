@@ -167,4 +167,21 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Posizioni CFTC, rapporti USDA, aste italiane, aste CO2, meteo | nessuno storico di prezzi con licenza, o effetto sotto il costo |
 *Indietro:* nessun codice in esercizio cambiato.
 
+**D-54 · Uscite a prezzo fissato e sconti sul valore: tre ricerche, nessun gate nuovo (25/12/2026).** *Che cosa:* cercate posizioni con un'uscita garantita da un contratto o dalla legge, oppure comprate sotto un valore che un evento con una data realizza. Nessun rendimento calcolato.
+| Idea | Decisione | Motivo |
+|---|---|---|
+| Offerte di uscita tedesche nei contratti di dominazione (§ 305 AktG) | chiusa | tre titoli quotati ancora aperti, uno solo con un grande gruppo dietro; 430-570 € l'anno su 25 mila prima di commissioni e insolvenze, cioè il compenso del rischio di credito |
+| Riacquisti tedeschi con precedenza fino a 100 azioni | da tenere come lista di controllo, non è un gate | 100-300 € l'anno; dipende dalla commissione di adesione del broker |
+| Recesso italiano | non aperta | di solito un tetto all'esborso lo annulla quando vale di più |
+| Offerte pubbliche in altri paesi | solo per una replica, se OPA1 passa | in Germania rilanci in circa il 7% dei casi, contro il 20% italiano |
+| Trust inglesi in liquidazione | scartata | uno studio pubblico trova 14 punti in meno degli altri trust |
+| Conversioni di azioni di risparmio o privilegiate | scartata | circa un evento l'anno |
+| BTP Italia al posto dei BTP nominali fino a scadenza | non è un gate | regola di scelta per denaro già destinato ai BTP, 0-130 € l'anno; tre periodi indipendenti dal 2012 |
+| Holding, spin-off, cancellazioni dagli indici, ETF in chiusura, fondi immobiliari, ELTIF | scartate | sconto senza scadenza, prezzi senza licenza o troppo pochi casi |
+*Indietro:* nessun codice cambiato.
+
+**D-55 · OPA1 chiuso: le offerte pubbliche di acquisto italiane non pagano abbastanza (25/12/2026).** *Che cosa:* 94 offerte dal 2008, +0.42% netto l'una, p 0.10, −0.21% al prezzo d'offerta pieno. *Corretto dalla revisione, prima degli esiti:* un'offerta decaduta non può dare un guadagno; impronta degli esiti pubblicata prima della lettura; esiti ignoti messi al peggio; tre offerte riclassificate come obbligatorie. *Scartato:* tenere le sole offerte volontarie (+1.28%, p 0.048): è una scelta fatta dopo aver visto i numeri, e sono circa quattro casi l'anno. *Conseguenza:* cade anche la replica in altri paesi (D-54). *Si riapre se:* le offerte volontarie aperte dal 22/10/2026 in poi si raccolgono per una prova nuova, che richiede una pre-registrazione e diversi anni. *Indietro:* nessun codice in esercizio cambiato.
+
+
+
 

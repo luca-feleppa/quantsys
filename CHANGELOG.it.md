@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-25 — OPA1, le offerte pubbliche di acquisto non pagano abbastanza
+
+94 offerte italiane, 2008-2026: +0.42% netto l'una, p 0.10, non dimostrato. `scripts/research/opa1_judge.py`, THEORY §12.3-bis.
+
+---
+
 ## 2026-12-25 — FED1, nessuna deriva del dollaro dopo la Fed
 
 36 riunioni, 2022-2026: −13.7 punti base netti a operazione, non dimostrato. `scripts/research/fed1_judge.py`, THEORY §12.3-bis.

@@ -167,4 +167,21 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | CFTC positions, USDA reports, Italian auctions, CO2 auctions, weather | no licensed price history, or effect below cost |
 *Way back:* no code in operation changed.
 
+**D-54 · Exits at a fixed price and discounts to value: three searches, no new gate (2026-12-25).** *What:* a search for positions with an exit guaranteed by a contract or by law, or bought below a value that a dated event realises. No return was computed.
+| Idea | Decision | Reason |
+|---|---|---|
+| German exit offers under domination agreements (§ 305 AktG) | closed | three listed shares still open, only one with a large group behind it; 430-570 € a year on 25 thousand before fees and insolvencies, i.e. the pay for credit risk |
+| German buybacks with priority up to 100 shares | kept as a checklist, not a gate | 100-300 € a year; it depends on the broker's fee for tendering |
+| Italian right of withdrawal | not opened | a cap on the outlay usually cancels it when it is worth most |
+| Tender offers in other countries | only for a replication, if OPA1 passes | in Germany raises in about 7% of cases, against 20% in Italy |
+| UK trusts in liquidation | discarded | a public study finds 14 points less than other trusts |
+| Conversions of savings or preference shares | discarded | about one event a year |
+| BTP Italia instead of nominal BTPs to maturity | not a gate | a rule of choice for money already meant for BTPs, 0-130 € a year; three independent periods since 2012 |
+| Holding companies, spin-offs, index deletions, closing ETFs, real-estate funds, ELTIFs | discarded | discount without an end date, unlicensed prices or too few cases |
+*Way back:* no code changed.
+
+**D-55 · OPA1 closed: Italian tender offers do not pay enough (2026-12-25).** *What:* 94 offers since 2008, +0.42% net each, p 0.10, −0.21% at the full offer price. *Corrected by the review, before the outcomes:* a lapsed offer cannot give a gain; fingerprint of the outcomes published before the reading; unknown outcomes at their worst; three offers reclassified as mandatory. *Discarded:* keeping only voluntary offers (+1.28%, p 0.048): it is a choice made after seeing the numbers, and they are about four cases a year. *Consequence:* the replication in other countries falls too (D-54). *It reopens if:* voluntary offers opened from 2026-10-22 on are collected for a new trial, which needs a pre-registration and several years. *Way back:* no code in operation changed.
+
+
+
 

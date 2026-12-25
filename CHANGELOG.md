@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-25 — OPA1, tender offers do not pay enough
+
+94 Italian offers, 2008-2026: +0.42% net each, p 0.10, not shown. `scripts/research/opa1_judge.py`, THEORY §12.3-bis.
+
+---
+
 ## 2026-12-25 — FED1, no drift of the dollar after the Fed
 
 36 meetings, 2022-2026: −13.7 basis points net a trade, not shown. `scripts/research/fed1_judge.py`, THEORY §12.3-bis.

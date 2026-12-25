@@ -1203,6 +1203,32 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: opa1
+    name: {it: "OPA1 — offerte pubbliche di acquisto comprate al prezzo d'offerta",
+           en: "OPA1 — tender offers bought at the offer price"}
+    line: flussi
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-25, closed: 2026-12-25}
+    question: {it: "Chi compra un'azione italiana al prezzo di un'offerta pubblica di acquisto, e aderisce, guadagna abbastanza dai rilanci? 94 offerte, 2008-2026.",
+               en: "Does whoever buys an Italian share at the price of a tender offer, and tenders it, earn enough from the raises? 94 offers, 2008-2026."}
+    prior: {it: "30%.", en: "30%."}
+    lever: {it: "regola fissa: comprare se l'ultimo prezzo prima del documento non supera l'offerta", en: "fixed rule: buy if the last price before the document does not exceed the offer"}
+    threshold: {it: "guadagno netto medio ≥ 0.5% con p ≤ 0.05, positivo dal 2020 **e** al prezzo d'offerta pieno, una lettura", en: "mean net gain ≥ 0.5% with p ≤ 0.05, positive since 2020 **and** at the full offer price, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/opa1_read.json
+      keys:
+        - {label: {it: "guadagno netto a offerta, %", en: "net gain an offer, %"}, path: result.mean_pct}
+        - {label: {it: "p", en: "p"}, path: result.p}
+        - {label: {it: "al prezzo d'offerta pieno, %", en: "at the full offer price, %"}, path: result.mean_bought_at_offer_pct}
+        - {label: {it: "offerte", en: "offers"}, path: result.n}
+    consequence: {it: "Non dimostrato. Rilancia solo l'11% delle offerte e il guadagno sparisce al prezzo pieno. **Strada chiusa.**",
+                  en: "Not shown. Only 11% of offers are raised and the gain vanishes at the full price. **Road closed.**"}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",

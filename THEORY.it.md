@@ -582,6 +582,8 @@ Letture secondarie, solo val: **le bande VWAP non aggiungono direzione** (ridge 
 
 **FED1 — il dollaro continua a muoversi nei giorni dopo la Fed? Non dimostrato (pre-registrato e chiuso il 2026-12-25).** Un articolo del 2024 trova, su 33 riunioni del 2016-2020, che il dollaro prosegue per quattro giorni nella direzione dei tassi brevi. Prova su 36 riunioni successive, 2022-2026: ingresso al cambio BCE del giorno dopo, uscita dopo quattro, paniere di euro, sterlina e dollaro australiano, 4 punti base di costo, 29 operazioni. **−13.7 punti base netti, p 0.71.** Il limite superiore dell'effetto lordo è 31, sotto i 52 della versione forte. La reazione immediata c'è (+44 punti base, controllo superato), la deriva no. Rapporto `results/vols/fed1_read.json`.
 
+**OPA1 — comprare al prezzo d'offerta e tenere gratis il rilancio? Non dimostrato (pre-registrato e chiuso il 2026-12-25).** 94 offerte pubbliche di acquisto italiane in contanti, 2008-2026, comprate se l'ultimo prezzo prima del documento non supera l'offerta; esiti dai documenti Consob, due letture concordi. **+0.42% netto a offerta, errori per semestre, p 0.10**, contro una soglia di 0.5%; −0.21% comprando al prezzo d'offerta pieno. Rilancia l'11% delle offerte, del 7.2% in media, tutte volontarie; decade il 2%. Rapporto `results/vols/opa1_read.json`.
+
 ### 12.4 Lever di training falsificati sulla linea vol
 
 Tutti giudicati **contro una baseline riaddestrata** sullo stesso dataset e scaler, soglia di PASS −3% in QLIKE:
