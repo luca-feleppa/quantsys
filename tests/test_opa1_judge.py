@@ -55,6 +55,9 @@ def world(tmp_path, monkeypatch):
         for name, cols in (("offers", ["target", "kind", "start", "offer", "entry_date", "entry", "pre", "pay_date"]), ("outcomes", ["final", "lapsed", "paid"])):
             d[cols].to_csv(tmp_path / f"{name}.csv")
             monkeypatch.setitem(K.SHA, name, hashlib.sha256((tmp_path / f"{name}.csv").read_bytes()).hexdigest()[:16])
+        (tmp_path / "rate.csv").write_text("TIME_PERIOD,OBS_VALUE\n2004-09-06,2.0\n")
+        monkeypatch.setitem(K.SHA, "rate", hashlib.sha256((tmp_path / "rate.csv").read_bytes()).hexdigest()[:16])
+        monkeypatch.setattr(K, "RATE", tmp_path / "rate.csv")
         monkeypatch.setattr(K, "HOME", tmp_path)
         return tmp_path
     return write
