@@ -694,7 +694,7 @@ experiments:
         - {label: {it: "etichette", en: "labels"}, path: H1.n}
     consequence: {it: "Non dimostrato, per poco. Da ora un modello nuovo deve battere **sia** l'HAR-C **sia** la versione corretta.",
                   en: "Not shown, narrowly. From now on a new model must beat **both** HAR-C **and** the corrected version."}
-    teoria: "12.3-bis"
+    teoria: "12.2"
     data_state: report-su-disco
 
   - id: conf1cal

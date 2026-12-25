@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Errore di previsione QLIKE sul test split: rete neurale 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-25T18:24:27Z">
+<meta property="article:modified_time" content="2026-12-25T18:25:19Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — previsione di volatilità su BTC/USDT">
 <meta name="twitter:description" content="Una rete neurale batte un HAR-C ristimato ogni giorno del 21.0% in QLIKE out-of-sample sulla varianza delle prossime 30 ore (n = 6,486): quasi tutto calendario settimanale. Gate pre-registrati, e il registro completo dei risultati negativi.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">Un motore predittivo su BTC/USDT — e la storia completa,
   positiva e negativa, di cosa è stato provato.</p>
-  <p class="stamp">build 2026-12-25 18:24 UTC · commit ad4bd94
+  <p class="stamp">build 2026-12-25 18:25 UTC · commit 1f88161
   · branch main · <a href="index.html">English</a> · <a href="architetture.html">diagrammi delle architetture</a> · <a href="https://github.com/luca-feleppa/quantsys">codice</a></p>
 </header>
 
@@ -453,7 +453,7 @@ Dove il prior è stato falsificato <i>nella direzione</i>, è detto esplicitamen
 <div class="exp no">
   <h3>CAL20 — il calendario settimanale aiutava già nel 2020-2021?</h3>
   <p class="meta">Linea volatilità 1h · esiste un segnale? · pre-reg 2026-12-25 → chiuso 2026-12-25 · split test
-  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.3-bis</p>
+  · <span class="verdict no">FAIL</span> · dettaglio in THEORY.it.md §12.2</p>
   <dl><dt>Domanda</dt><dd>Un HAR-C corretto per l&#x27;ora della settimana batte l&#x27;HAR-C su BTC nel 2020-2021, anni mai valutati con una correzione di calendario?</dd><dt>Prior dichiarato</dt><dd>75%.</dd><dt>Leva</dt><dd>rendimenti divisi per il fattore della loro ora della settimana, stimato ogni trimestre sul passato</dd><dt>Soglia</dt><dd>rapporto di QLIKE ≤ 0.97 <b>e</b> p ≤ 0.05, una lettura</dd><dt>Conseguenza</dt><dd>Non dimostrato, per poco. Da ora un modello nuovo deve battere <b>sia</b> l&#x27;HAR-C <b>sia</b> la versione corretta.</dd></dl>
   <div class="nums"><span>rapporto di QLIKE <b>0.951</b></span><span>p <b>0.0617</b></span><span>etichette <b>17 093</b></span><div class="prov">letti dal report dei giudici a questa build</div></div>
 </div>
