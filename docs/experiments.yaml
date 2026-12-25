@@ -1229,6 +1229,32 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: tf1
+    name: {it: "TF1 — il picco all'apertura del terzo venerdì",
+           en: "TF1 — the spike at the opening of the third Friday"}
+    line: flussi
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-25, closed: 2026-12-25}
+    question: {it: "L'S&P 500 sale ancora nella notte prima della scadenza mensile delle opzioni e ridiscende nella giornata, come nel 2003-2021? 55 eventi dal 2022.",
+               en: "Does the S&P 500 still rise in the night before the monthly expiry of options and fall back during the day, as in 2003-2021? 55 events since 2022."}
+    prior: {it: "20%.", en: "20%."}
+    lever: {it: "comprati di notte, venduti di giorno, solo il terzo venerdì", en: "long by night, short by day, only on the third Friday"}
+    threshold: {it: "media netta > 0 con p ≤ 0.05 **e** positiva da ottobre 2023, una lettura", en: "net mean > 0 with p ≤ 0.05 **and** positive since October 2023, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/tf1_read.json
+      keys:
+        - {label: {it: "punti base netti a evento", en: "net basis points an event"}, path: result.net.mean_bps}
+        - {label: {it: "limite superiore 95%", en: "95% upper bound"}, path: result.net.upper_95}
+        - {label: {it: "p", en: "p"}, path: result.net.p}
+        - {label: {it: "eventi", en: "events"}, path: result.net.n}
+    consequence: {it: "Smentito: fino al 2021 il controllo lo ritrova, dal 2022 non c'è più. **Strada chiusa.**",
+                  en: "Refuted: until 2021 the control finds it, since 2022 it is gone. **Road closed.**"}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── infrastructure and reproducibility ───────────────────────
   - id: r1-canonical-pair
     name: {it: "R1 — la banda pubblicata è riproducibile da un artefatto?",

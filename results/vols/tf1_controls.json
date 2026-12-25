@@ -1,0 +1,52 @@
+{
+  "count": {
+    "bars": 6010,
+    "last_bar": "2026-10-21",
+    "events": 55,
+    "late": 35,
+    "old_events": 224,
+    "invalid_bars": 0,
+    "open_equal_to_previous_close": 114,
+    "ex_dividend_on_event": 0,
+    "quiet_fridays": 187,
+    "sd_quiet_bps": 104.5,
+    "verdict": "COUNTED"
+  },
+  "published_period_against_other_fridays": {
+    "gap_bps": 29.088352496364568,
+    "se": 8.782049309834104,
+    "p": 0.0005038830426093442
+  },
+  "published_period_gross": {
+    "n": 224,
+    "mean_bps": 29.407268772571022,
+    "se": 7.463834043914142,
+    "p": 5.4516949654651084e-05,
+    "upper_95": 41.73539780975745
+  },
+  "night_bps": 15.519520897030493,
+  "day_bps": -13.887747875540526,
+  "rate_by_gross_effect": {
+    "0.0": {
+      "PASS": 0.019,
+      "REFUTED": 0.6465,
+      "NOT_SHOWN": 0.3345
+    },
+    "5.0": {
+      "PASS": 0.043,
+      "REFUTED": 0.521,
+      "NOT_SHOWN": 0.436
+    },
+    "13.5": {
+      "PASS": 0.135,
+      "REFUTED": 0.3175,
+      "NOT_SHOWN": 0.5475
+    },
+    "27.0": {
+      "PASS": 0.4505,
+      "REFUTED": 0.077,
+      "NOT_SHOWN": 0.4725
+    }
+  },
+  "verdict": "PASSED"
+}

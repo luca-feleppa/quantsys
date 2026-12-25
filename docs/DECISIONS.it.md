@@ -184,6 +184,16 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 
 **D-56 · Tre decisioni dell'autore, e il claim riscritto (25/12/2026).** *Decisioni:* accettati i termini di EODHD per la prova del terzo venerdì (uso privato e non commerciale, i prezzi non si pubblicano); del claim va scritta la versione più precisa e inattaccabile; i file EIA li scarica l'autore più avanti. *Il claim:* resta −21.0% di QLIKE contro l'HAR-C ristimato ogni giorno, ma README, THEORY e sito dicono nella stessa frase che **quasi tutto il vantaggio è il calendario settimanale**. L'HAR-C corretto per l'ora della settimana guadagna da solo il 20.7% su test; contro quello la rete vale 0.3% in media sui quattro addestramenti (da −2.5% a 4.7%), 1.6% con tutti i 20 semi, p 0.37. *Perché questa versione:* un lettore esperto rifarebbe quel confronto per primo. *Da sapere:* è una misura descrittiva su dati già letti; una prima versione del 24/12 non escludeva le ore in cui l'HAR-C sta sul pavimento e dava 0.960 invece di 0.984. *Scartato:* togliere il 21.0%, che resta vero e pre-registrato; cambiare il denominatore prima di CAL20, che serve a decidere se la correzione vale anche in altri anni. *Resta all'autore:* la descrizione del repository su GitHub parla ancora del 30% contro HAR-RV. *Indietro:* un solo commit da annullare.
 
+**D-57 · Terzo venerdì smentito; due ricerche su eventi societari e cripto, nessun gate nuovo (25/12/2026).** *TF1:* +0.7 punti base netti dal 2022, contro i 24 pubblicati; il controllo sul 2003-2021 ritrova l'effetto, quindi è sparito, non è un errore dei dati. *Metro di paragone, d'ora in poi:* BOT a 12 mesi, asta del 10/12/2026, 3.19% lordo e **2.6% netto**, cioè circa 650 € l'anno su 25 mila. Una strategia deve rendere almeno il 3.5% lordo sui derivati (imposta 26%) o il 4.2% sullo spot cripto (33%) solo per pareggiarlo.
+| Idea | Decisione | Motivo | Si riapre se |
+|---|---|---|---|
+| Vendita allo scoperto prima degli sblocchi di token | non è un gate | due studi pubblici discordi; al livello del 2026 servono 127 eventi, circa 11 anni su Kraken; il calendario vieta l'accesso automatico | il registro pubblico di uno dei due studi arriva a 20 eventi chiusi |
+| Stablecoin e stETH sotto la pari, delisting di perpetual, listing | scartate | poche decine di euro a evento, o il guadagno precede l'annuncio | – |
+| Diritti di opzione italiani contro azioni | non è un gate | la Consob non trova anomalie nell'asta dell'inoptato; i pochi casi estremi sono del 2009-2016 | prezzi al minuto raccolti in proprio |
+| Acquisti di insider, fusioni USA in contanti, buyback, warrant | scartate | guadagno pubblicato pari o inferiore ai costi, o alla liquidità | – |
+*Dati:* prezzi europei leciti e gratuiti esistono per legge (art. 13 MiFIR, differiti di 15 minuti) ma con storia solo dal settembre 2025; Euronext pubblica i file del giorno prima. *Indietro:* nessun codice in esercizio cambiato.
+
+
 
 
 

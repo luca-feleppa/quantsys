@@ -585,6 +585,8 @@ Letture secondarie, solo val: **le bande VWAP non aggiungono direzione** (ridge 
 
 **OPA1 — comprare al prezzo d'offerta e tenere gratis il rilancio? Non dimostrato (pre-registrato e chiuso il 2026-12-25).** 94 offerte pubbliche di acquisto italiane in contanti, 2008-2026, comprate se l'ultimo prezzo prima del documento non supera l'offerta; esiti dai documenti Consob, due letture concordi. **+0.42% netto a offerta, errori per semestre, p 0.10**, contro una soglia di 0.5%; −0.21% comprando al prezzo d'offerta pieno. Rilancia l'11% delle offerte, del 7.2% in media, tutte volontarie; decade il 2%. Rapporto `results/vols/opa1_read.json`.
 
+**TF1 — il picco all'apertura del terzo venerdì esiste ancora? Smentito (pre-registrato e chiuso il 2026-12-25).** Un articolo del 2024 trova che nel 2003-2021 l'S&P 500 sale nella notte prima della scadenza delle opzioni e ridiscende nella giornata. Sui prezzi giornalieri dell'ETF VTI il controllo lo ritrova (+29 punti base lordi, p 0.0005 contro gli altri venerdì); sui 55 eventi dal 2022 la stessa regola rende **+0.7 punti base netti, p 0.48**, limite superiore 23.2 contro i 24 pubblicati. Rapporti `results/vols/tf1_controls.json` e `tf1_read.json`.
+
 ### 12.4 Lever di training falsificati sulla linea vol
 
 Tutti giudicati **contro una baseline riaddestrata** sullo stesso dataset e scaler, soglia di PASS −3% in QLIKE:

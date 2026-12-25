@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-25 — TF1, il picco del terzo venerdì è sparito
+
+55 eventi dal 2022: +0.7 punti base netti contro i 24 pubblicati, smentito; nel 2003-2021 il controllo lo ritrova. `scripts/research/tf1_judge.py`, THEORY §12.3-bis.
+
+---
+
 ## 2026-12-25 — Il claim dice da dove viene
 
 Il −21.0% contro l'HAR-C resta, ma quasi tutto è calendario settimanale: l'HAR-C corretto per l'ora della settimana guadagna da solo il 20.7%, e contro quello il vantaggio della rete non è dimostrato (p 0.37). `scripts/vol/claim_calendar.py`, README, THEORY §12.2, sito.

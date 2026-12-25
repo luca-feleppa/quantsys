@@ -585,6 +585,8 @@ Secondary readings, val only: **VWAP bands add no direction** (ridge on that gro
 
 **OPA1 — buying at the offer price and keeping the raise for free? Not shown (pre-registered and closed 2026-12-25).** 94 Italian cash tender offers, 2008-2026, bought if the last price before the document does not exceed the offer; outcomes from the Consob documents, two readings that agree. **+0.42% net an offer, errors by half year, p 0.10**, against a threshold of 0.5%; −0.21% when buying at the full offer price. 11% of offers are raised, by 7.2% on average, all voluntary; 2% lapse. Report `results/vols/opa1_read.json`.
 
+**TF1 — does the spike at the opening of the third Friday still exist? Refuted (pre-registered and closed 2026-12-25).** A 2024 paper finds that in 2003-2021 the S&P 500 rises in the night before options expire and falls back during the day. On daily prices of the VTI ETF the control finds it (+29 basis points gross, p 0.0005 against the other Fridays); on the 55 events since 2022 the same rule returns **+0.7 basis points net, p 0.48**, upper bound 23.2 against the published 24. Reports `results/vols/tf1_controls.json` and `tf1_read.json`.
+
 ### 12.4 Falsified training levers on the vol line
 
 All judged **against a retrained baseline** on the same dataset and scaler, PASS threshold −3% in QLIKE:

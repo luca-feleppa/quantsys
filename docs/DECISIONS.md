@@ -184,6 +184,16 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-56 · Three decisions of the author, and the claim rewritten (2026-12-25).** *Decisions:* terms of EODHD accepted for the third-Friday trial (private, non-commercial use, prices are not published); the claim must be written in its most precise and unassailable version; the author will download the EIA files later. *The claim:* it stays −21.0% QLIKE against the daily HAR-C, but README, THEORY and site say in the same sentence that **nearly all of the advantage is the weekly calendar**. HAR-C corrected by hour of the week gains 20.7% on its own on test; against that the network is worth 0.3% on average over the four trainings (from −2.5% to 4.7%), 1.6% with all 20 seeds, p 0.37. *Why this version:* an expert reader would redo that comparison first. *Worth knowing:* it is a descriptive measure on data already read; a first version of 12-24 did not leave out the hours when HAR-C sits on its floor and gave 0.960 instead of 0.984. *Discarded:* removing the 21.0%, which stays true and pre-registered; changing the denominator before CAL20, which serves to decide whether the correction holds in other years too. *Left to the author:* the description of the repository on GitHub still speaks of 30% against HAR-RV. *Way back:* a single commit to revert.
 
+**D-57 · Third Friday refuted; two searches on corporate and crypto events, no new gate (2026-12-25).** *TF1:* +0.7 basis points net since 2022, against the published 24; the control on 2003-2021 finds the effect, so it is gone, it is not a data error. *Yardstick from now on:* 12-month Italian Treasury bill, auction of 2026-12-10, 3.19% gross and **2.6% net**, i.e. about 650 € a year on 25 thousand. A strategy must return at least 3.5% gross on derivatives (26% tax) or 4.2% on crypto spot (33%) just to match it.
+| Idea | Decision | Reason | It reopens if |
+|---|---|---|---|
+| Short before token unlocks | not a gate | two public studies disagree; at the 2026 level it takes 127 events, about 11 years on Kraken; the calendar forbids automatic access | the public register of one of the two studies reaches 20 closed events |
+| Stablecoins and stETH below par, delisting of perpetuals, listings | discarded | a few tens of euros an event, or the gain precedes the announcement | – |
+| Italian subscription rights against shares | not a gate | Consob finds no anomaly in the auction of unexercised rights; the few extreme cases are from 2009-2016 | minute prices collected in-house |
+| Insider purchases, US cash mergers, buybacks, warrants | discarded | published gain equal to or below costs, or cash | – |
+*Data:* lawful, free European prices exist by law (art. 13 MiFIR, 15 minutes delayed) but with history only since September 2025; Euronext publishes the files of the day before. *Way back:* no code in operation changed.
+
+
 
 
 
