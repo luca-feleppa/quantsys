@@ -137,7 +137,7 @@ def read() -> dict:
 def download() -> dict:
     import requests                                                     # noqa: PLC0415
     HOME.mkdir(parents=True, exist_ok=True)
-    for name, url in {"gsw": FED} | {f"ecb{n}": ECB.format(n=n) for n in (1, 9, 10)}.items():
+    for name, url in ({"gsw": FED} | {f"ecb{n}": ECB.format(n=n) for n in (1, 9, 10)}).items():
         r = requests.get(url, timeout=120)
         r.raise_for_status()
         (HOME / f"{name}.csv").write_bytes(r.content)
