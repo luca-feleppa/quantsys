@@ -218,6 +218,9 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | Monthly reversal · drift after earnings · trend on single stocks | 13% / 2% · 11% / 4% · 10% / 5% |
 *Assumptions:* spreads, turnover and part of the volatilities are assumed; true power is lower, because positions overlap. *Not verified:* a search snippet says that the spin-off index did not beat mid-cap stocks in the ten years to March 2025; the official table was not found and that number does not count in the decision. *Stated contamination:* while searching, returns of a spin-off ETF up to 2026-11-30 were seen: on that subject 2024-2026 is no longer a blind sample. *It reopens if:* an idea with a mechanism of its own reaches 80% power at half the published effect.
 
+**D-63 · Rebound after the 08:00 UTC expiry closed; Euronext collection on hold (2026-12-25).** *Rebound:* the study (1,059 expiries, 2021-2023) finds it only on days in the top 10% of open interest near the price, and no accessible source gives its size. Here that condition is observed only since June 2026: about 13 days before the reserved sample. Even with all the data since 2024 (about 100 days) it would take a gross effect of **29 basis points** to see it 80% of the time, with 10 of cost; the dispersion is measured at hours far from the expiry. *It reopens if:* open interest by expiry since 2024 is found **and** a published effect of at least 30 basis points. *Euronext:* the author accepted the terms, but the general conditions of the site, read in full afterwards, forbid automated programs without written permission; those of the delayed files place no limit on use, and neither says which one prevails. *Choice:* no automatic download until the author decides knowing this, or Euronext answers. *Cost of waiting:* minimal, the next session is on 12-28.
+
+
 
 
 

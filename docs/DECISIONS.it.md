@@ -218,6 +218,9 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Inversione mensile · deriva dopo gli utili · trend su singole azioni | 13% / 2% · 11% / 4% · 10% / 5% |
 *Assunzioni:* spread, rotazione e parte delle volatilità sono ipotesi; la potenza vera è più bassa, perché le posizioni si sovrappongono. *Non verificato:* un estratto di ricerca dice che l'indice degli spin-off non ha battuto le azioni di media taglia nei dieci anni al marzo 2025; la tabella ufficiale non è stata trovata e quel dato non conta nella decisione. *Contaminazione dichiarata:* cercando si sono visti rendimenti di un ETF sugli spin-off fino al 30/11/2026: su quel tema il 2024-2026 non è più un campione cieco. *Si riapre se:* un'idea con un meccanismo proprio arriva all'80% di potenza a metà dell'effetto pubblicato.
 
+**D-63 · Rimbalzo dopo la scadenza delle 08:00 UTC chiuso; raccolta Euronext ferma (25/12/2026).** *Rimbalzo:* lo studio (1.059 scadenze, 2021-2023) lo trova solo nelle giornate con il 10% più alto di contratti aperti vicino al prezzo, e nessuna fonte accessibile ne riporta la dimensione. Quella condizione da noi si osserva solo dal giugno 2026: circa 13 giornate prima del campione riservato. Anche con tutti i dati dal 2024 (circa 100 giornate) servirebbe un effetto lordo di **29 punti base** per vederlo nell'80% dei casi, con 10 di costo; la dispersione è misurata su ore lontane dalla scadenza. *Si riapre se:* si trovano i contratti aperti per scadenza dal 2024 **e** un effetto pubblicato di almeno 30 punti base. *Euronext:* l'autore ha accettato i termini, ma le condizioni generali del sito, lette per intero dopo, vietano i programmi automatici senza permesso scritto; quelle dei file differiti non pongono limiti all'uso, e nessuna delle due dice quale prevale. *Scelta:* nessuno scaricamento automatico finché l'autore non decide sapendolo, o Euronext non risponde. *Costo dell'attesa:* minimo, la prossima seduta è il 28/12.
+
+
 
 
 
