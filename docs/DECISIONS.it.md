@@ -195,6 +195,20 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 
 **D-58 · CONF1CAL registrato, DENS1 sospeso (25/12/2026).** *CONF1CAL:* nell'ottobre 2027 le previsioni congelate si confrontano anche con l'HAR-C corretto per l'ora della settimana; CONF1 non cambia. *Perché ora:* la regola si scrive prima di leggere, e oggi si sa già come verrà qualificato il claim. *Dalla revisione:* la prima stesura calcolava la potenza sui modelli con le macro. Quelli congelati non le hanno e vanno peggio: la media 0.911 su val e 0.921 su test (p 0.15 e 0.12), **la rete da sola 1.003 e 1.006, nessun vantaggio oltre il calendario**. Perciò resta una sola ipotesi, sulla media, e la potenza dichiarata è bassa: 39-54% se il rapporto vero è 0.90. *Scartato:* allungare il campione a 18 mesi, perché vorrebbe dire cambiare CONF1. *DENS1 (intervallo all'80% della varianza):* sospeso, perché nessuna strategia aperta userebbe quell'intervallo; si riapre se ne nasce una, e si può registrare fino alla lettura di CONF1. *Indietro:* nulla in esercizio cambia.
 
+**D-59 · Rendimenti fissati da contratto: niente supera il BOT di una cifra che conti (25/12/2026).** *Che cosa si cercava:* un rendimento scritto in un contratto, che non richiede di dimostrare un effetto statistico, migliore del BOT a 12 mesi (648 € netti su 25 mila). *Trovato:* il deposito vincolato migliore, 4.15% lordo per 12 mesi, rende 718 €, cioè **70 € in più** in cambio di un anno senza poter ritirare. Un deposito, tassato al 26% contro il 12.5% dei titoli di Stato, deve rendere almeno il 3.77% lordo solo per pareggiare. *Scartati:* prestito implicito in opzioni sull'Euro Stoxx 50 (circa 2.6% lordo, meno del BOT); titoli di Stato con rating più basso (premio di credito); bonus di apertura conto (pagano tempo e dati). *Conseguenza:* sono scelte di risparmio, non strategie: nessun gate. *Si riapre se:* il prestito implicito in opzioni supera il 3.5% lordo, o i depositi si staccano dai BOT di oltre un punto e mezzo.
+
+**D-60 · Segnali fra monete mai provati: nessun gate (25/12/2026).** *Che cosa:* dodici segnali trasversali su perpetual cripto cercati negli studi, senza calcolare alcun rendimento sui nostri dati. *Perché nessuno:* serve insieme un effetto pubblicato dopo il 2021, i costi coperti e una potenza sufficiente, e nessuno li ha. Con 9 segnali nuovi più i 5 di STRAT2 sullo stesso pannello, lo Sharpe netto minimo rilevabile è circa 1.5.
+| Segnale | Motivo |
+|---|---|
+| Varianza dei salti al rialzo | il migliore, 95-135 punti base a settimana dedotti dopo il 2021 contro 12-30 di costo; ma quello che resta somiglia alla bassa volatilità, già fallita in STRAT2, e la potenza corretta è 14-58% |
+| Prezzo su nuovi indirizzi | 230 punti base, tutti negli anni degli autori; 24% di potenza sulle settimane nuove |
+| Inversione a un giorno, coppie | non coprono le commissioni sulle monete liquide |
+| Inversione a una settimana, lotteria, asimmetria | segno opposto, instabile fra gli studi, o assorbito dalla varianza |
+| Volume, illiquidità, stagionalità, open interest, anticipo di BTC | nessun effetto pubblicato dopo il 2021, o più piccolo del costo |
+*Da sapere:* nel pannello di STRAT2 131 contratti cessati continuano con barre piatte a volume zero; pesano 39 giorni-moneta su 84.800, quindi l'esito non cambia, ma una regola nuova deve fermarsi all'ultimo giorno scambiato. *Si riapre se:* uno studio con monete delistate e costi trova l'effetto dei salti dopo il 2024.
+
+
+
 
 
 

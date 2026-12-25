@@ -195,6 +195,20 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 
 **D-58 · CONF1CAL registered, DENS1 suspended (2026-12-25).** *CONF1CAL:* in October 2027 the frozen forecasts are also compared with the HAR-C corrected by hour of the week; CONF1 does not change. *Why now:* the rule is written before reading, and it is known today how the claim will be qualified. *From the review:* the first draft computed the power on the models with macro inputs. The frozen ones have none and do worse: the average 0.911 on val and 0.921 on test (p 0.15 and 0.12), **the network alone 1.003 and 1.006, no advantage beyond the calendar**. Hence a single hypothesis, on the average, and the stated power is low: 39-54% if the true ratio is 0.90. *Discarded:* extending the sample to 18 months, because it would mean changing CONF1. *DENS1 (80% interval of the variance):* suspended, because no open strategy would use that interval; it reopens if one appears, and can be registered until the reading of CONF1. *Way back:* nothing in operation changes.
 
+**D-59 · Returns fixed by a contract: nothing beats the Treasury bill by an amount that matters (2026-12-25).** *What was sought:* a return written in a contract, which needs no statistical effect to be shown, better than the 12-month Italian Treasury bill (648 € net on 25 thousand). *Found:* the best time deposit, 4.15% gross for 12 months, returns 718 €, i.e. **70 € more** in exchange for a year without access to the money. A deposit, taxed at 26% against 12.5% for government bonds, must return at least 3.77% gross just to break even. *Discarded:* the loan implied by options on the Euro Stoxx 50 (about 2.6% gross, less than the bill); government bonds with a lower rating (credit premium); account-opening bonuses (they pay for time and data). *Consequence:* these are savings choices, not strategies: no gate. *It reopens if:* the loan implied by options exceeds 3.5% gross, or deposits move more than a point and a half above the bills.
+
+**D-60 · Signals across coins never tried: no gate (2026-12-25).** *What:* twelve cross-sectional signals on crypto perpetuals looked up in published studies, without computing any return on our data. *Why none:* it takes an effect published after 2021, costs covered and enough power all together, and none has them. With 9 new signals plus the 5 of STRAT2 on the same panel, the smallest detectable net Sharpe is about 1.5.
+| Signal | Reason |
+|---|---|
+| Upside jump variance | the best, 95-135 basis points a week inferred after 2021 against 12-30 of cost; but what is left resembles low volatility, already failed in STRAT2, and corrected power is 14-58% |
+| Price over new addresses | 230 basis points, all in the authors' years; 24% power on the new weeks |
+| One-day reversal, pairs | they do not cover fees on liquid coins |
+| One-week reversal, lottery, skewness | opposite sign, unstable between studies, or absorbed by variance |
+| Volume, illiquidity, seasonality, open interest, BTC lead | no effect published after 2021, or smaller than the cost |
+*To know:* in the STRAT2 panel 131 ceased contracts go on with flat bars at zero volume; they weigh 39 coin-days out of 84,800, so the outcome does not change, but a new rule must stop at the last traded day. *It reopens if:* a study with delisted coins and costs finds the jump effect after 2024.
+
+
+
 
 
 
