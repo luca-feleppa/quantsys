@@ -12,8 +12,8 @@ import requests
 URL = "https://data.alpaca.markets/v2/stocks/{}/bars"
 OUT = Path("data/phase1/etf")
 RESERVED = pd.Timestamp("2026-10-22", tz="UTC")
-SYMBOLS = ("SPY GLD TLT FXE USO EEM QQQ FXY SLV EWG IEF UNG XLE EWJ HYG FXB IWM DBC FXI XLF GDX LQD FXA EFA EWZ XLK "
-           "EWU XLU FEZ INDA XLV DIA").split()
+SYMBOLS = ("SPY GLD TLT FXE USO EEM QQQ FXY SLV EWG IEF UNG XLE EWJ HYG FXB IWM DBC DIA "
+           "CPER PPLT PALL CORN WEAT SOYB BNO DBA").split()
 
 
 def fetch(sym: str, head: dict, frame: str) -> pd.DataFrame:

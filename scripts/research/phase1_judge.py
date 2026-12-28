@@ -20,10 +20,11 @@ DEV, VAL, TEST = "2023-01-01", "2024-01-01", "2026-10-22"
 KINDS = ("crypto", *L.GROUPS)
 by = lambda crypto, rest: {k: crypto if k == "crypto" else rest for k in KINDS}  # noqa: E731
 FIRST = by("2020-07-01", "2018-07-01")
-COST = by(7e-4, 3e-4) | {"fx": 1.5e-4}                                                   # per side: fee, half spread, slippage
+COST = by(7e-4, 3e-4) | {"fx": 1.5e-4}                             # per side: fee, half spread, slippage
 CARRY = by(0., .01)                                                     # yearly charge on the open position; crypto pays funding
 BARS = by(24 * 365, 7 * 252) | {"fx": 24 * 252}
-YEAR = by(365, 252)
+YEAR = by(365, 252) | {"fx": 312}                                       # days with a quote: currencies open on Sunday evening
+ENTRY, CELL = 1.645, 200                                                # t that lets a measure in; fewest bars in a cell of D
 MOVE, AHEAD, WARM, EMBARGO = 24, 24, 1600, pd.Timedelta(days=30)
 CONFIGS, KEEP, Q = 3000, 30, (1 / 3, 1 / 2, 2 / 3)
 SIG = [f"{a}_{w}" for a in ("z", "pos", "ser", "slope_t") for w in L.WINDOWS]
@@ -92,17 +93,19 @@ def separation(D, score, lo, hi, start, end, draws=4000) -> dict:
     g = pd.DataFrame({f"{i}{x}": (y * c if x == "s" else c) for i, c in enumerate(cells) for x in "sn"})
     g = g.groupby(np.asarray(D.index[k].strftime("%Y-%m"))).sum().values.astype(float)
     S = g[np.random.default_rng(0).integers(0, len(g), (draws, len(g)))].sum(1)
-    q = lambda x, i: x[..., 2 * i] / np.maximum(x[..., 2 * i + 1], 1)   # noqa: E731
+    q = lambda x, i: x[..., 2 * i] / np.where(x[..., 2 * i + 1] > 0, x[..., 2 * i + 1], np.nan)  # noqa: E731
     m = lambda x: ((q(x, 0) + q(x, 1)) / 2, (q(x, 2) + q(x, 3)) / 2)    # noqa: E731
     (a, b), (A, B) = m(g.sum(0)), m(S)
-    se = float((A - B).std())
+    if min(c.sum() for c in cells) < CELL:
+        a = b = np.nan                                                  # an empty cell is not a zero: no measure, nothing passes
+    se = float(np.nanstd(A - B))
     by_year = {}
     for z in sorted(set(D.index[k].year)):
         j = np.asarray(D.index[k].year == z)
         v = [y[c & j].mean() if (c & j).any() else 0. for c in cells]
         by_year[str(z)] = float((v[0] + v[1] - v[2] - v[3]) / 2)
     return {"by_year": by_year, "after_trend": float(a), "after_range": float(b), "D": float(a - b), "se": se, "t": float((a - b) / se),
-            "t_range_reverts": float(-b / B.std()), "share_trend": float(t.mean()), "share_range": float(r.mean()), "months": len(g)}
+            "t_range_reverts": float(-b / np.nanstd(B)), "share_trend": float(t.mean()), "share_range": float(r.mean()), "months": len(g)}
 
 
 def shapes(D, kind):
@@ -134,9 +137,9 @@ def rules(D, score, cuts, ci, cf, kind, cost=None):
     for q in range(3):
         M[1, q], M[2, q] = s >= cuts["high"][q], s <= cuts["low"][q]
     cost = COST[kind] if cost is None else cost
-    R, turn = E.run(S, M, D["vol"].values, D["ret"].values, day, start, ci, cf, cost, CARRY[kind] / BARS[kind],
+    R, _ = E.run(S, M, D["vol"].values, D["ret"].values, day, start, ci, cf, cost, CARRY[kind] / BARS[kind],
                     .10 / np.sqrt(BARS[kind]), len(u))
-    return pd.DataFrame((R / live).T, index=u), turn
+    return pd.DataFrame((R / live).T, index=u)
 
 
 def nets(D, F, kind, end):
@@ -164,7 +167,12 @@ def nets(D, F, kind, end):
     r_, l_, s_ = ten(np.nan_to_num(R.values)), ten(live), ten(size)
     per = 3 * 365 // 2 if cr else 126
     cuts = pd.date_range(FIRST[kind], end, freq="6MS").union([pd.Timestamp(end)]).tz_localize("UTC")
-    out = {}
+    out, free = {}, {}
+
+    def book(k, W):
+        c = CARRY[kind] / YEAR[kind] * (np.abs(W * size) * live).sum(1) / np.maximum(live.sum(1), 1)
+        for o, fee in ((out, COST[kind]), (free, 0.)):
+            o[k] = pd.Series(N.net_returns(ten(W) * s_, r_, l_, fee).cpu().numpy() - c, index=T).groupby(T.floor("D")).sum()
     for shape in ("mlp", "mix", "flat"):
         W = np.zeros(R.shape)
         for a, b in zip(cuts[:-1], cuts[1:]):
@@ -175,35 +183,52 @@ def nets(D, F, kind, end):
             Z = ten(N.scale(X[:j], n))
             m = N.fit(shape, Z[:n], s_[:n], r_[:n], l_[:n], sig, COST[kind], valid=min(per, n // 4))
             W[i:j] = N.predict(m, Z[i:j]).cpu().numpy()
-        w = ten(W) * s_
-        x = N.net_returns(w, r_, l_, COST[kind]).cpu().numpy() - CARRY[kind] / YEAR[kind] * (np.abs(W * size) * live).sum(1) / np.maximum(live.sum(1), 1)
-        out[shape] = pd.Series(x, index=T).groupby(T.floor("D")).sum()
+        book(shape, W)
     f = pd.DataFrame(X[..., [F.index(f"ser_{w}") for w in (72, 168, 504)]].transpose(2, 0, 1).reshape(3, -1)).apply(np.sign).mean().values.reshape(R.shape)
     for k, W in (("long", np.ones(R.shape)), ("tsmom", np.nan_to_num(f))):
-        x = N.net_returns(ten(W) * s_, r_, l_, COST[kind]).cpu().numpy() - CARRY[kind] / YEAR[kind] * (np.abs(W * size) * live).sum(1) / np.maximum(live.sum(1), 1)
-        out[k] = pd.Series(x, index=T).groupby(T.floor("D")).sum()
-    return pd.DataFrame(out)
+        book(k, W)
+    return pd.DataFrame(out), pd.DataFrame(free)
 
 
 def strategies(D, F, score, fr, kind, end):
+    """Daily returns net of costs, and the same positions with free trading."""
     ci, cf = np.array(fr["ci"], np.int64), np.array(fr["cf"])
-    R, turn = rules(D, score, fr["cuts"], ci, cf, kind)
-    fam = np.array(fr["family"])
-    out = pd.DataFrame({f: R.loc[:, fam == f].mean(axis=1) for f in FAMILIES})
-    out["switch"] = (out["trend_phase"] + out["range_phase"]) / 2
-    out["both"] = (out["trend"] + out["range"]) / 2
-    return out.join(nets(D, F, kind, end), how="left").loc[pd.Timestamp(FIRST[kind], tz="UTC"):]
+    fam, both = np.array(fr["family"]), []
+    for fee, n in zip((None, 0.), nets(D, F, kind, end)):
+        R = rules(D, score, fr["cuts"], ci, cf, kind, fee)
+        out = pd.DataFrame({f: R.loc[:, fam == f].mean(axis=1) for f in FAMILIES})
+        out["switch"] = (out["trend_phase"] + out["range_phase"]) / 2
+        both.append(out.join(n, how="left").loc[pd.Timestamp(FIRST[kind], tz="UTC"):])
+    return both
 
 
-# Strategy with phase -> its version without phase. The free network has no such twin: it is set against plain momentum.
+# Strategy -> what it must add to, besides being always long: its version without phase. The free network does not receive
+# the phase: it is set against plain momentum and never proves anything about phases.
 FAMILIES = ("trend", "range", "trend_phase", "range_phase")
-PAIRS = {"trend_phase": "trend", "range_phase": "range", "switch": "both", "mix": "flat", "mlp": "tsmom"}
+PAIRS = {"trend_phase": ["trend"], "range_phase": ["range"], "switch": ["trend", "range"], "mix": ["flat"], "mlp": ["tsmom"]}
 
 
-def score_card(R: pd.DataFrame, start, end, year) -> dict:
-    x = R.loc[pd.Timestamp(start, tz="UTC"):pd.Timestamp(end, tz="UTC") - pd.Timedelta(days=1)].fillna(0.)
-    f = lambda v: {"sharpe": float(E.sharpe(v.values, year)), "yearly": float(v.mean() * year), "t": float(t_hac(v.values))}  # noqa: E731
-    return {c: f(x[c]) | ({"against": PAIRS[c], "t_against": float(t_hac((x[c] / x[c].std() - x[PAIRS[c]] / x[PAIRS[c]].std()).values))} if c in PAIRS else {}) for c in x} | {"days": len(x)}
+def score_card(R, G, start, end, year, fee) -> dict:
+    x, g = (z.loc[pd.Timestamp(start, tz="UTC"):pd.Timestamp(end, tz="UTC") - pd.Timedelta(days=1)].fillna(0.) for z in (R, G))
+    out = {"days": len(x), "months": int(x.index.strftime("%Y-%m").nunique())}
+    for c in x:
+        v, paid = x[c].values, float((g[c] - x[c]).mean())
+        out[c] = {"sharpe": float(E.sharpe(v, year)), "sharpe_gross": float(E.sharpe(g[c].values, year)), "yearly": float(v.mean() * year), "t": float(t_hac(v)),
+                  "break_even_bp": 1e4 * fee * float(g[c].mean()) / paid if paid > 0 else None}
+        if c in PAIRS:
+            a, t = alpha(v, x[[*PAIRS[c], "long"]].values)
+            out[c] |= {"against": [*PAIRS[c], "long"], "alpha_yearly": a * year, "t_alpha": t}
+    return out
+
+
+def alpha(v, Z, lag=10):
+    """What v earns beyond any fixed mix of the columns of Z; Newey-West error."""
+    X = np.c_[np.ones(len(v)), Z]
+    P = np.linalg.pinv(X.T @ X)
+    b = P @ X.T @ v
+    e = (X @ P)[:, 0] * (v - X @ b)
+    s = e @ e + 2 * sum((1 - k / (lag + 1)) * (e[k:] @ e[:-k]) for k in range(1, lag + 1))
+    return float(b[0]), float(b[0] / np.sqrt(s)) if s > 0 else 0.
 
 
 def t_hac(v, lag=10):
@@ -222,11 +247,14 @@ def dev(kind):
     S = [D[s].values.astype(float) * (2 if s.startswith("pos") else 1) for s in SIG]
     ci, cf = configs(S, half)
     P, X = D[seen], score[seen]
-    R, turn = rules(P, X, cuts, ci, cf, kind)
+    R = rules(P, X, cuts, ci, cf, kind)
     open_ = np.where(np.arange(6) == 1, 0, ci)
-    R0, _ = rules(P, X, cuts, open_, cf, kind)
+    R0 = rules(P, X, cuts, open_, cf, kind)
     sr, sr0, up = E.sharpe(R.values.T, YEAR[kind]), E.sharpe(R0.values.T, YEAR[kind]), ci[:, 3] > 0
-    pick = lambda s, k: np.flatnonzero(k)[np.argsort(-s[k])[:KEEP]]     # noqa: E731
+
+    def pick(s, k):                                                     # without the gate some drawings coincide: each counts once
+        j = np.flatnonzero(k)[np.argsort(-s[k], kind="stable")]
+        return j[np.sort(np.unique(np.round(s[j], 9), return_index=True)[1])[:KEEP]]
     sets = {"trend": (pick(sr0, up), open_), "range": (pick(sr0, ~up), open_), "trend_phase": (pick(sr, up), ci), "range_phase": (pick(sr, ~up), ci)}
     A = R.index < mid                                                   # honesty check: chosen on one half, read on the other
     e1 = {n: (E.sharpe((R if "phase" in n else R0).values[A].T, YEAR[kind]), up if "trend" in n else ~up, R if "phase" in n else R0) for n in sets}
@@ -239,6 +267,33 @@ def dev(kind):
             "separation": separation(P, X, cuts["low"][2], cuts["high"][2], FIRST[kind], DEV)}
 
 
+def entry(d) -> dict:
+    """The rule of the pre-registration, from the development file alone. The strategies use the model, so the model must be in."""
+    inn = {n: bool(d[k]["D"] > 0 and d[k]["t"] >= ENTRY) for n, k in MEASURES.items()}
+    h = d["chosen_on_half_1_read_on_1_and_2"]
+    return inn | {"strategies": inn["model"] and max(h["trend_phase"][1], h["range_phase"][1]) > 0}
+
+
+MEASURES = {"model": "separation", "compression": "compression"}
+
+
+def claims(res, inn) -> dict:
+    """What a reading says about each hypothesis of the gate; names not admitted do not appear."""
+    out = {n: {"family": "phase", "D": res[k]["D"], "t": res[k]["t"], "df": res[k]["months"] - 1} for n, k in MEASURES.items() if inn[n]}
+    s = res["strategies"]
+    return out | {c: {"family": "strategy", "sharpe": s[c]["sharpe"], "t": s[c]["t"], "t_alpha": s[c]["t_alpha"], "df": s["months"] - 1,
+                      "phase": c != "mlp"} for c in (PAIRS if inn["strategies"] else ())}
+
+
+def passed(c) -> bool:
+    """The filter of 2023: right signs only, one year has no power."""
+    return bool(c["D"] > 0) if c["family"] == "phase" else bool(c["sharpe"] > 0 and c["t_alpha"] > 0)
+
+
+def digest(*paths) -> str:
+    return hashlib.sha256(b"".join(Path(p).read_bytes().replace(b"\r\n", b"\n") for p in paths)).hexdigest()
+
+
 def read(kind, start, end):
     fr = json.loads(Path(f"data/phase1/frozen_{kind}.json").read_text(encoding="utf-8"))
     if fr["names"] != names(kind):
@@ -246,10 +301,10 @@ def read(kind, start, end):
     D, F = panel(kind, end)
     score = phase(D, F, kind, end)
     k = np.isfinite(score)
-    R = strategies(D, F, score, fr, kind, end)
+    R, G = strategies(D, F, score, fr, kind, end)
     return {"separation": separation(D[k], score[k], fr["cuts"]["low"][2], fr["cuts"]["high"][2], start, end),
             "compression": separation(D[k], compression(D[k]), *fr["narrow"], start, end),
-            "strategies": score_card(R, start, end, YEAR[kind])}, R
+            "strategies": score_card(R, G, start, end, YEAR[kind], COST[kind])}, R
 
 
 def main() -> int:
@@ -260,36 +315,39 @@ def main() -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
     t0, path = time.time(), OUT / f"phase1_{a.stage}_{a.kind}.json"
+    frozen, code = Path(f"data/phase1/frozen_{a.kind}.json"), digest(*(Path(__file__).parent / f"phase1_{n}.py" for n in ("judge", "lib", "engine", "nets")))
     if a.stage == "dev":
-        if (OUT / f"phase1_val_{a.kind}.json").exists():
-            raise SystemExit("validation already read: the choice cannot be made again")
+        if list(OUT.glob("phase1_*val_*")):
+            raise SystemExit("a validation was read: no group can be chosen again")
         res = dev(a.kind)
-        Path(f"data/phase1/frozen_{a.kind}.json").write_text(json.dumps(res), encoding="utf-8")
-        res = {k: v for k, v in res.items() if k not in ("ci", "cf", "family")}
+        frozen.write_text(json.dumps(res), encoding="utf-8")
+        res = {k: v for k, v in res.items() if k not in ("ci", "cf", "family")} | {"enters": entry(res), "frozen_sha256": digest(frozen)}
     else:
-        if path.exists():
-            raise SystemExit(f"{path} exists: this stage is read once")
-        frozen = hashlib.sha256(Path(f"data/phase1/frozen_{a.kind}.json").read_bytes()).hexdigest()
-        go = None
+        d = json.loads((OUT / f"phase1_dev_{a.kind}.json").read_text(encoding="utf-8"))
+        inn = d["enters"]
+        if not any(inn.values()):
+            raise SystemExit("this group did not enter: closed on development")
+        if d["frozen_sha256"] != digest(frozen):
+            raise SystemExit("the frozen rules are not the published ones")
         if a.stage == "test":
             v = json.loads((OUT / f"phase1_val_{a.kind}.json").read_text(encoding="utf-8"))
-            if v["frozen_sha256"] != frozen:
-                raise SystemExit("the frozen rules changed after the validation")
-            go = v["passed"]
-            if not (go["phase"] or go["compression"] or go["strategies"]):
-                raise SystemExit("nothing passed the validation: the test stays closed")
+            if f"{a.kind}" not in json.loads((OUT / "phase1_family.json").read_text(encoding="utf-8"))["groups"]:
+                raise SystemExit("not in the family frozen by phase1_verdict.py")
+            if v["code_sha256"] != code:
+                raise SystemExit("the code changed after the validation")
+            go = {n for n, c in v["claims"].items() if passed(c)}
+        with open(OUT / f"phase1_{a.stage}_{a.kind}.lock", "x", encoding="utf-8") as f:  # before any number: an interrupted reading is a reading
+            f.write(code)
         res, R = read(a.kind, *((DEV, VAL) if a.stage == "val" else (VAL, TEST)))
-        res["frozen_sha256"], s = frozen, res["strategies"]
-        if go is None:                                                  # the filter: right sign only, one year has no power
-            res["passed"] = {"phase": res["separation"]["D"] > 0, "compression": res["compression"]["D"] > 0,
-                             "strategies": [c for c in PAIRS if s[c]["sharpe"] > 0 and s[c]["t_against"] > 0]}
-        else:
-            keep = [x for c in go["strategies"] for x in (c, PAIRS[c])] + ["long", "tsmom", "days"]
-            res["strategies"] = {c: v for c, v in s.items() if c in keep}
-            res |= {n: res[n] if go[g] else None for n, g in (("separation", "phase"), ("compression", "compression"))}
+        res |= {"frozen_sha256": digest(frozen), "code_sha256": code, "claims": claims(res, inn)}
+        if a.stage == "test":                                           # only what passed 2023 is shown
+            keep = {x for c in go & set(PAIRS) for x in (c, *PAIRS[c])} | {"long", "tsmom", "days", "months"}
+            res["claims"] = {n: c for n, c in res["claims"].items() if n in go}
+            res["strategies"] = {c: v for c, v in res["strategies"].items() if c in keep}
+            res |= {k: res[k] if n in go else None for n, k in MEASURES.items()}
             R = R[[c for c in R if c in keep]]
         R.to_parquet(f"data/phase1/returns_{a.stage}_{a.kind}.parquet")
-    path.write_text(json.dumps(res, indent=1), encoding="utf-8")
+    path.write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps(res, indent=1), "seconds", round(time.time() - t0, 1))
     return 0
 

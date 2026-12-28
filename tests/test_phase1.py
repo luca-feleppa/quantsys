@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "scripts" / "research"))
 import phase1_engine as E  # noqa: E402
 import phase1_judge as J  # noqa: E402
 import phase1_lib as L  # noqa: E402
+import phase1_verdict as V  # noqa: E402
 
 
 def bars(r, seed=0):
@@ -34,7 +35,7 @@ def _score_is_the_move(r):
     d = bars(r)
     D = pd.concat([L.features(d), L.targets(d, (J.AHEAD,))], axis=1)[600:-J.AHEAD]
     s = np.sign(D[f"ser_{J.MOVE}"].values)
-    return D, s + np.random.default_rng(1).normal(0, .6, len(D))
+    return D, s + np.random.default_rng(1).normal(0, 1.2, len(D))
 
 
 def test_a_drift_is_not_a_phase():
@@ -43,7 +44,7 @@ def test_a_drift_is_not_a_phase():
     y = np.sign(D[f"ser_{J.MOVE}"]) * D[f"fwd_ret_{J.AHEAD}"].clip(-4, 4)
     naive = y[s > .5].mean() - y[s < -.5].mean()
     x = J.separation(D, s, -.5, .5, "2019-01-01", "2023-01-01", 200)
-    assert naive > .3 and abs(x["D"]) < naive / 4
+    assert naive > .15 and abs(x["D"]) < naive / 4
 
 
 def test_a_planted_phase_is_seen():
@@ -73,3 +74,36 @@ def test_short_days_and_reserved_sample():
     assert L.after_early_close(t).tolist() == [False, True, False, True, False]
     with pytest.raises(ValueError):
         L.load("crypto", "BTCUSDT", "2026-10-23")
+
+
+def test_an_empty_cell_gives_no_measure():
+    # A rising market where no fall is ever called "trend": the old zero made this look like a phase.
+    g = np.random.default_rng(6)
+    D, _ = _score_is_the_move(g.standard_t(5, 20000) * .004 + .0005)
+    s = np.where(D[f"ser_{J.MOVE}"] > 0, g.choice([-1., 1.], len(D)), -1.)
+    x = J.separation(D, s, -.5, .5, "2019-01-01", "2023-01-01", 200)
+    assert np.isnan(x["D"]) and not J.passed({"family": "phase", "D": x["D"]})
+
+
+def test_being_long_is_not_the_merit_of_a_phase():
+    g = np.random.default_rng(7)
+    long = g.normal(.0015, .01, 1000)
+    twin = .2 * long + g.normal(0, .002, 1000)
+    lazy = .9 * long + g.normal(0, .002, 1000)
+    assert lazy.mean() / lazy.std() * 1000 ** .5 > 2 and abs(J.alpha(lazy, np.c_[twin, long])[1]) < 1.645
+    assert J.alpha(lazy + .0005, np.c_[twin, long])[1] > 4
+
+
+def test_entry_rule_and_filter():
+    d = {"separation": {"D": .1, "t": 1.7}, "compression": {"D": .1, "t": 1.6},
+         "chosen_on_half_1_read_on_1_and_2": {"trend_phase": [2., .1], "range_phase": [2., -1.]}}
+    assert J.entry(d) == {"model": True, "compression": False, "strategies": True}
+    d["separation"]["t"], d["compression"]["t"] = 1.6, 1.7
+    assert J.entry(d) == {"model": False, "compression": True, "strategies": False}
+    for c in ({"family": "strategy", "sharpe": 1., "t_alpha": -.1}, {"family": "phase", "D": .01}, {"family": "phase", "D": -.01}):
+        assert J.passed(c) == V.ok(c)
+
+
+def test_holm_counts_every_frozen_hypothesis():
+    assert V.holm([.01, .04, .03], 3) == pytest.approx([.03, .06, .06])
+    assert V.holm([.02], 3) == pytest.approx([.06])

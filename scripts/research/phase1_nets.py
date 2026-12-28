@@ -24,7 +24,7 @@ class Policy(nn.Module):
         z = (torch.bmm(F.dropout(h, self.drop, self.training), self.w2) + self.b2)[..., 0]
         if self.kind == "mlp":
             return torch.tanh(z)
-        s, p = x[..., self.sig], torch.sigmoid(z if self.kind == "mix" else self.b2[..., 0])
+        s, p = x[..., self.sig], torch.sigmoid(z if self.kind == "mix" else 10 * self.b2[..., 0])                   # x10: one constant must be able to reach 0 or 1
         dead = lambda v, w: torch.sign(v) * torch.relu(v.abs() - F.softplus(w))  # noqa: E731
         t, r = ((s * w.softmax(-1)).sum(-1) for w in (self.wt, self.wr))
         return p * torch.tanh(2 * dead(t, self.lt)) - (1 - p) * torch.tanh(2 * dead(r, self.lr))
