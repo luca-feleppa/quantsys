@@ -8,7 +8,7 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ## 2026-12-28 — Vulnerable libraries upgraded
 
-Safe minimum versions in `requirements.txt`; torch and the numerical libraries unchanged. CONF1 has a separate environment, `.venv-conf1`, which reproduces the reference forecasts. `requirements-lock.txt` stays frozen, so its alerts on GitHub stay open. D-65.
+Safe minimum versions in `requirements.txt`; torch moves to 2.14.1 with CUDA 12.6 (forecasts on the GPU identical, a new training is not: D-66); numerical libraries unchanged. CONF1 has a separate environment, `.venv-conf1`, which reproduces the reference forecasts. `requirements-lock.txt` stays frozen, so its alerts on GitHub are dismissed as accepted risk. D-65 and D-66.
 
 ---
 

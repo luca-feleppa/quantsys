@@ -170,7 +170,7 @@ def interval_minutes_from_cfg(cfg: dict) -> int:
 def setup_device(cfg: dict) -> torch.device:
     """
     Selects the optimal device based on config and available hardware.
-    RTX 2070 Super → CUDA 12.1, VRAM 8 GB.
+    RTX 2070 Super → CUDA 12.6, VRAM 8 GB.
     """
     # cudnn.benchmark autotunes kernels for fixed shapes (training).
     requested = cfg.get("hardware", {}).get("device", "cuda")

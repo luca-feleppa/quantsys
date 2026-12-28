@@ -1,23 +1,23 @@
 # ══════════════════════════════════════════════════════════════
 #  QUANTSYS · requirements.txt
-#  Hardware target: Intel i7-9700K + RTX 2070 Super (CUDA 12.1)
+#  Hardware target: Intel i7-9700K + RTX 2070 Super (CUDA 12.6)
 #
 #  INSTALLAZIONE COMPLETA (copia e incolla nel terminale PyCharm):
 #
-#  pip install torch --index-url https://download.pytorch.org/whl/cu121
+#  pip install torch --index-url https://download.pytorch.org/whl/cu126
 #  pip install -r requirements.txt
 #  pip install -e .
 # ══════════════════════════════════════════════════════════════
 
-# ── PyTorch con CUDA 12.1 (RTX 2070 Super) ───────────────────
+# ── PyTorch con CUDA 12.6 (RTX 2070 Super) ───────────────────
 # ATTENZIONE: installa PyTorch PRIMA degli altri pacchetti,
 # con l'indice CUDA corretto. Il comando "pip install torch"
 # senza indice installa la versione CPU.
 #
 #   pip install torch \
-#       --index-url https://download.pytorch.org/whl/cu121
+#       --index-url https://download.pytorch.org/whl/cu126
 #
-torch>=2.2.0,<3.0
+torch>=2.13.0,<3.0  # below 2.13 there are known vulnerabilities; in use: 2.14.1
 
 # ── Data & Numerical ──────────────────────────────────────────
 numpy>=1.26.0,<3.0

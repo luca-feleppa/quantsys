@@ -1,7 +1,7 @@
 # FAM3 P2 (pre-reg 2026-12-22): zero-shot TTM r2 forecasts of 30h log-RV on the npz splits.
 # Input: the last 1024 hourly values of trailing 30h log-RV up to bar t, standardized on
 # that context only. Output: step 30, which is the dataset target of label t.
-# Runs in its own environment (granite-tsfm needs torch >= 2.10, production has 2.5.1):
+# Runs in its own environment (granite-tsfm needs torch >= 2.10, production had 2.5.1 then):
 #   .venv-ttm/Scripts/python.exe scripts/vol/ttm_forecast.py
 # It writes forecasts only; outcomes are read by fam3_judge.py.
 import sys

@@ -116,7 +116,7 @@ Anziché una stima puntuale, QUANTSYS restituisce l'**intera distribuzione** del
 ## 2. Setup
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu121
+pip install torch --index-url https://download.pytorch.org/whl/cu126
 pip install -r requirements.txt
 pip install -e .
 python scripts/00_check_setup.py

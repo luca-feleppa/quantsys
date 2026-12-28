@@ -8,7 +8,7 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ## 2026-12-28 — Librerie vulnerabili aggiornate
 
-Versioni minime sicure in `requirements.txt`; torch e librerie numeriche invariati. CONF1 ha un ambiente separato, `.venv-conf1`, che riproduce le previsioni di riferimento. `requirements-lock.txt` resta congelato, quindi i suoi avvisi su GitHub restano aperti. D-65.
+Versioni minime sicure in `requirements.txt`; torch passa a 2.14.1 con CUDA 12.6 (previsioni sulla GPU identiche, un training nuovo no: D-66); librerie numeriche invariate. CONF1 ha un ambiente separato, `.venv-conf1`, che riproduce le previsioni di riferimento. `requirements-lock.txt` resta congelato, quindi i suoi avvisi su GitHub sono chiusi come rischio accettato. D-65 e D-66.
 
 ---
 

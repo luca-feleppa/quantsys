@@ -95,7 +95,7 @@ try:
 
     cuda_ok = torch.cuda.is_available()
     check("CUDA disponibile", cuda_ok,
-          f"CUDA {torch.version.cuda}" if cuda_ok else "❌  pip install torch --index-url https://download.pytorch.org/whl/cu121")
+          f"CUDA {torch.version.cuda}" if cuda_ok else "❌  pip install torch --index-url https://download.pytorch.org/whl/cu126")
 
     if cuda_ok:
         n_gpu = torch.cuda.device_count()
