@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2026-12-28 — Vulnerable libraries upgraded
+
+Safe minimum versions in `requirements.txt`; torch and the numerical libraries unchanged. CONF1 has a separate environment, `.venv-conf1`, which reproduces the reference forecasts. `requirements-lock.txt` stays frozen, so its alerts on GitHub stay open. D-65.
+
+---
+
 ## 2026-12-25 — CAL20, the calendar correction is not shown in 2020-2021; CONF1CAL registered
 
 HAR-C corrected by hour of the week against HAR-C on BTC: 0.951, p 0.062. From now on a PASS must hold against both. `scripts/vol/cal20_judge.py`, `conf1_cal_judge.py`, THEORY §12, D-58 and D-61.

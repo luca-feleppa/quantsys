@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2026-12-28 — Librerie vulnerabili aggiornate
+
+Versioni minime sicure in `requirements.txt`; torch e librerie numeriche invariati. CONF1 ha un ambiente separato, `.venv-conf1`, che riproduce le previsioni di riferimento. `requirements-lock.txt` resta congelato, quindi i suoi avvisi su GitHub restano aperti. D-65.
+
+---
+
 ## 2026-12-25 — CAL20, la correzione di calendario non è dimostrata nel 2020-2021; CONF1CAL registrato
 
 HAR-C corretto per ora della settimana contro HAR-C su BTC: 0.951, p 0.062. Da ora un PASS deve reggere contro entrambi. `scripts/vol/cal20_judge.py`, `conf1_cal_judge.py`, THEORY §12, D-58 e D-61.

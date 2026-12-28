@@ -229,15 +229,4 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 | Seasonality and storage of gas | no readable study with returns; power 11-50% |
 *Assumptions:* spreads of the small contracts are assumed. *It reopens if:* the full text of the study on the reversal (Lubnau and Todorova, 1992-2013) shows rolls handled by contract and a net Sharpe of at least 0.7 in 2009-2013.
 
-
-
-
-
-
-
-
-
-
-
-
-
+**D-65 · Vulnerable libraries upgraded, separate environment for CONF1 (2026-12-28).** *Situation:* GitHub reports 160 vulnerabilities, all in `requirements-lock.txt`; those versions were however really installed in the working environment too. *What:* (1) `.venv-conf1` built from the frozen file, which does not change; (2) 12 network, imaging and tooling libraries upgraded in the working environment; (3) safe minimum versions in `requirements.txt`. numpy, pandas, scikit-learn and torch do not change. *Evidence:* `.venv-conf1` reproduces the 6,486 reference forecasts of CONF1 with a maximum gap of 5e-15; the alerts that apply to the working environment go from 160 to 11. *Left:* 10 on torch 2.5.1 and one on Pillow without a fix, in a function the code does not use. The critical one on torch requires loading someone else's checkpoint: here only our own are loaded. *Postponed:* torch, because a new version can move floating-point results and the CUDA 12.1 index does not offer it. *Discarded:* upgrading the frozen file (the reading needs it unchanged) and dismissing the alerts on GitHub without asking the author: as long as the file stays there, the alerts stay open. *Way back:* `pip install -r requirements-lock.txt` in `.venv`.

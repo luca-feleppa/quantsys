@@ -229,15 +229,4 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 | Stagionalità e scorte del gas | nessuno studio leggibile con rendimenti; potenza 11-50% |
 *Assunzioni:* spread dei contratti piccoli ipotizzati. *Si riapre se:* il testo completo dello studio sull'inversione (Lubnau e Todorova, 1992-2013) mostra i rolli gestiti per contratto e uno Sharpe netto di almeno 0.7 nel 2009-2013.
 
-
-
-
-
-
-
-
-
-
-
-
-
+**D-65 · Librerie vulnerabili aggiornate, ambiente di CONF1 separato (28/12/2026).** *Situazione:* GitHub segnala 160 vulnerabilità, tutte in `requirements-lock.txt`; quelle versioni erano però installate davvero anche nell'ambiente di lavoro. *Che cosa:* (1) creato `.venv-conf1` dal file congelato, che non cambia; (2) aggiornate nell'ambiente di lavoro 12 librerie di rete, immagini e strumenti; (3) versioni minime sicure in `requirements.txt`. numpy, pandas, scikit-learn e torch non cambiano. *Prove:* `.venv-conf1` riproduce le 6.486 previsioni di riferimento di CONF1 con scarto massimo 5e-15; le segnalazioni che riguardano l'ambiente di lavoro passano da 160 a 11. *Restano:* 10 di torch 2.5.1 e una di Pillow senza correzione, su una funzione che il codice non usa. Quella critica di torch richiede di caricare un checkpoint altrui: qui si caricano solo i propri. *Rimandato:* torch, perché una versione nuova può spostare i numeri in virgola mobile e l'indice CUDA 12.1 non la offre. *Scartato:* aggiornare il file congelato (serve identico alla lettura) e chiudere gli avvisi su GitHub senza chiederlo all'autore: finché il file resta lì, gli avvisi restano aperti. *Indietro:* `pip install -r requirements-lock.txt` in `.venv`.
