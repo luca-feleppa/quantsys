@@ -14,6 +14,7 @@
 **Strade aperte.**
 | Strada | Stato | Prossimo passo |
 |---|---|---|
+| PHASE1, fasi di range e trend | sviluppo quasi finito, pre-registrato il 29/12 | valute e intraday classico, poi validazione 2023 |
 | Strategie nuove | ricerche del 24 e 25/12 su cripto, eventi societari, titoli di stato, rendimenti da contratto, segnali fra monete e azioni USA con dati a pagamento: nessuna merita un gate oggi (D-47 → D-64) | nessuna percorribile oggi senza un dato, una sede o un costo nuovi |
 
 **Da fare, in ordine.**
@@ -31,7 +32,7 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** New strategies: the searches of 12-24 and 12-25 on crypto, corporate events, government bonds, contractual returns, signals across coins and US stocks with paid data: none deserves a gate today (D-47 → D-64); none can be pursued without a new fact, venue or cost.
+**Open roads.** PHASE1 (range and trend phases): pre-registered on 12-29; currencies and classic intraday, then the 2023 validation. New strategies: the searches of 12-24 and 12-25 on crypto, corporate events, government bonds, contractual returns, signals across coins and US stocks with paid data: none deserves a gate today (D-47 → D-64); none can be pursued without a new fact, venue or cost.
 
 **To do, in order.** (1) Look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (2) A new search when a fact, a venue or a cost changes. (3) On 01-13, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
@@ -42,6 +43,78 @@
 **Known defects, not corrected.** The production dataset and weights still carry 21 macro columns one day early (the corrected ones are in `data/sandbox_cm1/pit`); the bar of 2026-07-19 14:00 UTC in `data/raw_candles.parquet` is partial and enters no label.
 
 ---
+
+## 🎯 PRE-REGISTRAZIONE GATE — PHASE1: si riconoscono le fasi di range e di trend, e pagano? · 2026-12-29 · PRE-REGISTRATION · **APERTO: sviluppo in corso, 2023 e 2024-2026 mai letti**
+
+> Scritto prima di leggere qualunque dato dal 2023 in poi · Written before reading any data from 2023 onward. Giudice/judge: `scripts/research/phase1_judge.py`, test/tests: `tests/test_phase1.py`.
+
+🇮🇹 **Domanda.** (A) Una misura nota alla chiusura della barra distingue i momenti in cui il movimento continua (trend) da quelli in cui rientra (range, cioè accumulazione o distribuzione)? (B) Seguire il movimento nei primi e invertirlo nei secondi guadagna al netto dei costi, e più della stessa regola senza la fase?
+
+**Misura della fase.** D = continuazione media dopo «trend» meno quella dopo «range», in deviazioni standard; rialzi e ribassi si mediano a parte e pesano uguale, così una deriva non può sembrare una fase. Errore standard da ricampionamento di mesi interi (settimane intere nell'intraday). Due misure sulle barre orarie: il **modello** (alberi e regressione, ristimati ogni sei mesi con 30 giorni di distacco) e la **compressione** (ampiezza delle ultime 168 barre rispetto alla volatilità, senza modello). Intraday, barre di 5 minuti: una sola coppia primaria, movimento di 2 ore e tenuta di 60 minuti; le altre undici sono fuori gate.
+
+**Campioni.** Sviluppo fino al 2022, validazione 2023, test 2024-01-01 → 2026-10-21. I dati dal 2026-10-22 restano riservati.
+
+**Gruppi, sempre separati.** Orari: 21 cripto, 11 ETF di azioni e obbligazioni, 13 ETF di materie prime, 10 coppie di valute. Intraday: 4 cripto, ETF liquidi, valute, materie prime, indici.
+
+**Regola d'ingresso, meccanica, fissata il 29/12.** A quel momento erano noti gli esiti di sviluppo dei gruppi orari cripto, azioni, materie prime e dell'intraday cripto; **non** quelli di valute, ETF intraday, materie prime e indici intraday.
+1. Una misura entra se nello sviluppo D > 0 con t ≥ 1.645.
+2. Le strategie di un gruppo entrano se almeno una sua misura è entrata **e** almeno una regola con la fase, scelta sulla prima metà dello sviluppo, ha Sharpe netto > 0 sulla seconda metà.
+
+| Gruppo | Modello, t | Compressione, t | Regole con fase, seconda metà | Esito |
+|---|---|---|---|---|
+| Cripto, orario | 3.28 | 2.96 | trend 0.54, range −0.19 | entrano due misure e le strategie |
+| Azioni e obbligazioni, orario | −0.51 | 1.55 | −0.51, −0.49 | chiuso |
+| Materie prime, orario | 0.71 | 0.34 | 0.29, −0.96 | chiuso |
+| Cripto, intraday | 6.29 | — | −2.56, −2.64 | entra solo la misura |
+| Gli altri | non ancora visti | | | si applica la regola |
+
+La riga dell'intraday cripto è calcolata **prima** di separare rialzi e ribassi: si ricalcola con la definizione di sopra e la regola si riapplica al numero nuovo.
+
+**Strategie orarie, cinque per gruppo:** regole di trend con la fase, regole di range con la fase, le due insieme, rete libera, rete mista (un esperto di trend e uno di range pesati dalla fase). Ognuna ha una gemella senza fase; per la rete libera è il momentum semplice. Trenta regole per famiglia, scelte fra 3.000 estratte a caso, pesate uguale. Intraday: regole di trend e di range con la fase.
+
+**Validazione 2023, solo un filtro:** un anno non ha potenza. Una misura passa se D > 0; una strategia passa se Sharpe netto > 0 e supera la gemella. Chi non passa non legge il test.
+
+**Test, una sola lettura per gruppo. Due famiglie, ciascuna Holm al 5% a una coda** su ciò che ha passato la validazione in tutti i gruppi:
+- **Fase riconosciuta:** p corretto ≤ 0.05 (t con gradi di libertà = mesi o settimane meno uno) **e** D ≥ 0.04.
+- **Strategia profittevole:** p corretto ≤ 0.05 sul rendimento netto (errore di Newey-West, 10 giorni) **e** Sharpe sopra la gemella. «Il merito è della fase» si scrive solo se la differenza ha t ≥ 1.645.
+
+**Costi per lato.** Cripto 7 punti base più il funding vero; ETF 3 orario e 1-2.5 intraday; valute 1.5; oro, argento, petrolio e indici 1-1.5; più 1% annuo di finanziamento sull'orario non cripto. **Ipotesi, non misure:** si riporta sempre anche il costo di pareggio. Gli ETF USA qui sono serie di prezzo, non strumenti acquistabili da un cliente retail italiano: un esito positivo andrebbe rifatto su future micro o CFD.
+
+**Potenza, orario cripto.** D vero 0.095: 71%; 0.07: 46%; 0.05: 26%. Sharpe vero 1: circa 51% senza correzione, 26% con più strategie. **Un «non dimostrato» sulle strategie è probabile anche se l'effetto esiste.**
+
+**Limiti dichiarati.** L'universo cripto è quello sopravvissuto (D-22); STRAT1, STRAT2, DIR1 e DIR2 hanno già letto parte di quel periodo con altre regole; sulle cripto D era 0.17 nel 2020 e 2021 e 0.04 nel 2022. **Prior:** fase 25% sull'orario e 80% sull'intraday cripto; una strategia profittevole 5-10%.
+
+**Conseguenze.** Strategia PASS: revisione indipendente e poi prova in avanti su conto di prova, mai direttamente denaro reale. Solo la fase PASS: è un risultato statistico, non una strategia. Tutto FAIL: la strada si chiude. **Vietato:** cambiare finestre, soglie, costi o gruppi dopo aver letto il 2023; rileggere uno stadio; aggiungere un gruppo dopo la prima validazione. Se un gruppo ha dati incompleti si dichiara fuori **prima** della prima validazione.
+
+**EN** **Question.** (A) Does a measure known at the close of the bar separate the times when a move continues (trend) from those when it comes back (range, i.e. accumulation or distribution)? (B) Does following the move in the former and fading it in the latter earn money net of costs, and more than the same rule without the phase?
+
+**Measure of the phase.** D = mean continuation after "trend" minus after "range", in standard deviations; rises and falls are averaged apart with equal weight, so a drift cannot look like a phase. Standard error from resampling whole months (whole weeks intraday). Two measures on hourly bars: the **model** (trees and regression, refitted every six months with a 30-day gap) and the **compression** (width of the last 168 bars against volatility, no model). Intraday, five-minute bars: a single primary pair, a 2-hour move held for 60 minutes; the other eleven are off gate.
+
+**Samples.** Development to 2022, validation 2023, test 2024-01-01 → 2026-10-21. Data from 2026-10-22 stay reserved.
+
+**Groups, always apart.** Hourly: 21 coins, 11 equity and bond ETFs, 13 commodity ETFs, 10 currency pairs. Intraday: 4 coins, liquid ETFs, currencies, commodities, indices.
+
+**Entry rule, mechanical, set on 12-29.** At that time the development results of hourly crypto, equities, commodities and of intraday crypto were known; those of currencies, intraday ETFs, intraday commodities and indices were **not**.
+1. A measure enters if in development D > 0 with t ≥ 1.645.
+2. The strategies of a group enter if at least one of its measures entered **and** at least one rule with the phase, chosen on the first half of development, has a net Sharpe > 0 on the second half.
+
+Applied to the known groups (table above): hourly crypto enters with both measures and the strategies; hourly equities and hourly commodities are closed; intraday crypto enters with the measure only. The intraday crypto figures were computed **before** rises and falls were averaged apart: they are recomputed with the definition above and the rule is applied again to the new number. The rule will be applied to the others as it stands.
+
+**Hourly strategies, five per group:** trend rules with the phase, range rules with the phase, the two together, a free network, a mixture network (a trend expert and a range expert weighted by the phase). Each has a twin without the phase; for the free network it is plain momentum. Thirty rules per family, chosen among 3,000 drawn at random, equally weighted. Intraday: trend and range rules with the phase.
+
+**Validation 2023, a filter only:** one year has no power. A measure passes if D > 0; a strategy passes if its net Sharpe is > 0 and above its twin. What does not pass does not read the test.
+
+**Test, a single reading per group. Two families, each Holm at 5% one-sided** over what passed the validation in all groups:
+- **Phase recognised:** corrected p ≤ 0.05 (t with months or weeks minus one degrees of freedom) **and** D ≥ 0.04.
+- **Profitable strategy:** corrected p ≤ 0.05 on the net return (Newey-West error, 10 days) **and** a Sharpe above the twin. "The merit is of the phase" is written only if the difference has t ≥ 1.645.
+
+**Costs per side.** Crypto 7 basis points plus the actual funding; ETFs 3 hourly and 1-2.5 intraday; currencies 1.5; gold, silver, oil and indices 1-1.5; plus 1% a year of financing on the hourly non-crypto groups. **Assumed, not measured:** the break-even cost is always reported too. US ETFs are price series here, not instruments an Italian retail client can buy: a positive outcome would have to be repeated on micro futures or CFDs.
+
+**Power, hourly crypto.** True D 0.095: 71%; 0.07: 46%; 0.05: 26%. True Sharpe 1: about 51% without correction, 26% with several strategies. **"Not shown" on the strategies is likely even if the effect exists.**
+
+**Declared limits.** The crypto universe is the surviving one (D-22); STRAT1, STRAT2, DIR1 and DIR2 already read part of that period with other rules; on crypto D was 0.17 in 2020 and 2021 and 0.04 in 2022. **Prior:** phase 25% hourly and 80% intraday crypto; a profitable strategy 5-10%.
+
+**Consequences.** Strategy PASS: independent review and then a forward trial on a test account, never real money directly. Phase only PASS: a statistical result, not a strategy. All FAIL: the road is closed. **Forbidden:** changing windows, thresholds, costs or groups after reading 2023; reading a stage twice; adding a group after the first validation. A group with incomplete data is declared out **before** the first validation.
 
 ## 🎯 PRE-REGISTRAZIONE GATE — CAL20: l'HAR-C corretto per l'ora della settimana batte l'HAR-C nel 2020-2021? · 2026-12-25 · PRE-REGISTRATION · **CHIUSO 2026-12-25: H1 non dimostrata (0.951, p 0.062), H2 non provata**
 
