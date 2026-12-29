@@ -1170,6 +1170,57 @@ experiments:
     teoria: "12.3-bis"
     data_state: report-su-disco
 
+  - id: phase1-phase
+    name: {it: "PHASE1 — si riconoscono le fasi di range e di trend?",
+           en: "PHASE1 — can range and trend phases be recognised?"}
+    line: direzionale
+    scope: segnale
+    status: chiuso
+    dates: {prereg: 2026-12-29, closed: 2026-12-29}
+    question: {it: "Una misura nota alla chiusura della barra distingue i momenti in cui il movimento continua da quelli in cui rientra? Sei ipotesi su cripto, valute, materie prime e indici, 2024-2026.",
+               en: "Does a measure known at the close of the bar tell the moments when a move goes on from those when it falls back? Six hypotheses on crypto, currencies, commodities and indices, 2024-2026."}
+    prior: {it: "Non scritto come numero; per i gruppi a 5 minuti un PASS era dichiarato improbabile.", en: "Not written as a number; for the 5-minute groups a PASS was declared unlikely."}
+    lever: {it: "alberi e regressione ristimati ogni sei mesi, oppure compressione dell'ampiezza", en: "trees and regression refitted every six months, or compression of the range"}
+    threshold: {it: "D ≥ 0.04 deviazioni standard con p ≤ 0.05, Holm su 6, una lettura", en: "D ≥ 0.04 standard deviations with p ≤ 0.05, Holm over 6, one reading"}
+    split: test
+    verdict: PASS
+    numbers:
+      source: results/vols/phase1_verdict.json
+      keys:
+        - {label: {it: "D, cripto orario", en: "D, hourly crypto"}, path: crypto/model.D}
+        - {label: {it: "p corretto", en: "corrected p"}, path: crypto/model.p_holm}
+        - {label: {it: "D, cripto a 5 minuti", en: "D, crypto at 5 minutes"}, path: intraday_crypto/model.D}
+        - {label: {it: "D, valute a 5 minuti", en: "D, currencies at 5 minutes"}, path: intraday_forex/model.D}
+    consequence: {it: "Passa **una ipotesi su sei**, il modello sulle cripto orarie; a 5 minuti l'effetto esiste su cripto, valute e materie prime ma è sotto la soglia. Nel 2023 era quasi nullo. **Non è una strategia.**",
+                  en: "**One hypothesis out of six** passes, the model on hourly crypto; at 5 minutes the effect exists on crypto, currencies and commodities but is below the threshold. In 2023 it was almost nil. **It is not a strategy.**"}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
+  - id: phase1-strategy
+    name: {it: "PHASE1 — seguire o invertire il movimento secondo la fase guadagna?",
+           en: "PHASE1 — does following or fading the move by phase earn?"}
+    line: direzionale
+    scope: realizzazione
+    status: chiuso
+    dates: {prereg: 2026-12-29, closed: 2026-12-29}
+    question: {it: "Le strategie su cripto orario guadagnano al netto dei costi, e più della loro gemella senza fase? Cinque candidate, una arrivata al test.",
+               en: "Do the strategies on hourly crypto earn net of costs, and more than their twin without the phase? Five candidates, one reached the test."}
+    prior: {it: "Non scritto come numero; per i gruppi a 5 minuti un PASS era dichiarato improbabile.", en: "Not written as a number; for the 5-minute groups a PASS was declared unlikely."}
+    lever: {it: "regole con la fase e reti addestrate sul rendimento netto", en: "rules with the phase and networks trained on the net return"}
+    threshold: {it: "rendimento netto > 0 con p ≤ 0.05 **e** alfa con t ≥ 1.645, una lettura", en: "net return > 0 with p ≤ 0.05 **and** alpha with t ≥ 1.645, one reading"}
+    split: test
+    verdict: FAIL
+    numbers:
+      source: results/vols/phase1_verdict.json
+      keys:
+        - {label: {it: "Sharpe netto, rete libera", en: "net Sharpe, free network"}, path: crypto/mlp.sharpe}
+        - {label: {it: "p", en: "p"}, path: crypto/mlp.p_holm}
+        - {label: {it: "t dell'alfa", en: "t of alpha"}, path: crypto/mlp.t_alpha}
+    consequence: {it: "Non dimostrato, per poco. Le quattro strategie che usano la fase si erano fermate nel 2023. **Non si ritocca sugli stessi anni.**",
+                  en: "Not shown, narrowly. The four strategies that use the phase had stopped in 2023. **Not adjusted on the same years.**"}
+    teoria: "12.3-bis"
+    data_state: report-su-disco
+
   # ─────────────────────── forced flows ───────────────────────
   - id: mend1
     name: {it: "MEND1 — i titoli di stato a 10 anni rendono di più a fine mese?",

@@ -7,25 +7,19 @@
 
 ## ⏯️ Dove siamo — 2026-12-29 · Where we are — 2026-12-29
 
-🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1), ma quasi tutto è calendario settimanale: contro un HAR-C corretto per l'ora della settimana il vantaggio non è dimostrato (0.984, p 0.37; D-56). Quella correzione nel 2020-2021 non è dimostrata (CAL20: 0.951, p 0.062): da ora un PASS deve reggere contro entrambe le baseline (D-61). **Su cripto nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. Fuori dalle cripto MEND1 era un segnale positivo, ma la replica MEND2 non lo ritrova; non sono dimostrate nemmeno la deriva del dollaro dopo la Fed (FED1) e le offerte pubbliche di acquisto comprate al prezzo d'offerta (OPA1); il picco del terzo venerdì sull'S&P 500 (TF1) c'era fino al 2021 e non c'è più. Strade chiuse. **Metro di paragone:** un BOT a 12 mesi rende 2.6% netto (D-57). L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22).
+🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1), ma quasi tutto è calendario settimanale: contro un HAR-C corretto per l'ora della settimana il vantaggio non è dimostrato (0.984, p 0.37; D-56). Quella correzione nel 2020-2021 non è dimostrata (CAL20: 0.951, p 0.062): da ora un PASS deve reggere contro entrambe le baseline (D-61). **Su cripto nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. Fuori dalle cripto chiusi titoli di stato a fine mese (MEND1, non replicato da MEND2), dollaro dopo la Fed (FED1), OPA (OPA1) e terzo venerdì (TF1). **PHASE1 (chiuso il 29/12):** le fasi di trend e range si riconoscono sulle cripto orarie (D 0.112, p 0.002), ma nessuna strategia guadagna in modo dimostrato: la rete libera ha Sharpe netto 0.97 con p 0.053. **Metro di paragone:** un BOT a 12 mesi rende 2.6% netto (D-57). L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22).
 
 **Obiettivo.** Una strategia che guadagni al netto dei costi, su strumenti che un cliente retail può davvero negoziare. Prevedere meglio è un mezzo.
 
 **Strade aperte.**
 | Strada | Stato | Prossimo passo |
 |---|---|---|
-| PHASE1, fasi di range e trend | 2023 letto: la fase quasi sparisce sulle cripto orarie (D 0.006, t 0.1) e resta a 5 minuti sulle cripto (D 0.040, t 3.9); passa il filtro una sola strategia, la rete libera | test 2024-2026: comandi al punto 0 qui sotto |
-| Strategie nuove | ricerche del 24, 25 e 29/12 su cripto, eventi societari, titoli di stato, rendimenti da contratto, segnali fra monete, azioni USA, sedi e costi nuovi, dati nostri mai usati, letteratura recente, ribilanciamento 60/40: nessuna merita un gate oggi (D-47 → D-71) | nessuna percorribile oggi senza un dato, una sede o un costo nuovi |
+| Approcci nuovi, chiesti dall'autore il 29/12 | in corso, su dati fino al 2022 | punti 0 e 1 qui sotto |
+| Strategie nuove | ricerche del 24, 25 e 29/12: nessuna merita un gate oggi (D-47 → D-71) | nessuna percorribile oggi senza un dato, una sede o un costo nuovi |
 
 **Da fare, in ordine.**
-0. **PHASE1: 2023 letto il 29/12 e famiglia congelata** (`results/vols/phase1_family.json`): sei ipotesi sulla fase (cripto orario con modello e compressione; cripto, valute, materie prime e indici a 5 minuti) e una strategia, la rete libera su cripto orario, che la fase non la usa. Le strategie con la fase non hanno passato il 2023. **Prossimo passo:** prova a vuoto dei test su prezzi inventati, poi una lettura per gruppo di 2024-2026 (`phase1_judge.py test crypto`; `phase1_intraday.py test` per crypto, commodity, index, forex) e `phase1_verdict.py verdict`. Un `.lock` senza il suo `.json` in `results/vols` è una lettura consumata. Il codice non si tocca. Per le valute servono circa 10 GB liberi. Alle 14:02 del 29/12 le prove a vuoto di cripto orario, cripto e materie prime a 5 minuti sono riuscite; mancano indici e valute. Nessun test vero avviato.
-   **In parallelo, chiesto dall'autore:** esplorazione di approcci nuovi (filtro addestrato delle operazioni, rete che impara la politica di portafoglio, meta-modello sulle uscite di altri modelli, altre rappresentazioni dei dati), **solo su dati fino al 2022**. È esplorativa: nessun suo numero vale come prova; il migliore, se c'è, avrà una pre-registrazione su dati mai letti.
-1. **VPB, livelli del profilo volume fra blocchi consecutivi** (idea dell'autore, 29/12; esplorativo, dati fino al 2022). Schema fissato prima dei rendimenti:
-   - *Blocchi:* 5 e 15 candele da 1 minuto, 12 e 48 da 5 minuti; profilo di ogni blocco dalle candele da 1 minuto; POC, VAH e VAL (70% del volume) in unità di volatilità. BTC, ETH, SOL, XRP; decisione a fine blocco, esecuzione un minuto dopo, 7 punti base per lato.
-   - *Regole fisse:* migrazione dei tre livelli, area di valore staccata, falsa rottura, ritorno al POC, divergenza prezzo-POC, compressione, migrazione ripetuta; tenuta 1, 3 o 12 blocchi (84 letture, tutte contate).
-   - *Reti:* lineare, alberi e GRU sulle differenze dei livelli, più un filtro delle operazioni delle regole. **Confronto decisivo:** gli stessi modelli con i soli prezzi del blocco.
-   - *Arresto:* si chiude ciò che al lordo non paga il costo; una regola e una rete leggono il 2022 una volta; chi regge si pre-registra su dati mai letti (ETF a 1 minuto dal 2023).
-   - *Stato:* regole, modello lineare, alberi e filtro provati sul 2020-2021; mancano GRU e lettura del 2022.
+0. **Approcci nuovi:** filtro addestrato delle operazioni, rete che impara la politica di portafoglio, meta-modello sulle uscite di altri modelli, altre rappresentazioni dei dati. Sviluppo sul 2020-2021, una sola lettura del 2022 per approccio. Nessun numero vale come prova; il migliore, se c'è, avrà una pre-registrazione su dati mai letti.
+1. **VPB, livelli del profilo volume fra blocchi consecutivi:** idea dell'autore; schema e stato nella sezione subito sotto.
 2. Cercare fonti di premio nuove. DENS1 è sospeso: nessuna strategia userebbe quell'intervallo (D-58).
 3. Una nuova ricerca quando cambia un dato, una sede o un costo.
 4. A febbraio, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
@@ -36,13 +30,13 @@
 
 **Difetti noti, non corretti.** Dataset e pesi di produzione hanno ancora 21 colonne macro in anticipo di un giorno (i corretti sono in `data/sandbox_cm1/pit`); la barra del 19/07/2026 14:00 UTC in `data/raw_candles.parquet` è parziale e non entra in nessuna etichetta.
 
-**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1), but nearly all of it is weekly calendar: against a HAR-C corrected by hour of the week the advantage is not shown (0.984, p 0.37; D-56). That correction is not shown in 2020-2021 (CAL20: 0.951, p 0.062): from now on a PASS must hold against both baselines (D-61). **On crypto no strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. Outside crypto MEND1 was a positive sign, but the replication MEND2 does not find it; neither the drift of the dollar after the Fed (FED1) nor tender offers bought at the offer price (OPA1) are shown; the third-Friday spike on the S&P 500 (TF1) was there until 2021 and is gone. Roads closed. **Yardstick:** a 12-month Italian Treasury bill returns 2.6% net (D-57). The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22).
+**EN** **In short.** The 30-hour variance forecast on BTC works: −21.0% QLIKE against the daily HAR-C on test (CM1), but nearly all of it is weekly calendar: against a HAR-C corrected by hour of the week the advantage is not shown (0.984, p 0.37; D-56). That correction is not shown in 2020-2021 (CAL20: 0.951, p 0.062): from now on a PASS must hold against both baselines (D-61). **On crypto no strategy earns money net of costs:** 0 of 10 between STRAT1 and STRAT2, intraday direction and resting orders on options closed. Outside crypto, closed: government bonds at month end (MEND1, not replicated by MEND2), the dollar after the Fed (FED1), tender offers (OPA1) and the third Friday (TF1). **PHASE1 (closed 12-29):** trend and range phases are recognised on hourly crypto (D 0.112, p 0.002), but no strategy is shown to earn: the free network has net Sharpe 0.97 with p 0.053. **Yardstick:** a 12-month Italian Treasury bill returns 2.6% net (D-57). The only improvement confirmed on two coins is the 30-hour implied volatility, but a HAR-C that sees it does as well (WF22).
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** PHASE1 (range and trend phases): 2023 read on 12-29; the phase nearly vanishes on hourly crypto (D 0.006, t 0.1) and stays at 5 minutes on crypto (D 0.040, t 3.9); one strategy passes the filter, the free network; next the 2024-2026 test. New strategies: the searches of 12-24, 12-25 and 12-29 on crypto, corporate events, government bonds, contractual returns, signals across coins, US stocks, new venues and costs, our own unused data recent literature and 60/40 rebalancing: none deserves a gate today (D-47 → D-71); none can be pursued without a new fact, venue or cost.
+**Open roads.** New approaches asked by the author on 12-29, on data to 2022, under way (points 0 and 1 below). New strategies: the searches of 12-24, 12-25 and 12-29 found none that deserves a gate today (D-47 → D-71).
 
-**To do, in order.** (0) **PHASE1: 2023 read on 12-29 and family frozen** (`results/vols/phase1_family.json`): six hypotheses on the phase (hourly crypto with model and compression; crypto, currencies, commodities and indices at 5 minutes) and one strategy, the free network on hourly crypto, which does not use the phase. The strategies with the phase did not pass 2023. **Next step:** rehearsal of the tests on invented prices, then one reading per group of 2024-2026 and `phase1_verdict.py verdict`. A `.lock` without its `.json` is a spent reading. The code is not touched. At 14:02 on 12-29 the rehearsals of hourly crypto, crypto and commodities at 5 minutes had succeeded; indices and currencies are missing. No real test started. **In parallel, asked by the author:** new approaches (a trained filter of trades, a network that learns the portfolio policy, a meta-model over other models' outputs, other representations of the data), **only on data to 2022**; exploratory, the best one, if any, gets a pre-registration on data never read. (1) **VPB, volume-profile levels across consecutive blocks** (the author's idea, 12-29; exploratory, data to 2022). Scheme fixed before any return: blocks of 5 and 15 one-minute bars and of 12 and 48 five-minute bars; POC, VAH and VAL (70% of volume) of each block in volatility units; BTC, ETH, SOL, XRP; decision at the end of a block, execution one minute later, 7 basis points per side. Seven fixed rules on the differences between levels, held 1, 3 or 12 blocks (84 readings, all counted); then linear, tree and GRU models plus a filter of the rules' trades, always beside the same models that see the block's prices only. What does not pay its cost gross is closed; one rule and one network read 2022 once; what holds is pre-registered on data never read (one-minute ETFs from 2023). State: rules, linear, trees and filter tried on 2020-2021; GRU and the 2022 reading missing. (2) Look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (3) A new search when a fact, a venue or a cost changes. (4) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
+**To do, in order.** (0) **New approaches:** a trained filter of trades, a network that learns the portfolio policy, a meta-model over other models' outputs, other representations of the data. Development on 2020-2021, one reading of 2022 per approach; no number is evidence, the best one, if any, gets a pre-registration on data never read. (1) **VPB, volume-profile levels across consecutive blocks:** the author's idea; scheme and state in the section right below. (2) Look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (3) A new search when a fact, a venue or a cost changes. (4) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** `04b` recorded the settlement of 12-29 at 08:01 UTC: no consequences from the restart. **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; on the **12th** collectors stopped and check; keys and data deleted by **02-10**. Contract cancelled: it ends on **2027-02-13** and that day the provider deletes everything (D-70). Table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **January 2027:** repeat `conf1_guard.py rehearse` to see whether Binance's public data can still be downloaded from Italy. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`, then at once CONF1CAL with `scripts/vol/conf1_cal_judge.py read` (does the advantage go beyond the calendar?).
 
@@ -52,7 +46,20 @@
 
 ---
 
-## 🎯 PRE-REGISTRAZIONE GATE — PHASE1: si riconoscono le fasi di range e di trend, e pagano? · 2026-12-29 · PRE-REGISTRATION · **APERTO: 2023 letto il 29/12, famiglia congelata, 2024-2026 mai letti**
+## VPB — livelli del profilo volume fra blocchi: schema · volume-profile levels across blocks: scheme · 2026-12-29 · esplorativo/exploratory
+
+🇮🇹 **VPB, livelli del profilo volume fra blocchi consecutivi** (idea dell'autore, 29/12; esplorativo, dati fino al 2022). Schema fissato prima dei rendimenti:
+   - *Blocchi:* 5 e 15 candele da 1 minuto, 12 e 48 da 5 minuti; profilo di ogni blocco dalle candele da 1 minuto; POC, VAH e VAL (70% del volume) in unità di volatilità. BTC, ETH, SOL, XRP; decisione a fine blocco, esecuzione un minuto dopo, 7 punti base per lato.
+   - *Regole fisse:* migrazione dei tre livelli, area di valore staccata, falsa rottura, ritorno al POC, divergenza prezzo-POC, compressione, migrazione ripetuta; tenuta 1, 3 o 12 blocchi (84 letture, tutte contate).
+   - *Reti:* lineare, alberi e GRU sulle differenze dei livelli, più un filtro delle operazioni delle regole. **Confronto decisivo:** gli stessi modelli con i soli prezzi del blocco.
+   - *Arresto:* si chiude ciò che al lordo non paga il costo; una regola e una rete leggono il 2022 una volta; chi regge si pre-registra su dati mai letti (ETF a 1 minuto dal 2023).
+   - *Stato:* regole, modello lineare, alberi e filtro provati sul 2020-2021; mancano GRU e lettura del 2022.
+
+**EN** **VPB, volume-profile levels across consecutive blocks** (the author's idea, 12-29; exploratory, data to 2022). Scheme fixed before any return: blocks of 5 and 15 one-minute bars and of 12 and 48 five-minute bars; POC, VAH and VAL (70% of volume) of each block in volatility units; BTC, ETH, SOL, XRP; decision at the end of a block, execution one minute later, 7 basis points per side. Seven fixed rules on the differences between levels, held 1, 3 or 12 blocks (84 readings, all counted); then linear, tree and GRU models plus a filter of the rules' trades, always beside the same models that see the block's prices only. What does not pay its cost gross is closed; one rule and one network read 2022 once; what holds is pre-registered on data never read (one-minute ETFs from 2023). State: rules, linear, trees and filter tried on 2020-2021; GRU and the 2022 reading missing.
+
+---
+
+## 🎯 PRE-REGISTRAZIONE GATE — PHASE1: si riconoscono le fasi di range e di trend, e pagano? · 2026-12-29 · PRE-REGISTRATION · **CHIUSO il 29/12: la fase si riconosce sulle cripto orarie (1 PASS su 6), nessuna strategia guadagna (FAIL)**
 
 > Scritto prima di leggere qualunque dato dal 2023 in poi · Written before reading any data from 2023 onward. Giudice/judge: `scripts/research/phase1_judge.py`, test/tests: `tests/test_phase1.py`.
 
@@ -88,6 +95,20 @@
 **Strategie orarie, cinque per gruppo:** regole di trend con la fase, regole di range con la fase, le due insieme, rete libera, rete mista (un esperto di trend e uno di range pesati dalla fase). Ognuna ha una gemella senza fase; per la rete libera, che la fase non la riceve, è il momentum semplice, e un suo successo non prova nulla sulle fasi. Trenta regole distinte per famiglia, scelte fra 1.500 estratte a caso per direzione, pesate uguale. **Alfa:** ciò che la strategia rende oltre qualunque combinazione fissa della gemella e del restare sempre lunghi, entrambi **senza costi** (altrimenti si guadagna alfa «vendendo» una gemella che perde solo per le commissioni); senza questo controllo un mercato in salita farebbe sembrare utile la fase. Intraday: regole di trend e di range con la fase.
 
 **Esito del 2023 (letto il 29/12, una volta per gruppo).** Cripto orario: modello D 0.006 (t 0.14), compressione 0.009 (t 0.22), rete libera Sharpe netto 1.39 con alfa t 0.33, sempre lungo 1.24. Non passano: trend con la fase (0.38, alfa t −2.88; senza fase 1.63), range con la fase (−0.28), le due insieme (0.25), rete mista (0.63, alfa t −0.07). A 5 minuti, D del modello: cripto 0.040 (t 3.85), indici 0.036 (t 1.80), valute 0.014 (t 1.35), materie prime 0.005 (t 0.39).
+
+**VERDETTO (2024-01-01 → 2026-10-21, letto il 29/12, una volta per gruppo; `results/vols/phase1_verdict.json`).**
+
+| Ipotesi | Risultato 2024-2026 | p corretto | Esito |
+|---|---|---|---|
+| Fase, cripto orario, modello | D 0.112, t 3.77 | 0.002 | **PASS** |
+| Fase, cripto orario, compressione | D 0.026, t 1.08 | 0.29 | FAIL |
+| Fase, cripto a 5 minuti | D 0.035, t 4.76 | < 0.001 | FAIL: sotto la soglia di 0.04 |
+| Fase, materie prime a 5 minuti | D 0.024, t 2.59 | 0.021 | FAIL: sotto la soglia |
+| Fase, valute a 5 minuti | D 0.014, t 2.50 | 0.021 | FAIL: sotto la soglia |
+| Fase, indici a 5 minuti | D −0.002, t −0.22 | 0.59 | FAIL |
+| Strategia: rete libera su cripto orario | Sharpe netto 0.97, t 1.66; alfa t 1.30 | 0.053 | FAIL |
+
+Controlli dopo la lettura, descrittivi: D è positivo su 21 monete su 21 e in tutti e tre gli anni (0.138, 0.133, 0.091), e senza i cinque mesi più favorevoli resta 0.069. Ma nel 2023 valeva 0.006, e dopo un trend il prezzo prosegue in media di 26 punti base lordi in 24 ore contro 14 di costo per entrare e uscire. Le strategie con la fase non hanno passato il 2023. **Conclusione: riconoscere la fase è dimostrato solo sulle cripto orarie, guadagnarci no.**
 
 **Validazione 2023, solo un filtro:** un anno non ha potenza. Una misura passa se D > 0; una strategia passa se Sharpe netto > 0 e alfa > 0. Chi non passa non legge il test.
 
@@ -125,6 +146,20 @@ Applied to the known groups (table above): hourly crypto enters with both measur
 **Hourly strategies, five per group:** trend rules with the phase, range rules with the phase, the two together, a free network, a mixture network (a trend expert and a range expert weighted by the phase). Each has a twin without the phase; for the free network, which does not receive the phase, it is plain momentum, and its success proves nothing about phases. Thirty distinct rules per family, chosen among 1,500 drawn at random per direction, equally weighted. **Alpha:** what the strategy earns beyond any fixed mix of its twin and of being always long, both **free of costs** (otherwise alpha comes from "selling" a twin that loses only its fees); without this control a rising market would make the phase look useful. Intraday: trend and range rules with the phase.
 
 **Outcome of 2023 (read on 12-29, once per group).** Hourly crypto: model D 0.006 (t 0.14), compression 0.009 (t 0.22), free network net Sharpe 1.39 with alpha t 0.33, always long 1.24. Not passed: trend with the phase (0.38, alpha t −2.88; without phase 1.63), range with the phase (−0.28), the two together (0.25), mixture network (0.63, alpha t −0.07). At 5 minutes, D of the model: crypto 0.040 (t 3.85), indices 0.036 (t 1.80), currencies 0.014 (t 1.35), commodities 0.005 (t 0.39).
+
+**VERDICT (2024-01-01 → 2026-10-21, read on 12-29, once per group; `results/vols/phase1_verdict.json`).**
+
+| Hypothesis | Result 2024-2026 | corrected p | Outcome |
+|---|---|---|---|
+| Phase, hourly crypto, model | D 0.112, t 3.77 | 0.002 | **PASS** |
+| Phase, hourly crypto, compression | D 0.026, t 1.08 | 0.29 | FAIL |
+| Phase, crypto at 5 minutes | D 0.035, t 4.76 | < 0.001 | FAIL: below the 0.04 threshold |
+| Phase, commodities at 5 minutes | D 0.024, t 2.59 | 0.021 | FAIL: below the threshold |
+| Phase, currencies at 5 minutes | D 0.014, t 2.50 | 0.021 | FAIL: below the threshold |
+| Phase, indices at 5 minutes | D −0.002, t −0.22 | 0.59 | FAIL |
+| Strategy: free network on hourly crypto | net Sharpe 0.97, t 1.66; alpha t 1.30 | 0.053 | FAIL |
+
+Checks after the reading, descriptive: D is positive on 21 coins out of 21 and in all three years (0.138, 0.133, 0.091), and without the five most helpful months it is still 0.069. But in 2023 it was 0.006, and after a trend the price goes on by 26 basis points gross on average in 24 hours against 14 of cost to enter and exit. The strategies with the phase did not pass 2023. **Conclusion: recognising the phase is shown only on hourly crypto, earning from it is not.**
 
 **Validation 2023, a filter only:** one year has no power. A measure passes if D > 0; a strategy passes if its net Sharpe is > 0 and its alpha is > 0. What does not pass does not read the test.
 

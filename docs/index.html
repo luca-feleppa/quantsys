@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QLIKE forecast loss on the test split: neural network 0.243, HAR-C 0.307, naive 0.793.">
 <meta property="article:published_time" content="2026-09-17T00:00:00Z">
-<meta property="article:modified_time" content="2026-12-25T18:25:19Z">
+<meta property="article:modified_time" content="2026-12-29T16:25:33Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="QUANTSYS — volatility forecasting on BTC/USDT">
 <meta name="twitter:description" content="A neural network beats a daily-refitted HAR-C by 21.0% in out-of-sample QLIKE on the variance of the next 30 hours (n = 6,486): nearly all of it weekly calendar. Pre-registered gates, and the full record of the negative results.">
@@ -87,7 +87,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:.25rem;padding:.
   <h1>QUANTSYS</h1>
   <p class="sub">A forecasting engine on BTC/USDT — and the full record,
   positive and negative, of what was tried.</p>
-  <p class="stamp">build 2026-12-25 18:25 UTC · commit 1f88161
+  <p class="stamp">build 2026-12-29 16:25 UTC · commit 5a4464f
   · branch main · <a href="index.it.html">Italiano</a> · <a href="architetture.html">architecture diagrams</a> · <a href="https://github.com/luca-feleppa/quantsys">source code</a></p>
 </header>
 
@@ -136,7 +136,9 @@ running</i>, say far more than an isolated PASS — because the threshold existe
 number, and the negative results are written up with the same care as the positive ones. One of the
 three (the network-tree average) does not survive a significance test calibrated afterwards, and is marked so.
 A fourth PASS is about another market: euro area government bonds earned more in the last three days of the
-month over 2010-2026, net of an assumed cost, but not since 2021, and Japan and Sweden do not show it. It is not a strategy in use.</p>
+month over 2010-2026, net of an assumed cost, but not since 2021, and Japan and Sweden do not show it. It is not a strategy in use.
+A fifth PASS says that trend and range phases can be recognised on hourly crypto (2024-2026), one hypothesis out of six;
+the strategies built to earn from it did not pass.</p>
 
 <h2>The input data</h2>
 <p>The starting point is a single series: hourly BTC/USDT candles from 2019 to today, plus
@@ -238,28 +240,28 @@ care as the positive one. A documented failure is what stops you from trying the
 again in six months having forgotten why it was abandoned.</li>
 </ol>
 
-<p>Across 49 registered experiments — 47 closed and 2
+<p>Across 51 registered experiments — 49 closed and 2
 still open, spread over 5 research lines — the outcomes distribute like this:</p>
 
 <div class="grid">
   <div class="card">
     <h3>threshold passed</h3>
-    <div class="big ok">12</div>
-    <p>of 47 closed experiments · outcome «PASS»</p>
+    <div class="big ok">13</div>
+    <p>of 49 closed experiments · outcome «PASS»</p>
   </div>
   <div class="card">
     <h3>threshold missed</h3>
-    <div class="big no">31</div>
-    <p>of 47 closed experiments · outcome «FAIL»</p>
+    <div class="big no">32</div>
+    <p>of 49 closed experiments · outcome «FAIL»</p>
   </div>
   <div class="card">
     <h3>measurement inconclusive</h3>
     <div class="big mid">4</div>
-    <p>of 47 closed experiments · outcome «NO CONCLUSION»</p>
+    <p>of 49 closed experiments · outcome «NO CONCLUSION»</p>
   </div>
 </div>
 
-<p><b>These numbers are not a score.</b> 4 PASSes answer the question «is there a signal»: the other 7 concern the yardstick itself. Passing a method or reproducibility gate does not add a result: it changes or certifies the comparison instrument. Where the instrument changed it got <i>stricter</i> — the reference econometric baseline was replaced by a stronger one, and the claimed edge shrank accordingly. Passes on a change to the model, counted apart: 1.</p>
+<p><b>These numbers are not a score.</b> 5 PASSes answer the question «is there a signal»: the other 7 concern the yardstick itself. Passing a method or reproducibility gate does not add a result: it changes or certifies the comparison instrument. Where the instrument changed it got <i>stricter</i> — the reference econometric baseline was replaced by a stronger one, and the claimed edge shrank accordingly. Passes on a change to the model, counted apart: 1.</p>
 
 <div class="warn">
 <b>The discipline is enforced by this page, not merely declared.</b> The generator that
@@ -561,6 +563,20 @@ prior was falsified <i>in its direction</i>, that is said explicitly.</p>
   · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3-bis</p>
   <dl><dt>Question</dt><dd>Carry, momentum, trend, low volatility and their average, on the 40 most traded USDT perpetuals at each date, delisted ones included. One family, one reading.</dd><dt>Declared prior</dt><dd>About 35% that one of five passes; carry and momentum favoured.</dd><dt>Lever</dt><dd>five fixed rules, untuned</dd><dt>Threshold</dt><dd>one-sided Holm over 5 from 2021 <b>and</b>, from 2025, alpha &gt; 0 with t ≥ 1</dd><dt>Consequence</dt><dd>None passes: the best has p 0.031 against the required 0.010. The test could only detect large effects, so alpha is not shown to be zero. Family closed, no parameter variants.</dd></dl>
   <div class="nums"><span>alpha t, average of the rules <b>1.8733</b></span><span>one-sided p, average of the rules <b>0.0305</b></span><span>alpha t from 2025, average of the rules <b>0.571</b></span><span>alpha t, momentum <b>0.4815</b></span><div class="prov">read from the judges' report at this build</div></div>
+</div>
+<div class="exp ok">
+  <h3>PHASE1 — can range and trend phases be recognised?</h3>
+  <p class="meta">Directional line (negative control) · is there a signal? · pre-reg 2026-12-29 → closed 2026-12-29 · split test
+  · <span class="verdict ok">PASS</span> · detail in THEORY.md §12.3-bis</p>
+  <dl><dt>Question</dt><dd>Does a measure known at the close of the bar tell the moments when a move goes on from those when it falls back? Six hypotheses on crypto, currencies, commodities and indices, 2024-2026.</dd><dt>Declared prior</dt><dd>Not written as a number; for the 5-minute groups a PASS was declared unlikely.</dd><dt>Lever</dt><dd>trees and regression refitted every six months, or compression of the range</dd><dt>Threshold</dt><dd>D ≥ 0.04 standard deviations with p ≤ 0.05, Holm over 6, one reading</dd><dt>Consequence</dt><dd><b>One hypothesis out of six</b> passes, the model on hourly crypto; at 5 minutes the effect exists on crypto, currencies and commodities but is below the threshold. In 2023 it was almost nil. <b>It is not a strategy.</b></dd></dl>
+  <div class="nums"><span>D, hourly crypto <b>0.1116</b></span><span>corrected p <b>0.0016</b></span><span>D, crypto at 5 minutes <b>0.0351</b></span><span>D, currencies at 5 minutes <b>0.0144</b></span><div class="prov">read from the judges' report at this build</div></div>
+</div>
+<div class="exp no">
+  <h3>PHASE1 — does following or fading the move by phase earn?</h3>
+  <p class="meta">Directional line (negative control) · does the rule monetize the signal? · pre-reg 2026-12-29 → closed 2026-12-29 · split test
+  · <span class="verdict no">FAIL</span> · detail in THEORY.md §12.3-bis</p>
+  <dl><dt>Question</dt><dd>Do the strategies on hourly crypto earn net of costs, and more than their twin without the phase? Five candidates, one reached the test.</dd><dt>Declared prior</dt><dd>Not written as a number; for the 5-minute groups a PASS was declared unlikely.</dd><dt>Lever</dt><dd>rules with the phase and networks trained on the net return</dd><dt>Threshold</dt><dd>net return &gt; 0 with p ≤ 0.05 <b>and</b> alpha with t ≥ 1.645, one reading</dd><dt>Consequence</dt><dd>Not shown, narrowly. The four strategies that use the phase had stopped in 2023. <b>Not adjusted on the same years.</b></dd></dl>
+  <div class="nums"><span>net Sharpe, free network <b>0.9671</b></span><span>p <b>0.0527</b></span><span>t of alpha <b>1.3021</b></span><div class="prov">read from the judges' report at this build</div></div>
 </div>
 <div class="exp ok">
   <h3>MEND1 — do 10-year government bonds earn more at month end?</h3>

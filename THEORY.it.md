@@ -589,6 +589,20 @@ Letture secondarie, solo val: **le bande VWAP non aggiungono direzione** (ridge 
 
 **TF1 — il picco all'apertura del terzo venerdì esiste ancora? Smentito (pre-registrato e chiuso il 2026-12-25).** Un articolo del 2024 trova che nel 2003-2021 l'S&P 500 sale nella notte prima della scadenza delle opzioni e ridiscende nella giornata. Sui prezzi giornalieri dell'ETF VTI il controllo lo ritrova (+29 punti base lordi, p 0.0005 contro gli altri venerdì); sui 55 eventi dal 2022 la stessa regola rende **+0.7 punti base netti, p 0.48**, limite superiore 23.2 contro i 24 pubblicati. Rapporti `results/vols/tf1_controls.json` e `tf1_read.json`.
 
+**PHASE1 — le fasi di range e di trend si riconoscono, e pagano? La fase sì, solo sulle cripto orarie; il guadagno non è dimostrato (pre-registrato e chiuso il 2026-12-29).** D = continuazione media dopo «trend» meno quella dopo «range», in deviazioni standard. Nove gruppi di strumenti nello sviluppo fino al 2022, cinque ammessi, 2023 come filtro, una lettura di 2024-2026; due famiglie, Holm al 5% in ciascuna.
+
+| Ipotesi | Risultato 2024-2026 | p corretto | Esito |
+|---|---|---|---|
+| Fase, cripto orario, modello | D 0.112, t 3.77 | 0.002 | **PASS** |
+| Fase, cripto orario, compressione | D 0.026, t 1.08 | 0.29 | FAIL |
+| Fase, cripto a 5 minuti | D 0.035, t 4.76 | < 0.001 | FAIL: sotto la soglia di 0.04 |
+| Fase, materie prime a 5 minuti | D 0.024, t 2.59 | 0.021 | FAIL: sotto la soglia |
+| Fase, valute a 5 minuti | D 0.014, t 2.50 | 0.021 | FAIL: sotto la soglia |
+| Fase, indici a 5 minuti | D −0.002, t −0.22 | 0.59 | FAIL |
+| Strategia: rete libera su cripto orario | Sharpe netto 0.97, t 1.66; alfa t 1.30 | 0.053 | FAIL |
+
+Controlli dopo la lettura, descrittivi: D è positivo su 21 monete su 21 e in tutti e tre gli anni (0.138, 0.133, 0.091), e senza i cinque mesi più favorevoli resta 0.069. Ma nel 2023 valeva 0.006, e dopo un trend il prezzo prosegue in media di 26 punti base lordi in 24 ore contro 14 di costo per entrare e uscire. Le strategie con la fase non hanno passato il 2023. Rapporto `results/vols/phase1_verdict.json`.
+
 ### 12.4 Lever di training falsificati sulla linea vol
 
 Tutti giudicati **contro una baseline riaddestrata** sullo stesso dataset e scaler, soglia di PASS −3% in QLIKE:

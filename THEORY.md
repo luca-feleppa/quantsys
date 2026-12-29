@@ -589,6 +589,20 @@ Secondary readings, val only: **VWAP bands add no direction** (ridge on that gro
 
 **TF1 — does the spike at the opening of the third Friday still exist? Refuted (pre-registered and closed 2026-12-25).** A 2024 paper finds that in 2003-2021 the S&P 500 rises in the night before options expire and falls back during the day. On daily prices of the VTI ETF the control finds it (+29 basis points gross, p 0.0005 against the other Fridays); on the 55 events since 2022 the same rule returns **+0.7 basis points net, p 0.48**, upper bound 23.2 against the published 24. Reports `results/vols/tf1_controls.json` and `tf1_read.json`.
 
+**PHASE1 — can range and trend phases be recognised, and do they pay? The phase yes, only on hourly crypto; the profit is not shown (pre-registered and closed 2026-12-29).** D = mean continuation after "trend" minus after "range", in standard deviations. Nine groups of instruments in the development to 2022, five admitted, 2023 as a filter, one reading of 2024-2026; two families, Holm at 5% in each.
+
+| Hypothesis | Result 2024-2026 | corrected p | Outcome |
+|---|---|---|---|
+| Phase, hourly crypto, model | D 0.112, t 3.77 | 0.002 | **PASS** |
+| Phase, hourly crypto, compression | D 0.026, t 1.08 | 0.29 | FAIL |
+| Phase, crypto at 5 minutes | D 0.035, t 4.76 | < 0.001 | FAIL: below the 0.04 threshold |
+| Phase, commodities at 5 minutes | D 0.024, t 2.59 | 0.021 | FAIL: below the threshold |
+| Phase, currencies at 5 minutes | D 0.014, t 2.50 | 0.021 | FAIL: below the threshold |
+| Phase, indices at 5 minutes | D −0.002, t −0.22 | 0.59 | FAIL |
+| Strategy: free network on hourly crypto | net Sharpe 0.97, t 1.66; alpha t 1.30 | 0.053 | FAIL |
+
+Checks after the reading, descriptive: D is positive on 21 coins out of 21 and in all three years (0.138, 0.133, 0.091), and without the five most helpful months it is still 0.069. But in 2023 it was 0.006, and after a trend the price goes on by 26 basis points gross on average in 24 hours against 14 of cost to enter and exit. The strategies with the phase did not pass 2023. Report `results/vols/phase1_verdict.json`.
+
 ### 12.4 Falsified training levers on the vol line
 
 All judged **against a retrained baseline** on the same dataset and scaler, PASS threshold −3% in QLIKE:

@@ -1,0 +1,68 @@
+{
+ "crypto/model": {
+  "family": "phase",
+  "D": 0.11158487307046526,
+  "t": 3.7721939935402435,
+  "df": 33,
+  "p": 0.00031958395426534813,
+  "p_holm": 0.0015979197713267407,
+  "PASS": true
+ },
+ "crypto/compression": {
+  "family": "phase",
+  "D": 0.026080497730832868,
+  "t": 1.0828353578574037,
+  "df": 33,
+  "p": 0.14336522879678484,
+  "p_holm": 0.2867304575935697,
+  "PASS": false
+ },
+ "intraday_crypto/model": {
+  "family": "phase",
+  "D": 0.0351,
+  "t": 4.7575,
+  "df": 146,
+  "p": 2.3315961918193355e-06,
+  "p_holm": 1.3989577150916012e-05,
+  "PASS": false
+ },
+ "intraday_forex/model": {
+  "family": "phase",
+  "D": 0.0144,
+  "t": 2.5012,
+  "df": 146,
+  "p": 0.006740723732535909,
+  "p_holm": 0.02113993615145353,
+  "PASS": false
+ },
+ "intraday_commodity/model": {
+  "family": "phase",
+  "D": 0.0241,
+  "t": 2.59,
+  "df": 146,
+  "p": 0.005284984037863382,
+  "p_holm": 0.02113993615145353,
+  "PASS": false
+ },
+ "intraday_index/model": {
+  "family": "phase",
+  "D": -0.0023,
+  "t": -0.2174,
+  "df": 146,
+  "p": 0.585899922980885,
+  "p_holm": 0.585899922980885,
+  "PASS": false
+ },
+ "crypto/mlp": {
+  "family": "strategy",
+  "sharpe": 0.9671440284180652,
+  "t": 1.6644629279357364,
+  "t_alpha": 1.3021078433257802,
+  "df": 33,
+  "phase": false,
+  "p": 0.052744197239693785,
+  "p_holm": 0.052744197239693785,
+  "PASS": false,
+  "merit_of_phase": false
+ }
+}
