@@ -82,3 +82,17 @@ def test_server_list_covers_every_data_file_and_names_the_services(server):
     shutil.move(tmp / "srv" / "data" / "orderbook", tmp / "gone")
     r = powershell(code + cut("pull_vps_data.ps1", "FunctionDefinitionAst", "function Get-ServerList") + "Get-ServerList", tmp)
     assert r.returncode != 0
+
+
+# The list of what no pull covers is the last look before the server is wiped: empty must mean empty.
+@needs_both
+def test_leftover_list_shows_the_file_and_fails_when_git_fails(server):
+    tmp, head = server
+    (tmp / "srv" / "data").mkdir(parents=True)
+    (tmp / "srv" / "data" / "only here.parquet").write_bytes(b"12345")
+    code = head + "$Root = 'srv'; " + cut("shutdown_vps.ps1", "AssignmentStatementAst", "$status") + "ssh none $status; $LASTEXITCODE"
+    r = powershell(code, tmp, GIT_CEILING_DIRECTORIES=str(tmp))         # srv is not a repository: git refuses
+    assert r.stdout.split()[-1] == "2" and "LIST FAILED" in r.stdout, r.stdout + r.stderr
+    subprocess.run([GIT, "init", "-q", str(tmp / "srv")], check=True)
+    r = powershell(code, tmp, GIT_CEILING_DIRECTORIES=str(tmp))
+    assert r.stdout.split()[-1] == "0" and "5 data/only here.parquet" in r.stdout, r.stdout + r.stderr

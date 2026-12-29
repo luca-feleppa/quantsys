@@ -46,13 +46,15 @@ if ($StopCollectors) {
     if ($LASTEXITCODE -ne 0) { throw "stop failed (exit $LASTEXITCODE)" }
 }
 
-# $-signs meant for the remote shell are escaped with a backtick.
+# $-signs meant for the remote shell are escaped with a backtick. If git cannot list the files the
+# step fails: an empty list would read as "nothing left behind".
 $status = "date -u '+now %F %T UTC'; " +
     "for u in quantsys-volpaper.service quantsys-volpaper-restart.timer quantsys-iv.service quantsys-ob.service quantsys-trades.service; " +
     "do echo `$u: `$(systemctl is-active `$u) `$(systemctl is-enabled `$u); done; cd $Root; " +
     "if [ -f results/vol_paper/position.json ]; then grep -E 'entry_ts|expiry_ms' results/vol_paper/position.json; else echo 'book flat'; fi; " +
     "echo 'leftovers outside the project, to delete by hand (names only):'; ls -d /root/bak_* /tmp/settle_expired.py 2>/dev/null; " +
-    "echo 'untracked files no pull covers (bytes, path):'; git ls-files --others data results logs | " +
-    "grep -vE '^data/(iv/chain|orderbook|deribit_trades)/[^/]*[.]parquet`$|^data/iv/(atm_30h|dvol|atm_greeks)[.]parquet`$|^results/vol_paper/(forecasts[.]parquet|(trades|hedge_ledger|exec_diag|adaptive)[.]jsonl|(position|hedge_state|adaptive_entry_journal)[.]json)`$' | xargs -r -d '\n' stat -c '%s %n'"
+    "echo 'untracked files no pull covers (bytes, path):'; set -o pipefail; git ls-files --others data results logs | " +
+    "{ grep -vE '^data/(iv/chain|orderbook|deribit_trades)/[^/]*[.]parquet`$|^data/iv/(atm_30h|dvol|atm_greeks)[.]parquet`$|^results/vol_paper/(forecasts[.]parquet|(trades|hedge_ledger|exec_diag|adaptive)[.]jsonl|(position|hedge_state|adaptive_entry_journal)[.]json)`$' || true; } | xargs -r -d '\n' stat -c '%s %n' || " +
+    "{ echo 'LIST FAILED: delete nothing on the server'; exit 2; }"
 ssh @VpsSshOpts $cfg.Host $status
 if ($LASTEXITCODE -gt 1) { throw "status failed (exit $LASTEXITCODE)" }
