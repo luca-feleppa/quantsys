@@ -15,7 +15,7 @@
 | Strada | Stato | Prossimo passo |
 |---|---|---|
 | PHASE1, fasi di range e trend | sviluppo finito su nove gruppi, 2023 mai letto; la fase si riconosce sulle cripto e, debole, a 5 minuti su valute, metalli, Brent e indici; solo le cripto orarie hanno strategie ammesse | leggere il 2023: comandi al punto 0 qui sotto |
-| Strategie nuove | ricerche del 24, 25 e 29/12 su cripto, eventi societari, titoli di stato, rendimenti da contratto, segnali fra monete, azioni USA, sedi e costi nuovi, dati nostri mai usati, letteratura recente: nessuna merita un gate oggi (D-47 → D-68) | nessuna percorribile oggi senza un dato, una sede o un costo nuovi |
+| Strategie nuove | ricerche del 24, 25 e 29/12 su cripto, eventi societari, titoli di stato, rendimenti da contratto, segnali fra monete, azioni USA, sedi e costi nuovi, dati nostri mai usati, letteratura recente, ribilanciamento 60/40: nessuna merita un gate oggi (D-47 → D-71) | nessuna percorribile oggi senza un dato, una sede o un costo nuovi |
 
 **Da fare, in ordine.**
 0. **PHASE1, ripartire da qui.** Una volta ciascuno, senza interruzioni (una lettura interrotta conta come fatta): in `scripts/research`, `phase1_judge.py val crypto`; `phase1_intraday.py val` per crypto, forex, commodity, index; poi `phase1_verdict.py family`, commit, e i test solo dei gruppi elencati in `phase1_family.json`. Il codice non si tocca fra 2023 e test. Monitor locale: `data/phase1/monitor/index.html`; manca l'export degli ETF intraday (`phase1_monitor.py intraday_etf5 --cache data/phase1/cache`).
@@ -33,7 +33,7 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** PHASE1 (range and trend phases): pre-registered on 12-29, development finished; next the 2023 validation. New strategies: the searches of 12-24, 12-25 and 12-29 on crypto, corporate events, government bonds, contractual returns, signals across coins, US stocks, new venues and costs, our own unused data and recent literature: none deserves a gate today (D-47 → D-68); none can be pursued without a new fact, venue or cost.
+**Open roads.** PHASE1 (range and trend phases): pre-registered on 12-29, development finished; next the 2023 validation. New strategies: the searches of 12-24, 12-25 and 12-29 on crypto, corporate events, government bonds, contractual returns, signals across coins, US stocks, new venues and costs, our own unused data recent literature and 60/40 rebalancing: none deserves a gate today (D-47 → D-71); none can be pursued without a new fact, venue or cost.
 
 **To do, in order.** (0) **PHASE1, resume here.** Development is done on nine groups and 2023 was never read. Once each, with no interruption (an interrupted reading counts as read): `phase1_judge.py val crypto`; `phase1_intraday.py val` for crypto, forex, commodity, index; then `phase1_verdict.py family`, commit, and only the tests of the groups listed. (1) Look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (2) A new search when a fact, a venue or a cost changes. (3) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 

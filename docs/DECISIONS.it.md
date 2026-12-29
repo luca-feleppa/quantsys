@@ -261,3 +261,13 @@ Ogni voce: cosa si è deciso, perché, con quali prove, cosa si è scartato, com
 *Indietro:* nessun codice cambiato; sono scelte di metodo.
 
 **D-70 · Il contratto del server finisce il 13/02/2027, non il 14/01 (29/12/2026).** *Che cosa:* la disdetta va data almeno 31 giorni prima; per il 14/01 il termine era il 14/12 ed è passato. L'autore ha disdetto il 29/12 con effetto 13/02/2027. *Errore nostro:* D-26 dava per certo il 14/01 senza che nessuno avesse verificato il preavviso, e un vecchio promemoria sulla disdetta di dicembre non era stato ripreso. *Calendario:* 07/01 e 12/01 invariati; la revoca delle chiavi e la cancellazione dei dati passano dal 13/01 a entro il 10/02, dopo una seconda verifica. *Perché non spostare tutto:* un mese in più di raccolta non rende decidibile alcuna strategia, mentre un mese di margine protegge dati non rigenerabili. *Da sapere:* il 13/02 il fornitore cancella tutto in modo irreversibile; il 14/01 è previsto un nuovo addebito, l'eventuale rimborso arriva solo alla cessazione. *Aperto:* la raccolta dopo il 14/01, da decidere il 30/12; se continua sul server, vanno spostati anche lo stop del 12/01 e la data in `avvio_sessione.ps1`. *Indietro:* i passi non sono ancora stati eseguiti.
+
+**D-71 · Ribilanciamento dei portafogli 60/40: riesaminato e non aperto (29/12/2026).** *Che cosa:* la regola di Harvey, Mazzoleni e Melone (versione del 14/01/2026) scambia S&P 500 contro Treasury a 10 anni anticipando i fondi che devono ribilanciare. D-51 l'aveva scartata per dati e potenza; i prezzi (SPY e IEF) ora ci sono, quindi è stata provata **solo sul 2016-2022, anni già usati dagli autori**. Nessun prezzo dal 2023 letto.
+
+| 2016-2022 | Lordo annuo | Netto a 4 punti base |
+|---|---|---|
+| Scambio alla stessa chiusura che forma il segnale (autori) | 8.1%, t 1.68 | 6.3% |
+| Idem, senza i cinque giorni migliori | – | 0.8%, t 0.37 |
+| Scambio all'apertura successiva, eseguibile | 0.8%, t 0.32 | −1.0% |
+
+*Perché non si apre:* il guadagno sta in pochi giorni, quattro su cinque nel marzo 2020; sparisce se si aspetta l'apertura seguente; con 25 mila euro la posizione media è 0.2 contratti micro S&P. Sui 43 mesi dopo il campione originale la potenza è 60% a Sharpe 1 e 24% a 0.5, e gli autori dichiarano risultati più forti fino al 2025, quindi buona parte di quei mesi non è cieca. *Da non fare:* cercare un altro orario di esecuzione su questi stessi dati; i pochi anni di storia lo premierebbero per marzo 2020. *Si riapre se:* esistono prezzi leciti subito dopo la chiusura e un capitale di almeno cinque volte tanto.

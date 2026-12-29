@@ -261,3 +261,13 @@ Each entry: what was decided, why, on what evidence, what was discarded, how to 
 *Way back:* no code changed; these are choices of method.
 
 **D-70 · The server contract ends on 2027-02-13, not on 01-14 (2026-12-29).** *What:* notice must be given at least 31 days before; for 01-14 the last day was 12-14 and it has passed. The author cancelled on 12-29 with effect on 2027-02-13. *Our mistake:* D-26 took 01-14 for granted without anyone checking the notice period, and an old reminder about cancelling in December was not picked up. *Calendar:* 01-07 and 01-12 unchanged; revoking the keys and deleting the data move from 01-13 to by 02-10, after a second check. *Why not move everything:* one more month of collection makes no strategy decidable, while one month of margin protects data that cannot be regenerated. *To know:* on 02-13 the provider deletes everything irreversibly; a new charge is expected on 01-14, and any refund comes only at the end. *Open:* the collection after 01-14, to be decided on 12-30; if it continues on the server, the stop of 01-12 and the date in `avvio_sessione.ps1` move too. *Way back:* no step has been carried out yet.
+
+**D-71 · Rebalancing of 60/40 portfolios: re-examined and not opened (2026-12-29).** *What:* the rule of Harvey, Mazzoleni and Melone (version of 2026-01-14) trades the S&P 500 against 10-year Treasuries ahead of the funds that must rebalance. D-51 had discarded it for data and power; the prices (SPY and IEF) are now available, so it was tried **only on 2016-2022, years the authors already used**. No price from 2023 was read.
+
+| 2016-2022 | Gross per year | Net at 4 basis points |
+|---|---|---|
+| Traded at the same close that forms the signal (authors) | 8.1%, t 1.68 | 6.3% |
+| Same, without the five best days | – | 0.8%, t 0.37 |
+| Traded at the next open, feasible | 0.8%, t 0.32 | −1.0% |
+
+*Why it does not open:* the gain sits in a few days, four out of five in March 2020; it disappears when waiting for the next open; with €25 thousand the average position is 0.2 micro S&P contracts. On the 43 months after the original sample the power is 60% at a Sharpe of 1 and 24% at 0.5, and the authors report stronger results through 2025, so much of that period is not blind. *Not to be done:* searching for another execution time on these same data; the few years of history would reward it for March 2020. *It reopens if:* there are lawful prices right after the close and a capital at least five times larger.
