@@ -8,7 +8,7 @@
 
 **One gate is open, CONF1:** the average of network and trees without macro, frozen weights, on data from 2026-10-22 on; a single reading after 2027-10-23. Nothing else in this file is running.
 
-**The operational arm stops with the VPS**, whose contract ends on 2027-01-14 (D-26 and D-39 in [DECISIONS](DECISIONS.md)). FT1, the test of the adaptive structure, was therefore **not started** (D-08): it needs 16 weeks of continuous execution. Its judge is in the code (`scripts/vol/ft1_execution_judge.py`), and the defect that would block it is documented: a rejected leg leaves the earlier legs uncompensated. The items below marked with `04b` need a new host before they can be tested.
+**The operational arm stops with the VPS**, stopped from 2027-01-12, with the contract ending on 02-13 (D-26, D-39 and D-70 in [DECISIONS](DECISIONS.md)). FT1, the test of the adaptive structure, was therefore **not started** (D-08): it needs 16 weeks of continuous execution. Its judge is in the code (`scripts/vol/ft1_execution_judge.py`), and the defect that would block it is documented: a rejected leg leaves the earlier legs uncompensated. The items below marked with `04b` need a new host before they can be tested.
 
 **What the closed gates leave.** The model adds information to the 30h ATM volatility (D1-bis PASS), but against implied volatility on test the gain is not material (ENC2), and none of the strategies tested pays its costs (STRAT1, STRAT2). E1 stage 2 and ENC1 closed with no conclusion: no second readings.
 

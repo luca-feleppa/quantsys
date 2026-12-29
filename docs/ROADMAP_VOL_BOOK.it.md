@@ -8,7 +8,7 @@
 
 **Un solo gate è aperto, CONF1:** la media fra rete e alberi senza macro, pesi congelati, sui dati dal 2026-10-22 in poi; una sola lettura dopo il 23/10/2027. Nient'altro in questo file è in corso.
 
-**Il braccio operativo si ferma con il VPS**, il cui contratto scade il 14/01/2027 (D-26 e D-39 in [DECISIONS](DECISIONS.it.md)). FT1, il test della struttura adattiva, quindi **non è stato avviato** (D-08): richiede 16 settimane di esecuzione continua. Il suo giudice è nel codice (`scripts/vol/ft1_execution_judge.py`), e il difetto che lo bloccherebbe è documentato: una gamba rifiutata lascia senza compensazione le gambe precedenti. Le voci qui sotto con `04b` richiedono un nuovo host prima di poter essere provate.
+**Il braccio operativo si ferma con il VPS**, fermo dal 12/01/2027, con il contratto che finisce il 13/02 (D-26, D-39 e D-70 in [DECISIONS](DECISIONS.it.md)). FT1, il test della struttura adattiva, quindi **non è stato avviato** (D-08): richiede 16 settimane di esecuzione continua. Il suo giudice è nel codice (`scripts/vol/ft1_execution_judge.py`), e il difetto che lo bloccherebbe è documentato: una gamba rifiutata lascia senza compensazione le gambe precedenti. Le voci qui sotto con `04b` richiedono un nuovo host prima di poter essere provate.
 
 **Che cosa lasciano i gate chiusi.** Il modello aggiunge informazione alla volatilità ATM a 30h (D1-bis PASS), ma contro l'implicita il guadagno su test non è materiale (ENC2), e nessuna delle strategie provate copre i propri costi (STRAT1, STRAT2). E1 stadio 2 ed ENC1 sono chiusi senza conclusione: niente seconde letture.
 
