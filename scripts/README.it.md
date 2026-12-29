@@ -39,6 +39,8 @@ Lo **spine numerato** (`00→99`) è piatto in `scripts/` e codifica la **fase**
 | `research/hv1_judge.py` | **HV1** (pre-reg 2026-12-22): HMM ristimato ogni giorno come previsione di varianza a 4 ore, contro HAR e contro un HAR con gli stessi ingressi. Usa le feature di DIR1. |
 | `research/phase1_judge.py` | **PHASE1** (pre-reg 2026-12-29): fasi di range e di trend su barre orarie di cripto, azioni, materie prime e valute, e strategie che le usano; `dev`, `val`, `test`, ogni lettura una volta sola. Usa `phase1_lib.py` (misure causali), `phase1_engine.py` (motore delle regole), `phase1_nets.py` (reti). |
 | `research/phase1_verdict.py` | PHASE1: `family` congela le ipotesi passate nel 2023 in tutti i gruppi, `verdict` applica Holm ai test già letti. |
+| `research/phase1_intraday.py` | PHASE1 su barre da 5 minuti: fasi di 1-4 ore, operazioni da 5 a 60 minuti; `check` (prezzi inventati), `dev`, `nets`, `val`, `test`. |
+| `research/phase1_monitor.py` | Esporta in `data/phase1/monitor` prezzi, operazioni e PnL dello sviluppo (prima del 2023) per la pagina locale `phase1_monitor.html`; `--verify` li confronta con gli esiti pubblicati. |
 | `research/phase1_alpaca.py` | Scarica le barre degli ETF USA da Alpaca in `data/phase1` (mai in git: i termini vietano di ripubblicare i prezzi); `--minutes` per le barre da un minuto. |
 | `research/phase1_minutes.py` | Scarica da HistData i minuti di valute, metalli, Brent e indici e li riunisce in barre da 5 minuti UTC in `data/phase1/m5` (mai in git); corregge l'ora legale che il sito non dichiara. Riprendibile. |
 | `archive_data.py` | copia datata dei dati non rigenerabili su un altro disco con `SHA256SUMS`, riletta e verificata; `--check` la ricontrolla. Non cancella e non sovrascrive |

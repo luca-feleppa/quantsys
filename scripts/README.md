@@ -39,6 +39,8 @@ The **numbered spine** (`00→99`) is flat in `scripts/` and encodes the pipelin
 | `research/hv1_judge.py` | **HV1** (pre-reg 2026-12-22): HMM refitted daily as a 4-hour variance forecast, against HAR and against an HAR with the same inputs. Uses the DIR1 features. |
 | `research/phase1_judge.py` | **PHASE1** (pre-reg 2026-12-29): range and trend phases on hourly bars of crypto, equities, commodities and currencies, and strategies that use them; `dev`, `val`, `test`, each read once. Uses `phase1_lib.py` (causal measures), `phase1_engine.py` (rule engine), `phase1_nets.py` (networks). |
 | `research/phase1_verdict.py` | PHASE1: `family` freezes the hypotheses that passed 2023 in all groups, `verdict` applies Holm to the tests already read. |
+| `research/phase1_intraday.py` | PHASE1 on 5-minute bars: phases of 1-4 hours, trades of 5 to 60 minutes; `check` (invented prices), `dev`, `nets`, `val`, `test`. |
+| `research/phase1_monitor.py` | Exports to `data/phase1/monitor` prices, trades and PnL of the development sample (before 2023) for the local page `phase1_monitor.html`; `--verify` compares them with the published outcomes. |
 | `research/phase1_alpaca.py` | Downloads the bars of US ETFs from Alpaca into `data/phase1` (never in git: the terms forbid republishing prices); `--minutes` for one-minute bars. |
 | `research/phase1_minutes.py` | Downloads from HistData the minutes of currencies, metals, Brent and indices and joins them into 5-minute UTC bars in `data/phase1/m5` (never in git); corrects the summer time the site does not declare. Resumable. |
 | `archive_data.py` | dated copy of the non-regenerable data on another drive with `SHA256SUMS`, read back and verified; `--check` verifies it again. Never deletes or overwrites |

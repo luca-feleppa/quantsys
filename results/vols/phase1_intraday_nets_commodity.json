@@ -1,0 +1,122 @@
+{
+ "mlp_cost": {
+  "fitted": {
+   "net_sharpe": -12.6897,
+   "gross_sharpe": 1.83,
+   "net_yearly": -0.0861,
+   "t_net": -23.7,
+   "break_even_bp": 0.13,
+   "cost_bp": 1.23,
+   "turnover_day": 3.09
+  },
+  "read": {
+   "net_sharpe": -8.9455,
+   "gross_sharpe": 1.41,
+   "net_yearly": -0.0626,
+   "t_net": -16.91,
+   "break_even_bp": 0.15,
+   "cost_bp": 1.23,
+   "turnover_day": 2.3
+  }
+ },
+ "mlp_half_cost": {
+  "fitted": {
+   "net_sharpe": -19.2637,
+   "gross_sharpe": 4.66,
+   "net_yearly": -0.2888,
+   "t_net": -35.98,
+   "break_even_bp": 0.23,
+   "cost_bp": 1.25,
+   "turnover_day": 11.23
+  },
+  "read": {
+   "net_sharpe": -12.0464,
+   "gross_sharpe": 2.56,
+   "net_yearly": -0.204,
+   "t_net": -22.78,
+   "break_even_bp": 0.21,
+   "cost_bp": 1.23,
+   "turnover_day": 7.91
+  }
+ },
+ "mlp_tenth_cost": {
+  "fitted": {
+   "net_sharpe": -27.7825,
+   "gross_sharpe": 7.33,
+   "net_yearly": -1.198,
+   "t_net": -51.89,
+   "break_even_bp": 0.23,
+   "cost_bp": 1.25,
+   "turnover_day": 46.84
+  },
+  "read": {
+   "net_sharpe": -19.4522,
+   "gross_sharpe": 5.3,
+   "net_yearly": -0.8491,
+   "t_net": -36.78,
+   "break_even_bp": 0.24,
+   "cost_bp": 1.23,
+   "turnover_day": 34.24
+  }
+ },
+ "mix_cost": {
+  "fitted": {
+   "net_sharpe": -12.046,
+   "gross_sharpe": 0.65,
+   "net_yearly": -0.152,
+   "t_net": -22.5,
+   "break_even_bp": 0.06,
+   "cost_bp": 1.21,
+   "turnover_day": 5.27
+  },
+  "read": {
+   "net_sharpe": -9.2449,
+   "gross_sharpe": -0.6,
+   "net_yearly": -0.1285,
+   "t_net": -17.48,
+   "break_even_bp": -0.09,
+   "cost_bp": 1.23,
+   "turnover_day": 3.88
+  }
+ },
+ "mix_half_cost": {
+  "fitted": {
+   "net_sharpe": -11.2595,
+   "gross_sharpe": 3.39,
+   "net_yearly": -0.1848,
+   "t_net": -21.03,
+   "break_even_bp": 0.24,
+   "cost_bp": 1.23,
+   "turnover_day": 7.41
+  },
+  "read": {
+   "net_sharpe": -6.1422,
+   "gross_sharpe": 2.73,
+   "net_yearly": -0.1132,
+   "t_net": -11.61,
+   "break_even_bp": 0.36,
+   "cost_bp": 1.23,
+   "turnover_day": 5.16
+  }
+ },
+ "mix_tenth_cost": {
+  "fitted": {
+   "net_sharpe": -17.7862,
+   "gross_sharpe": 5.63,
+   "net_yearly": -0.3532,
+   "t_net": -33.22,
+   "break_even_bp": 0.26,
+   "cost_bp": 1.25,
+   "turnover_day": 14.18
+  },
+  "read": {
+   "net_sharpe": -10.5344,
+   "gross_sharpe": 3.81,
+   "net_yearly": -0.2361,
+   "t_net": -19.92,
+   "break_even_bp": 0.31,
+   "cost_bp": 1.23,
+   "turnover_day": 10.14
+  }
+ }
+}

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor PHASE1</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #5c5c5c; --grid: #e7e7e7; --axis: #c2c2c2;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --shade: rgba(25,25,25,.055); --mute: #a8a8a8;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #a3a3a3; --grid: #303030; --axis: #4a4a4a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --shade: rgba(239,239,239,.075); --mute: #6e6e6e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px 16px 32px; background: var(--page); color: var(--ink); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+h2 { font-size: 14px; margin: 0; font-weight: 650; }
+.notice { border-left: 3px solid var(--s4); padding: 3px 10px; background: var(--surface); font-weight: 550; }
+.dim { color: var(--ink2); font-size: 12px; }
+.push { margin-left: auto; }
+.card { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.cmd { display: flex; gap: 8px 10px; align-items: flex-end; flex-wrap: wrap; }
+.cmd label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--ink2); }
+select, input, button { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; height: 30px; padding: 0 8px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--shade); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+#rule { width: 250px; } #cap { width: 92px; }
+.group { display: flex; gap: 4px; align-items: flex-end; }
+.seg { display: flex; } .seg button { border-radius: 0; } .seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.kpi { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 8px 12px; min-width: 0; }
+.kpi b { display: block; font-size: 21px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.kpi span { display: block; font-size: 12px; color: var(--ink2); }
+#warn { margin-bottom: 10px; padding: 6px 12px; border-radius: 8px; background: var(--shade); border-left: 3px solid var(--s4); }
+#warn:empty { display: none; }
+.head { display: flex; gap: 4px 16px; align-items: center; flex-wrap: wrap; min-height: 26px; margin-bottom: 4px; }
+#nnote { margin-bottom: 6px; }
+.legend { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); align-items: center; }
+.legend svg { vertical-align: -2px; margin-right: 4px; }
+.legend button { height: 24px; font-size: 12px; border-color: var(--grid); }
+.legend button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.plot { position: relative; }
+.plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plot canvas.over { cursor: crosshair; touch-action: none; }
+#priceplot { height: clamp(320px, 38vh, 600px); } #pnlplot { height: clamp(200px, 25vh, 380px); }
+.tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; font-size: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.18); display: none; max-width: 330px; }
+.tip table { border-collapse: collapse; } .tip td { padding: 0 0 0 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tip td:first-child { padding-left: 0; text-align: left; color: var(--ink2); } .tip b { font-weight: 650; }
+.chip { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.msg { position: absolute; left: 80px; top: 34px; color: var(--ink2); max-width: 70%; }
+.scroll { overflow-x: auto; }
+#trades { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+#trades th { text-align: right; font-weight: 550; color: var(--ink2); font-size: 12px; border-bottom: 1px solid var(--axis); padding: 3px 10px; white-space: nowrap; }
+#trades td { text-align: right; padding: 3px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+#trades .l { text-align: left; }
+#trades tbody tr { cursor: pointer; } #trades tbody tr:hover { background: var(--shade); } #trades tr.sel { background: var(--shade); box-shadow: inset 3px 0 var(--s1); }
+#trades button { border: 0; background: none; height: auto; padding: 0; font-size: inherit; color: inherit; font-weight: inherit; }
+#trades th button { text-decoration: underline dotted; text-underline-offset: 3px; }
+details { font-size: 13px; color: var(--ink2); } details p { margin: 6px 0; max-width: 110ch; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor PHASE1</h1>
+  <div class="notice">Dati fino al 2022. Costi ipotizzati, non misurati. Simulazione, nessun ordine reale.</div>
+  <span class="dim push" id="gen"></span>
+  <button id="theme" type="button"></button>
+</header>
+
+<form class="card cmd" onsubmit="return false">
+  <label>Gruppo<select id="group"></select></label>
+  <label>Strumento<select id="inst"></select></label>
+  <label>Strategia<select id="fam"></select></label>
+  <label>Regola<select id="rule"></select></label>
+  <div class="group">
+    <label>Periodo<select id="period">
+      <option value="tutto">Tutto</option>
+      <option value="dopo">Solo dopo la scelta delle regole</option>
+      <option value="1a">1 anno</option><option value="3m">3 mesi</option><option value="1m">1 mese</option><option value="1s">1 settimana</option>
+      <option value="vista" hidden>Scelto sullo schermo</option>
+    </select></label>
+    <button id="prev" type="button" title="Periodo precedente" aria-label="Periodo precedente">◀</button>
+    <button id="next" type="button" title="Periodo successivo" aria-label="Periodo successivo">▶</button>
+  </div>
+  <label>Capitale iniziale, $<input id="cap" type="number" min="1" step="1000"></label>
+  <div class="seg" role="group" aria-label="PnL di">
+    <button id="mg" type="button">Portafoglio del gruppo</button><button id="ms" type="button">Solo questo strumento</button>
+  </div>
+</form>
+
+<div id="warn" role="status"></div>
+<section class="kpis" id="kpis" aria-label="Risultati del periodo visibile"></section>
+
+<section class="card">
+  <div class="head"><h2 id="ptitle"></h2><div class="legend" id="plegend"></div><span class="dim push"><span id="pnote"></span> <span id="prange"></span></span></div>
+  <div class="plot" id="priceplot"><canvas></canvas><canvas class="over" tabindex="0" aria-label="Grafico del prezzo: rotella per lo zoom, trascina per spostarti, doppio clic per tornare a tutto il periodo"></canvas><div class="msg" id="pmsg"></div><div class="tip"></div></div>
+</section>
+
+<section class="card">
+  <div class="head"><h2 id="ntitle"></h2><div class="legend" id="nlegend"></div><button id="fromview" type="button" class="push" title="Usa la finestra visibile come periodo: il capitale riparte dal suo inizio">Riparti dalla finestra visibile</button></div>
+  <div class="dim" id="nnote"></div>
+  <div class="plot" id="pnlplot"><canvas></canvas><canvas class="over" tabindex="0" aria-label="Grafico del portafoglio, stesso asse del tempo del prezzo"></canvas><div class="tip"></div></div>
+</section>
+
+<section class="card">
+  <div class="head"><h2 id="ttitle"></h2><span class="dim">Clic su una riga: il grafico va su quell'operazione.</span>
+    <span class="push group"><button id="pgprev" type="button" aria-label="Pagina precedente">◀</button><span class="dim" id="pg" style="align-self:center"></span><button id="pgnext" type="button" aria-label="Pagina successiva">▶</button></span></div>
+  <div class="scroll"><table id="trades"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<details class="card"><summary>Come leggere questa pagina</summary>
+  <p><b>Prima e dopo la linea verticale.</b> A sinistra (zona ombreggiata) le regole sono state scelte proprio su quei dati: il risultato è gonfiato per costruzione e non dice che cosa ci si può aspettare. A destra le regole sono fisse e i dati sono solo letti. Se però scegli tu la regola migliore guardando la parte destra, anche quel risultato diventa gonfiato.</p>
+  <p><b>Portafoglio.</b> Il capitale riparte dal valore indicato all'inizio del periodo scelto ed è composto sui rendimenti giornalieri. Lo zoom non lo fa ripartire: i riquadri misurano la variazione fra il primo e l'ultimo giorno visibili.</p>
+  <p><b>Operazioni.</b> Il risultato in $ di una singola operazione è riferito all'intero capitale iniziale assegnato a quella regola su quello strumento, senza composizione. Nel portafoglio ogni regola pesa solo per la sua quota.</p>
+  <p><b>Solo questo strumento.</b> La curva lorda è ricostruita da posizione per rendimento fra un'apertura e la successiva; i costi sono la differenza fra lorda e netta, quindi comprendono anche funding e finanziamento della posizione, se previsti.</p>
+  <p><b>Sharpe.</b> Annualizzato dai rendimenti giornalieri. L'errore standard indicato è √(giorni per anno / giorni visibili), valido per rendimenti indipendenti.</p>
+  <p><b>Asse del tempo.</b> Procede per barre, quindi notti e fine settimana senza scambi non occupano spazio. Tutti gli orari sono UTC.</p>
+  <p><b>Comandi.</b> Rotella: zoom sul cursore. Trascinamento o frecce ← →: spostamento. + e −: zoom. Doppio clic o Home: tutto il periodo. Esc: toglie la selezione dell'operazione.</p>
+</details>
+
+<script>window.MON_ERR = false;</script>
+<script src="index.js" onerror="window.MON_ERR = true"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const DAY = 86400, L = 66, R = 78, PAGE = 12, PHASES = ['non disponibile', 'range', 'incerta', 'trend'];
+const MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+const SPAN = { '1a': 365, '3m': 91, '1m': 30, '1s': 7 };
+const SERIES = [['net', 'Strategia netta', 'Netta', '--s1'], ['gross', 'Strategia lorda, senza costi', 'Lorda', '--s2'], ['twin', 'Gemella senza fase, netta', 'Gemella', '--s3'], ['long', 'Sempre lungo', 'Lungo', '--s4']];
+
+const S = { g: null, s: null, f: null, r: -1, p: 'dopo', shift: 0, cap: 10000, m: 'gruppo', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', v0: 0, v1: 1, d0: 0, d1: 1, box: null, sel: -1, hidden: new Set(), sort: 'a', dir: 1, page: 0 };
+let G = null, I = null, T = null, P = null, E = null, C = {}, rows = [], drawn = [], hover = null, token = 0;
+const cache = new Map();
+
+/* ---------- formatting ---------- */
+const nf = d => new Intl.NumberFormat('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const NF = [0, 1, 2, 3, 4, 5, 6].map(nf);
+const num = (x, d = 0) => { const s = NF[d].format(Math.abs(x)); return (x < 0 && /[1-9]/.test(s) ? '−' : '') + s; };
+const sgn = (x, d = 0) => { const s = num(x, d); return x > 0 && /[1-9]/.test(s) ? '+' + s : s; };
+const price = x => num(x, x >= 1e5 ? 0 : x >= 1000 ? 1 : x >= 20 ? 2 : x >= 1 ? 4 : 6);
+const two = x => String(x).padStart(2, '0');
+const dt = s => new Date(s * 1000);
+const date = s => { const d = dt(s); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const clock = s => { const d = dt(s); return two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()); };
+const stamp = s => date(s) + ' ' + clock(s);
+const iso = s => new Date(Math.round(s) * 1000).toISOString().slice(0, 16);
+const span = s => { const m = Math.round(s / 60), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? d + ' g ' + h + ' h' : h ? h + ' h ' + (m % 60 ? m % 60 + ' min' : '') : m + ' min'; };
+const percent = k => (k === 1 || k === 8 || k === 11 || k >= 80 && k < 90 ? "L'" : 'Il ') + k + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- data ---------- */
+function dec(s, Type) {
+  let u;
+  if (Uint8Array.fromBase64) u = Uint8Array.fromBase64(s || '');
+  else { const b = atob(s || ''); u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); }
+  return new Type(u.buffer, 0, Math.floor(u.length / Type.BYTES_PER_ELEMENT));
+}
+function lower(a, x, lo = 0, hi = a.length) { while (lo < hi) { const m = lo + hi >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
+
+// Two-level min/max index, so that a redraw costs the same with 5,000 or 500,000 bars.
+function pyramid(a, sign) {
+  const lv = [a];
+  for (let k = 0; k < 2; k++) {
+    const src = lv[k], m = Math.ceil(src.length / 32), q = new Float32Array(m);
+    for (let i = 0; i < m; i++) { let v = -Infinity; for (let j = i * 32, e = Math.min(src.length, j + 32); j < e; j++) { const w = k ? src[j] : sign * src[j]; if (w > v) v = w; } q[i] = v; }
+    lv.push(q);
+  }
+  return (i, j) => {
+    let v = -Infinity;
+    for (let k = 0; ; k++) {
+      const b = lv[k], sg = k ? 1 : sign;
+      if (k === 2 || j - i < 64) { for (; i < j; i++) if (sg * b[i] > v) v = sg * b[i]; return sign * v; }
+      while (i & 31) { if (sg * b[i] > v) v = sg * b[i]; i++; }
+      while (j & 31) { j--; if (sg * b[j] > v) v = sg * b[j]; }
+      i >>= 5; j >>= 5;
+    }
+  };
+}
+
+function unpack(raw, g) {
+  const o = { raw, n: raw.n, bar: g.bar * 60, tr: {}, ret: {} };
+  o.t = dec(raw.t, Int32Array); for (const k of 'ohlc') o[k] = dec(raw[k], Float32Array);
+  o.phase = dec(raw.phase, Uint8Array); o.days = dec(raw.days, Int32Array);
+  for (const k in raw.ret) o.ret[k] = dec(raw.ret[k], Float32Array);
+  o.lo = pyramid(o.l, -1); o.hi = pyramid(o.h, 1); o.cl = pyramid(o.c, -1); o.ch = pyramid(o.c, 1);
+  o.pc = [1, 2, 3].map(p => { const q = new Int32Array(o.n + 1); for (let i = 0; i < o.n; i++) q[i + 1] = q[i] + (o.phase[i] === p); return q; });
+  return axis(o);
+}
+// Without an instrument file the group portfolio is still shown, on its own days.
+function placeholder(g) { return axis({ empty: true, n: g.days.length, bar: DAY, t: Int32Array.from(g.days), days: Int32Array.from(g.days), tr: {}, ret: {} }); }
+function axis(o) { o.t0 = o.t[0]; o.tEnd = o.t[o.n - 1] + o.bar; o.sp = Math.max(1, (o.tEnd - o.t0) / o.n); return o; }
+
+// The shared x axis counts bars; outside the instrument it goes on at the average spacing.
+function idxOf(s) {
+  if (s <= I.t0) return (s - I.t0) / I.sp;
+  if (s >= I.tEnd) return I.n + (s - I.tEnd) / I.sp;
+  const i = lower(I.t, s + 1e-6) - 1, f = (s - I.t[i]) / I.bar;
+  return f >= 1 ? i + 1 : i + f;
+}
+function timeOf(x) { if (x <= 0) return I.t0 + x * I.sp; if (x >= I.n) return I.tEnd + (x - I.n) * I.sp; const i = Math.floor(x); return I.t[i] + (x - i) * I.bar; }
+
+function trades(fam) {
+  if (I.empty || !I.raw.trades[fam]) return null;
+  if (!I.tr[fam]) {
+    const w = I.raw.trades[fam], o = { k: w.k, a: dec(w.a, Int32Array), b: dec(w.b, Int32Array), side: dec(w.side, Int8Array), rule: dec(w.rule, Uint8Array), size: dec(w.size, Float32Array), px: dec(w.px, Float32Array), qx: dec(w.qx, Float32Array), net: dec(w.net, Float32Array) };
+    o.order = Uint32Array.from({ length: o.k }, (_, i) => i).sort((i, j) => o.a[i] - o.a[j] || o.rule[i] - o.rule[j]);
+    I.tr[fam] = o;
+  }
+  return I.tr[fam];
+}
+const nRules = () => (G.rules && G.rules[S.f] || []).length || 30;
+const ruleText = r => (G.rules && G.rules[S.f] || [])[r] || '';
+
+// Selected trades sorted by entry, and the position they add up to on every bar.
+function pick() {
+  const w = trades(S.f); T = null; P = null; if (!w) return;
+  const ids = S.r < 0 ? w.order : w.order.filter(i => w.rule[i] === S.r), n = I.n, d = new Float64Array(n + 1), k = S.r < 0 ? nRules() : 1;
+  let longest = 0;
+  for (const i of ids) { const s = w.side[i] * w.size[i] / k; d[w.a[i]] += s; d[w.b[i]] -= s; longest = Math.max(longest, w.b[i] - w.a[i]); }
+  T = { w, ids, longest, a: Int32Array.from(ids, i => w.a[i]) };
+  const pos = new Float32Array(n), cum = new Float64Array(n + 1); let x = 0, top = 0;
+  for (let i = 0; i < n; i++) { x += d[i]; pos[i] = Math.abs(x) < 1e-9 ? 0 : x; cum[i + 1] = cum[i] + pos[i]; top = Math.max(top, Math.abs(pos[i])); }
+  P = { pos, cum, top: top || 1 };
+}
+function barDays() {
+  if (!I.bd) { I.bd = new Int32Array(I.n); let j = 0; for (let i = 0; i < I.n; i++) { while (j + 1 < I.days.length && I.days[j + 1] <= I.t[i]) j++; I.bd[i] = j; } }
+  return I.bd;
+}
+function grossDaily() {
+  const out = new Float64Array(I.days.length), bd = barDays();
+  for (let i = 0; i + 1 < I.n; i++) if (P.pos[i] !== 0) { const r = I.o[i + 1] / I.o[i] - 1; if (r === r) out[bd[i]] += P.pos[i] * r; }
+  return out;
+}
+function ruleDaily(gross) {
+  const rr = I.raw.ret_rule && I.raw.ret_rule[S.f];
+  if (rr && rr[S.r]) return dec(rr[S.r], Float32Array);
+  // Fallback: marked to market, with the cost of each trade split between entry and exit.
+  const out = Float64Array.from(gross), bd = barDays(), w = T.w;
+  for (const i of T.ids) { let g = 0; const s = w.side[i] * w.size[i]; const z = Math.min(w.b[i], I.n - 1); for (let j = w.a[i]; j < z; j++) g += s * (I.o[j + 1] / I.o[j] - 1); const c = (g - w.net[i]) / 2; out[bd[w.a[i]]] -= c; out[bd[z]] -= c; }
+  return out;
+}
+function family() { return G.families.find(f => f.id === S.f); }
+
+function daily() {
+  const tw = family().twin, group = S.m === 'gruppo', q = { days: group ? G.days : I.days };
+  if (group) { const r = G.ret; q.net = r[S.f] && r[S.f].net; q.gross = r[S.f] && r[S.f].gross; q.twin = tw && r[tw] && r[tw].net; q.long = r.long && (r.long.gross || r.long.net); }
+  else if (!I.empty) { q.gross = P && grossDaily(); q.net = S.r < 0 || !P ? I.ret[S.f] : ruleDaily(q.gross); q.twin = tw && I.ret[tw]; q.long = I.ret.long; }
+  return q;
+}
+
+/* ---------- period and equity ---------- */
+function bounds() {
+  const g = S.m === 'gruppo' && G.days.length, a = g ? Math.min(I.t0, G.days[0]) : I.t0, b = g ? Math.max(I.tEnd, G.days[G.days.length - 1] + DAY) : I.tEnd;
+  if (S.p === 'vista' && S.box) return S.box;
+  if (S.p === 'dopo') return G.mid < b ? [Math.max(a, G.mid), b] : [a, b];
+  if (SPAN[S.p]) { const w = SPAN[S.p] * DAY, e = Math.max(Math.min(b, a + w), b - S.shift * w); return [Math.max(a, e - w), e]; }
+  return [a, b];
+}
+function build(view) {
+  const [a, b] = bounds();
+  S.d0 = idxOf(a); S.d1 = Math.max(S.d0 + 2, idxOf(b)); S.start = a;
+  if (view) { S.v0 = idxOf(view[0]); S.v1 = idxOf(view[1]); } else { S.v0 = S.d0; S.v1 = S.d1; }
+  clampView();
+  const q = daily(), nd = q.days.length; let i0 = 0; while (i0 < nd && q.days[i0] < a - 1) i0++;
+  let i1 = nd; while (i1 > i0 && q.days[i1 - 1] >= b) i1--;
+  E = { q, i0, i1, m: i1 - i0, x: new Float64Array(i1 - i0 + 1), eq: {} };
+  E.x[0] = S.d0; for (let i = i0; i < i1; i++) E.x[i - i0 + 1] = idxOf(Math.min(q.days[i] + DAY, b));
+  for (const [k] of SERIES) if (q[k]) { const e = new Float64Array(E.m + 1); e[0] = S.cap; for (let i = 0; i < E.m; i++) e[i + 1] = e[i] * (1 + (q[k][i0 + i] || 0)); E.eq[k] = e; }
+  E.cost = null;
+  if (q.net && q.gross) { E.cost = new Float64Array(E.m + 1); for (let i = 0; i < E.m; i++) E.cost[i + 1] = E.cost[i] + E.eq.net[i] * ((q.gross[i0 + i] || 0) - (q.net[i0 + i] || 0)); }
+}
+function clampView() {
+  const full = S.d1 - S.d0, w = Math.min(full, Math.max(Math.min(12, full), S.v1 - S.v0)), c = (S.v0 + S.v1) / 2;
+  let a = S.v1 - S.v0 === w ? S.v0 : c - w / 2; a = Math.min(Math.max(a, S.d0), S.d1 - w); S.v0 = a; S.v1 = a + w;
+}
+function setView(a, b) { S.v0 = a; S.v1 = b; clampView(); schedule(); }
+function zoom(k, at) { const x = at === undefined ? (S.v0 + S.v1) / 2 : at, w = Math.min(S.d1 - S.d0, Math.max(12, (S.v1 - S.v0) * k)), f = (x - S.v0) / (S.v1 - S.v0); setView(x - f * w, x - f * w + w); }
+
+/* ---------- drawing ---------- */
+const plots = ['priceplot', 'pnlplot'].map(id => { const el = $(id), [base, over] = el.querySelectorAll('canvas'); return { el, base, over, tip: el.querySelector('.tip'), c: base.getContext('2d'), oc: over.getContext('2d'), w: 0, h: 0 }; });
+const xOf = i => L + (i - S.v0) / (S.v1 - S.v0) * (plots[0].w - L - R);
+const iOf = x => S.v0 + (x - L) / (plots[0].w - L - R) * (S.v1 - S.v0);
+function colors() { const st = getComputedStyle(document.documentElement); for (const k of ['page', 'surface', 'ink', 'ink2', 'grid', 'axis', 's1', 's2', 's3', 's4', 'shade', 'mute']) C[k] = st.getPropertyValue('--' + k).trim(); C.gain = C.s3; C.loss = C.s2; }
+function resize() {
+  const q = window.devicePixelRatio || 1;
+  for (const p of plots) { const r = p.el.getBoundingClientRect(); p.w = r.width; p.h = r.height; for (const c of [p.base, p.over]) { c.width = Math.round(r.width * q); c.height = Math.round(r.height * q); c.getContext('2d').setTransform(q, 0, 0, q, 0, 0); } }
+}
+function ticks(lo, hi, n) { const raw = (hi - lo) / n, m = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw), out = []; for (let v = Math.ceil(lo / s) * s; v <= hi + s * 1e-9; v += s) out.push(v); let d = Math.max(0, -Math.floor(Math.log10(s) + 1e-9)); if (Math.abs(s / m - 2.5) < 1e-9) d++; return [out, Math.min(6, Math.max(0, m >= 10 ? 0 : d))]; }
+
+const STEPS = [[300], [900], [1800], [3600], [10800], [21600], [43200], [DAY], [2 * DAY], [7 * DAY], [0, 1], [0, 3], [0, 6], [0, 12], [0, 24]];
+function timeTicks() {
+  const W = plots[0].w - L - R, t0 = timeOf(S.v0), t1 = timeOf(S.v1), per = (t1 - t0) / W;
+  const st = STEPS.find(s => (s[0] || s[1] * 30.4 * DAY) / per >= 86) || STEPS[STEPS.length - 1], out = [];
+  if (st[0]) for (let s = Math.ceil(t0 / st[0]) * st[0]; s <= t1; s += st[0]) { const d = dt(s), day = s % DAY === 0; out.push([s, day ? d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] : clock(s), st[0] < DAY ? day : false]); }
+  else { const d = dt(t0); let m = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / st[1]) * st[1]; for (; ; m += st[1]) { const s = Date.UTC(Math.floor(m / 12), m % 12, 1) / 1000; if (s > t1) break; if (s >= t0) out.push([s, m % 12 ? MONTHS[m % 12] : String(m / 12), m % 12 === 0]); } }
+  const placed = [];
+  for (const major of [true, false]) for (const [s, label, mj] of out) if (mj === major) { const x = xOf(idxOf(s)); if (x >= L && x <= L + W + 1 && placed.every(p => Math.abs(p.x - x) > 58)) placed.push({ x, label, major }); }
+  return placed;
+}
+function frame(p, y0, y1, tk) {
+  const c = p.c; c.strokeStyle = C.grid; c.lineWidth = 1; c.beginPath();
+  for (const t of tk) { const x = Math.round(t.x) + .5; c.moveTo(x, y0); c.lineTo(x, y1); } c.stroke();
+}
+function timeAxis(p, y, tk) {
+  const c = p.c, W = p.w - R; c.strokeStyle = C.axis; c.beginPath(); c.moveTo(L, y + .5); c.lineTo(W, y + .5); c.stroke();
+  c.textBaseline = 'top';
+  for (const t of tk) { c.fillStyle = t.major ? C.ink : C.ink2; c.font = (t.major ? '600 ' : '') + '11px system-ui, sans-serif'; const w = c.measureText(t.label).width / 2; c.textAlign = 'center'; c.fillText(t.label, Math.min(Math.max(t.x, L + w), p.w - w - 2), y + 5); }
+}
+function yAxis(p, y, lo, hi, n, fmt) {
+  const c = p.c, [v, d] = ticks(lo, hi, n); c.font = '11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.lineWidth = 1;
+  for (const k of v) { const q = Math.round(y(k)) + .5; c.strokeStyle = C.grid; c.beginPath(); c.moveTo(L, q); c.lineTo(p.w - R, q); c.stroke(); c.fillStyle = C.ink2; c.fillText(fmt(k, d), L - 7, q); }
+}
+// Shades the part where the rules were chosen; `text` adds the explanation in the band above the plot.
+function midline(p, y0, y1, text) {
+  const c = p.c, a = L, b = p.w - R, x = xOf(idxOf(G.mid)), m = Math.min(Math.max(x, a), b);
+  if (m > a) { c.fillStyle = C.shade; c.fillRect(a, y0, m - a, y1 - y0); }
+  if (x > a && x < b) { c.strokeStyle = C.ink; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); }
+  if (!text) return;
+  c.font = '600 11px system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = C.ink; const y = y0 + 9;
+  const put = (list, room, align, at) => { for (const s of list) if (c.measureText(s).width < room - 12) { c.textAlign = align; c.fillText(s, at, y); return; } };
+  if (x > a) put(['Regole SCELTE su questi dati: risultato gonfiato', 'Scelte qui: gonfiato', 'Scelte'], m - a, 'right', m - 6);
+  if (x < b) put(['Regole solo LETTE: nessuna scelta su questi dati', 'Solo lette', 'Lette'], b - m, 'left', m + 6);
+}
+function tag(c, s, x, y) { c.font = '11px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; const w = c.measureText(s).width; c.fillStyle = C.surface; c.globalAlpha = .85; c.fillRect(x - 3, y - 8, w + 6, 16); c.globalAlpha = 1; c.fillStyle = C.ink2; c.fillText(s, x, y); }
+
+function drawPrice() {
+  const p = plots[0], c = p.c, W = p.w - L - R, right = p.w - R; c.clearRect(0, 0, p.w, p.h); drawn = [];
+  const yT = p.h - 22, posB = yT - 4, posT = posB - Math.max(50, p.h * .14), phB = posT - 10, phT = phB - 14, top = 0, pT = top + 24, pB = phT - 10, tk = timeTicks();
+  const i0 = Math.max(0, Math.floor(S.v0)), i1 = I.empty ? 0 : Math.min(I.n, Math.ceil(S.v1)), bw = W / (S.v1 - S.v0);
+  p.box = { top, bottom: posB, pT, pB };
+  $('pnote').textContent = '';
+  if (i1 <= i0) { frame(p, top, posB, tk); midline(p, top, posB, true); timeAxis(p, yT, tk); $('pmsg').textContent = I.empty ? I.why : 'Nessun prezzo per questo strumento nel periodo visibile.'; return; }
+  $('pmsg').textContent = '';
+  let lo = I.lo(i0, i1), hi = I.hi(i0, i1); const pad = (hi - lo) * .05 || hi * .001 || 1; lo -= pad; hi += pad;
+  const y = v => pB - (v - lo) / (hi - lo) * (pB - pT); p.y = y;
+  frame(p, top, posB, tk); yAxis(p, y, lo, hi, 6, (v, d) => num(v, d)); midline(p, top, posB, true);
+
+  c.save(); c.beginPath(); c.rect(L, top, W, posB - top); c.clip();
+  if (bw >= 4) {                                                        // candles: hollow up, filled down
+    const w = Math.max(2, Math.min(14, bw * .68)); c.lineWidth = 1; c.strokeStyle = C.ink2; c.beginPath();
+    for (let i = i0; i < i1; i++) { const x = Math.round(xOf(i + .5)) + .5; c.moveTo(x, y(I.h[i])); c.lineTo(x, y(I.l[i])); } c.stroke();
+    for (const up of [true, false]) { c.beginPath(); for (let i = i0; i < i1; i++) if (I.c[i] >= I.o[i] === up) { const a = y(Math.max(I.o[i], I.c[i])), b = y(Math.min(I.o[i], I.c[i])); c.rect(Math.round(xOf(i + .5) - w / 2) + .5, Math.round(a) + .5, Math.round(w), Math.max(1, Math.round(b - a))); } c.fillStyle = up ? C.surface : C.ink2; c.fill(); c.stroke(); }
+  } else {
+    c.strokeStyle = C.ink; c.lineWidth = bw > .5 ? 1.5 : 1; c.lineJoin = 'round'; c.beginPath();
+    if (bw >= 1) for (let i = i0; i < i1; i++) { const x = xOf(i + 1), q = y(I.c[i]); i === i0 ? c.moveTo(x, q) : c.lineTo(x, q); }
+    else for (let k = 0, first = true; k < W; k++) {
+      const a = Math.max(i0, Math.floor(iOf(L + k))), b = Math.min(i1, Math.floor(iOf(L + k + 1))); if (b <= a) continue;
+      const x = L + k + .5, q = y(I.c[a]); first ? c.moveTo(x, q) : c.lineTo(x, q); first = false;
+      c.lineTo(x, y(I.cl(a, b))); c.lineTo(x, y(I.ch(a, b))); c.lineTo(x, y(I.c[b - 1]));
+    }
+    c.stroke();
+  }
+  // Phase strip: height repeats what the color says.
+  const ph = [[C.s4, .4], [C.mute, .65], [C.s1, 1]]; let run = -1, from = 0;
+  const flush = (k, x) => { if (k >= 0) { const hh = (phB - phT) * ph[k][1]; c.fillStyle = ph[k][0]; c.fillRect(from, phB - hh, x - from, hh); } };
+  if (bw >= 1) { for (let i = i0; i < i1; i++) { const k = I.phase[i] - 1; if (k !== run) { flush(run, xOf(i)); run = k; from = xOf(i); } } flush(run, xOf(i1)); }
+  else { for (let k = 0; k < W; k++) { const a = Math.max(i0, Math.floor(iOf(L + k))), b = Math.min(i1, Math.floor(iOf(L + k + 1))); let best = -1, m = 0; if (b > a) for (let j = 0; j < 3; j++) { const v = I.pc[j][b] - I.pc[j][a]; if (v > m) { m = v; best = j; } } if (best !== run) { flush(run, L + k); run = best; from = L + k; } } flush(run, L + W); }
+
+  // Position area, averaged inside each pixel.
+  const mid = (posT + posB) / 2, amp = (posB - posT) / 2 - 2;
+  if (P) {
+    c.beginPath(); c.moveTo(Math.max(L, xOf(i0)), mid); let last = mid;
+    if (bw >= 1) for (let i = i0; i < i1; i++) { const q = mid - P.pos[i] / P.top * amp; c.lineTo(xOf(i), q); c.lineTo(xOf(i + 1), q); }
+    else for (let k = 0; k < W; k++) { const a = Math.max(i0, Math.floor(iOf(L + k))), b = Math.min(i1, Math.floor(iOf(L + k + 1))); if (b > a) last = mid - (P.cum[b] - P.cum[a]) / (b - a) / P.top * amp; c.lineTo(L + k + .5, last); }
+    c.lineTo(Math.min(right, xOf(i1)), mid); c.closePath(); c.fillStyle = C.s1; c.globalAlpha = .35; c.fill(); c.globalAlpha = 1; c.strokeStyle = C.s1; c.lineWidth = 1; c.stroke();
+  }
+  c.strokeStyle = C.axis; c.lineWidth = 1; c.beginPath(); c.moveTo(L, Math.round(mid) + .5); c.lineTo(right, Math.round(mid) + .5); c.stroke();
+  drawTrades(c, y, W); c.restore();
+
+  c.font = '11px system-ui, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'right'; c.fillStyle = C.ink2;
+  c.fillText('Fase', L - 7, (phT + phB) / 2);
+  if (P) { const s = num(P.top, P.top < 1 ? 2 : 1); c.fillText('+' + s, L - 7, posT + 5); c.fillText('0', L - 7, mid); c.fillText('−' + s, L - 7, posB - 5); }
+  tag(c, S.r < 0 ? 'Posizione media delle ' + nRules() + ' regole' : 'Posizione della regola ' + (S.r + 1), L + 6, posT + 6);
+  const lc = I.c[i1 - 1], ly = y(lc); c.textAlign = 'left'; c.fillStyle = C.ink; c.font = '600 11px system-ui, sans-serif'; c.fillText(price(lc), right + 6, Math.min(Math.max(ly, pT), pB));
+  timeAxis(p, yT, tk);
+}
+
+function visible(limit) {
+  if (!T) return [];
+  const out = [], e = lower(T.a, S.v1), b = T.w.b; for (let j = lower(T.a, S.v0 - T.longest - 1); j < e; j++) { const i = T.ids[j]; if (b[i] > S.v0) { out.push(i); if (out.length > limit) break; } }
+  return out;
+}
+function drawTrades(c, y, W) {
+  const all = S.r < 0, roomy = Math.floor(W / (all ? 20 : 12)), limit = all ? roomy : Math.floor(W / 4), ids = visible(limit), few = ids.length <= roomy;
+  let list = ids;
+  if (ids.length > limit) { list = S.sel >= 0 ? [S.sel] : []; $('pnote').textContent = 'Più di ' + num(limit) + ' operazioni sullo schermo: ingrandisci per vedere i segni.'; }
+  const w = T && T.w, r = few ? all ? 4.5 : 5.5 : 3;
+  for (const pass of [0, 1]) for (const i of list) {
+    const x0 = xOf(w.a[i]), x1 = xOf(w.b[i]), y0 = y(w.px[i]), y1 = y(w.qx[i]), up = w.net[i] >= 0, sel = i === S.sel; c.strokeStyle = c.fillStyle = up ? C.gain : C.loss;
+    if (pass === 0) { if (few || sel) { c.lineWidth = sel ? 2.5 : all ? 1 : 1.5; c.globalAlpha = all && !sel ? .4 : 1; c.setLineDash(up ? [] : [5, 3]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; } continue; }
+    const q = sel ? 7.5 : r, s = w.side[i] > 0 ? 1 : -1; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 - q, y0 + s * q * 1.7); c.lineTo(x0 + q, y0 + s * q * 1.7); c.closePath();
+    const own = c.fillStyle; c.strokeStyle = C.surface; c.lineWidth = few ? 3 : 1.5; c.stroke(); c.fill();
+    const k = sel ? 5 : few ? all ? 3.2 : 4 : 2.2;
+    c.beginPath(); if (up) c.arc(x1, y1, k, 0, 6.2832); else { c.moveTo(x1 - k, y1 - k); c.lineTo(x1 + k, y1 + k); c.moveTo(x1 + k, y1 - k); c.lineTo(x1 - k, y1 + k); }
+    c.strokeStyle = C.surface; c.lineWidth = up ? 3 : few ? 5 : 3; c.stroke(); if (up) c.fill(); else { c.strokeStyle = own; c.lineWidth = few ? 2.2 : 1.4; c.stroke(); }
+    drawn.push([x0, y0 + s * q, i], [x1, y1, i]);
+  }
+}
+
+function seriesOn() { return SERIES.filter(s => E.eq[s[0]] && !S.hidden.has(s[0])); }
+function dayRange() { let a = 0; while (a < E.m && E.x[a + 1] <= S.v0 + 1e-6) a++; let b = E.m; while (b > a && E.x[b] > S.v1 + 1e-6) b--; return [a, b]; }
+function valueAt(e, x) { const j = lower(E.x, x); if (j <= 0) return e[0]; if (j > E.m) return e[E.m]; const w = E.x[j] - E.x[j - 1]; return w > 0 ? e[j - 1] + (e[j] - e[j - 1]) * (x - E.x[j - 1]) / w : e[j]; }
+function drawPnl() {
+  const p = plots[1], c = p.c, right = p.w - R, yT = p.h - 22, pT = 24, pB = yT - 4, tk = timeTicks(), on = seriesOn(); c.clearRect(0, 0, p.w, p.h);
+  p.box = { top: 0, bottom: pB };
+  let lo = Infinity, hi = -Infinity; const a = Math.max(0, lower(E.x, S.v0) - 1), b = Math.min(E.m, lower(E.x, S.v1));
+  for (const [k] of on) { const e = E.eq[k]; for (let i = a; i <= b; i++) if (E.x[i] >= S.v0 && E.x[i] <= S.v1) { lo = Math.min(lo, e[i]); hi = Math.max(hi, e[i]); } for (const x of [S.v0, S.v1]) { const v = valueAt(e, x); lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  if (!(hi >= lo)) { lo = S.cap * .95; hi = S.cap * 1.05; }
+  const pad = Math.max((hi - lo) * .07, S.cap * .0005); lo -= pad; hi += pad;
+  const y = v => pB - (v - lo) / (hi - lo) * (pB - pT); p.y = y;
+  frame(p, 0, pB, tk); yAxis(p, y, lo, hi, 5, (v, d) => (Math.max(-lo, hi) >= 1e7 ? num(v / 1e6, hi - lo < 1e7 ? 2 : 0) + ' mln' : num(v, d)) + ' $'); midline(p, 0, pB, true);
+  if (S.cap > lo && S.cap < hi) { c.strokeStyle = C.mute; c.lineWidth = 1; c.beginPath(); c.moveTo(L, Math.round(y(S.cap)) + .5); c.lineTo(right, Math.round(y(S.cap)) + .5); c.stroke(); }
+  c.save(); c.beginPath(); c.rect(L, 0, right - L, pB); c.clip(); c.lineJoin = 'round';
+  for (const [k, , , col] of on.slice().reverse()) { const e = E.eq[k]; c.strokeStyle = C[col.slice(2)]; c.lineWidth = k === 'net' ? 2.5 : 1.75; c.beginPath(); for (let i = a; i <= b; i++) i === a ? c.moveTo(xOf(E.x[i]), y(e[i])) : c.lineTo(xOf(E.x[i]), y(e[i])); c.stroke(); }
+  c.restore();
+  const xe = Math.min(S.v1, E.x[E.m]), lab = on.map(([k, , short, col]) => ({ short, col: C[col.slice(2)], y: y(valueAt(E.eq[k], xe)) })).sort((u, v) => u.y - v.y);
+  for (const q of lab) { q.at = q.y; } for (let i = 1; i < lab.length; i++) lab[i].at = Math.max(lab[i].at, lab[i - 1].at + 14);
+  if (lab.length) { let over = lab[lab.length - 1].at - (pB - 6); if (over > 0) for (let i = lab.length - 1; i >= 0; i--) { lab[i].at = Math.min(lab[i].at, i === lab.length - 1 ? pB - 6 : lab[i + 1].at - 14); } }
+  c.font = '11px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  for (const q of lab) { c.fillStyle = q.col; c.fillRect(right + 5, q.at - 4, 8, 8); c.fillStyle = C.ink; c.fillText(q.short, right + 17, q.at); }
+  timeAxis(p, yT, tk);
+}
+
+let pending = false, settle = 0;
+function draw() { const t = performance.now(); drawPrice(); drawPnl(); overlay(); MONITOR.last = performance.now() - t; }
+function schedule() {
+  if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); }
+  clearTimeout(settle); settle = setTimeout(details, 110);
+}
+
+/* ---------- hover ---------- */
+function overlay() {
+  for (const p of plots) p.oc.clearRect(0, 0, p.w, p.h);
+  if (!hover) { for (const p of plots) p.tip.style.display = 'none'; return; }
+  const x = hover.x; plots.forEach(p => { if (!p.box) return; const c = p.oc; c.strokeStyle = C.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(Math.round(x) + .5, p.box.top); c.lineTo(Math.round(x) + .5, p.box.bottom); c.stroke(); });
+  const i = iOf(x), p = plots[hover.k], other = plots[1 - hover.k]; other.tip.style.display = 'none';
+  // Values at the last day end already reached under the cursor.
+  const j = Math.max(0, Math.min(E.m, lower(E.x, i + 1e-6) - 1)), on = seriesOn();
+  { const q = plots[1], c = q.oc; if (q.y) for (const [k, , , col] of on) { const X = xOf(E.x[j]); if (X < L - 1 || X > q.w - R + 1) continue; c.fillStyle = C[col.slice(2)]; c.strokeStyle = C.surface; c.lineWidth = 2; c.beginPath(); c.arc(X, q.y(E.eq[k][j]), 4.5, 0, 6.2832); c.stroke(); c.fill(); } }
+  let html = '';
+  if (hover.k === 1) {
+    html = '<b>' + (j ? date(E.q.days[E.i0 + j - 1]) + ', fine giornata' : date(S.start) + ', inizio del periodo') + '</b><table>' + on.map(([k, n, , col]) => `<tr><td><span class="chip" style="background:var(${col})"></span>${n}</td><td>${num(E.eq[k][j])} $</td><td>${sgn((E.eq[k][j] / S.cap - 1) * 100, 1)}%</td></tr>`).join('') + '</table>';
+  } else if (!I.empty && i >= 0 && i < I.n) {
+    let best = -1, d = 14; const hit = new Set();
+    for (const [a, b, t] of drawn) { const q = Math.hypot(a - x, b - hover.y); if (q < 14) hit.add(t); if (q < d) { d = q; best = t; } }
+    html = best >= 0 ? tradeTip(best, hit.size - 1) : barTip(Math.floor(i));
+    if (best >= 0) { const w = T.w, c = p.oc; c.save(); c.beginPath(); c.rect(L, 0, p.w - L - R, p.box.pB + 8); c.clip(); c.strokeStyle = w.net[best] >= 0 ? C.gain : C.loss; c.lineWidth = 3; c.setLineDash(w.net[best] >= 0 ? [] : [6, 3]); c.beginPath(); c.moveTo(xOf(w.a[best]), p.y(w.px[best])); c.lineTo(xOf(w.b[best]), p.y(w.qx[best])); c.stroke(); c.restore(); }
+  }
+  p.tip.innerHTML = html; p.tip.style.display = html ? 'block' : 'none';
+  if (html) { const w = p.tip.offsetWidth, h = p.tip.offsetHeight; p.tip.style.left = (x + 16 + w > p.w - 4 ? Math.max(2, x - w - 16) : x + 16) + 'px'; p.tip.style.top = Math.max(2, Math.min(hover.y + 14, p.h - h - 4)) + 'px'; }
+}
+function barTip(i) {
+  const agg = Math.floor(iOf(hover.x + .5)) - Math.floor(iOf(hover.x - .5)) > 1;
+  return `<b>${stamp(I.t[i])}</b><table>${[['Apertura', I.o[i]], ['Massimo', I.h[i]], ['Minimo', I.l[i]], ['Chiusura', I.c[i]]].map(r => `<tr><td>${r[0]}</td><td>${price(r[1])}</td></tr>`).join('')}<tr><td>Fase${agg ? ' di questa barra' : ''}</td><td>${PHASES[I.phase[i]] || PHASES[0]}</td></tr>${P ? `<tr><td>Posizione${S.r < 0 ? ' media' : ''}</td><td>${sgn(P.pos[i], 2)} volte il capitale</td></tr>` : ''}</table>`;
+}
+function tradeTip(i, more) {
+  const w = T.w, a = w.a[i], b = w.b[i], up = w.net[i] >= 0;
+  return `<b>${w.side[i] > 0 ? '▲ Lungo' : '▼ Corto'}, regola ${w.rule[i] + 1}: ${up ? 'guadagno' : 'perdita'}</b><div class="dim">${esc(ruleText(w.rule[i]))}</div><table>
+<tr><td>Ingresso</td><td>${stamp(I.t[a])}</td><td>${price(w.px[i])}</td></tr><tr><td>Uscita</td><td>${stamp(timeOf(b))}</td><td>${price(w.qx[i])}</td></tr>
+<tr><td>Durata</td><td colspan="2">${span(timeOf(b) - I.t[a])}, ${num(b - a)} barre</td></tr><tr><td>Taglia</td><td colspan="2">${num(w.size[i], 2)} volte il capitale</td></tr>
+<tr><td>Risultato netto</td><td colspan="2"><b>${sgn(w.net[i] * S.cap, 2)} $, ${sgn(w.net[i] * 1e4, 1)} pb</b></td></tr></table>${more > 0 ? `<div class="dim">e altre ${more} operazioni in questo punto</div>` : ''}`;
+}
+
+/* ---------- tiles, notes, table ---------- */
+function details() {
+  clearTimeout(settle);
+  const [a, b] = dayRange(), e = E.eq, n = b - a, q = E.q, tile = (l, v, s) => `<div class="kpi"><span>${l}</span><b>${v}</b><span>${s}</span></div>`;
+  const sh = k => { if (!q[k] || n < 5) return null; let m = 0, v = 0; for (let i = a; i < b; i++) m += q[k][E.i0 + i] || 0; m /= n; for (let i = a; i < b; i++) v += ((q[k][E.i0 + i] || 0) - m) ** 2; return v > 0 ? m / Math.sqrt(v / (n - 1)) * Math.sqrt(G.year) : null; };
+  const ids = visible(Infinity), none = 'n.d.', se = n >= 5 ? 'errore std ±' + num(Math.sqrt(G.year / n), 2) + (n < 60 ? ', pochi giorni' : '') : 'servono almeno 5 giorni';
+  let gain = 0, dd = 0, ddp = 0; if (e.net && n) { gain = e.net[b] - e.net[a]; let top = e.net[a]; for (let i = a; i <= b; i++) { top = Math.max(top, e.net[i]); if (e.net[i] / top - 1 < ddp) { ddp = e.net[i] / top - 1; dd = e.net[i] - top; } } }
+  let won = 0; if (T) for (const i of ids) won += T.w.net[i] > 0;
+  const s1 = sh('net'), s2 = sh('gross'), ok = e.net && n, who = I.empty ? 'dati dello strumento assenti' : S.s + (S.r < 0 ? ', somma delle ' + nRules() + ' regole' : ', regola ' + (S.r + 1));
+  $('kpis').innerHTML = tile('Guadagno netto', ok ? sgn(gain) + ' $' : none, ok ? sgn(gain / e.net[a] * 100, 1) + '% in ' + num(n) + ' giorni' : 'nessun giorno intero visibile')
+    + tile('Sharpe netto', s1 === null ? none : sgn(s1, 2), se) + tile('Sharpe lordo', s2 === null ? none : sgn(s2, 2), 'senza costi')
+    + tile('Perdita massima', ok ? num(dd) + ' $' : none, ok ? num(ddp * 100, 1) + '% dal massimo' : '')
+    + tile('Operazioni', I.empty ? none : num(ids.length), who) + tile('In guadagno', ids.length ? num(won / ids.length * 100, 1) + '%' : none, 'operazioni nette positive')
+    + tile('Costi pagati', ok && E.cost ? num(E.cost[b] - E.cost[a]) + ' $' : none, 'ipotesi: ' + num(G.cost_bp, G.cost_bp % 1 ? 1 : 0) + ' pb');
+  const t0 = timeOf(S.v0), t1 = timeOf(S.v1), xm = idxOf(G.mid), share = Math.max(0, Math.min(1, (xm - S.v0) / (S.v1 - S.v0)));
+  $('warn').innerHTML = share > .001 ? `<b>${share > .999 ? 'Tutto il periodo visibile' : percent(Math.max(1, Math.round(share * 100))) + ' del periodo visibile'} viene prima del ${date(G.mid)}, quando le regole sono state scelte su questi stessi dati.</b> I numeri qui sotto sono gonfiati.` : G.mid >= timeOf(S.d1) - 1 && S.p === 'dopo' ? 'Nessun dato dopo la scelta delle regole.' : '';
+  $('prange').textContent = t1 - t0 < 20 * DAY ? stamp(t0) + ' – ' + stamp(t1) : date(t0) + ' – ' + date(t1);
+  $('fromview').disabled = S.v0 <= S.d0 + 1e-6 && S.v1 >= S.d1 - 1e-6;
+  rows = ids; if (S.sort === 'net') rows.sort((i, j) => S.dir * (T.w.net[i] - T.w.net[j])); else if (S.dir < 0) rows.reverse();
+  table(); legends(); hash(t0, t1);
+}
+const COLS = [['Ingresso', 'a', 'l'], ['Uscita', '', 'l'], ['Verso', '', 'l'], ['Regola', ''], ['Taglia', ''], ['Prezzo ingresso', ''], ['Prezzo uscita', ''], ['Durata', ''], ['Netto, $', 'net'], ['Netto, pb', '']];
+function table() {
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)); S.page = Math.min(Math.max(0, S.page), pages - 1); const w = T && T.w;
+  $('ttitle').textContent = 'Operazioni visibili su ' + S.s + ': ' + num(rows.length); $('pg').textContent = 'pagina ' + num(S.page + 1) + ' di ' + num(pages); $('pgprev').disabled = !S.page; $('pgnext').disabled = S.page >= pages - 1;
+  $('trades').tHead.innerHTML = '<tr>' + COLS.map(([n, k, l]) => `<th class="${l || ''}"${k && k === S.sort ? ` aria-sort="${S.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${k ? `<button type="button" data-sort="${k}">${n}${k === S.sort ? S.dir > 0 ? ' ↑' : ' ↓' : ''}</button>` : n}</th>`).join('') + '</tr>';
+  $('trades').tBodies[0].innerHTML = rows.slice(S.page * PAGE, S.page * PAGE + PAGE).map(i => `<tr data-i="${i}"${i === S.sel ? ' class="sel"' : ''}><td class="l"><button type="button">${stamp(I.t[w.a[i]])}</button></td><td class="l">${stamp(timeOf(w.b[i]))}</td><td class="l">${w.side[i] > 0 ? '▲ lungo' : '▼ corto'}</td><td title="${esc(ruleText(w.rule[i]))}">${w.rule[i] + 1}</td><td>${num(w.size[i], 2)}</td><td>${price(w.px[i])}</td><td>${price(w.qx[i])}</td><td>${span(timeOf(w.b[i]) - I.t[w.a[i]])}</td><td><span class="chip" style="background:var(${w.net[i] >= 0 ? '--s3' : '--s2'})"></span>${sgn(w.net[i] * S.cap, 2)}</td><td>${sgn(w.net[i] * 1e4, 1)}</td></tr>`).join('') || `<tr><td class="l" colspan="10">Nessuna operazione nel periodo visibile.</td></tr>`;
+}
+function legends() {
+  const v = (d, w = 12) => `<svg width="${w}" height="12" viewBox="0 0 ${w} 12" aria-hidden="true">${d}</svg>`, f = family();
+  $('ptitle').textContent = S.s + ', ' + G.label + (S.r < 0 ? '' : ': regola ' + (S.r + 1) + (ruleText(S.r) ? ', ' + ruleText(S.r) : ''));
+  $('plegend').innerHTML = [v('<path d="M6 1 11 10H1z" fill="var(--ink2)"/>') + 'ingresso lungo', v('<path d="M6 11 11 2H1z" fill="var(--ink2)"/>') + 'ingresso corto', v('<path d="M0 6H20" stroke="var(--s3)" stroke-width="2"/><circle cx="16" cy="6" r="4" fill="var(--s3)"/>', 21) + 'uscita in guadagno', v('<path d="M0 6H11" stroke="var(--s2)" stroke-width="2" stroke-dasharray="4 2"/><path d="M12 2l8 8m0-8l-8 8" stroke="var(--s2)" stroke-width="2"/>', 21) + 'uscita in perdita', v('<rect y="7" width="12" height="5" fill="var(--s4)"/>') + 'range', v('<rect y="4" width="12" height="8" fill="var(--mute)"/>') + 'incerta', v('<rect width="12" height="12" fill="var(--s1)"/>') + 'trend'].map(s => `<span>${s}</span>`).join('');
+  $('ntitle').textContent = 'Portafoglio di ' + num(S.cap) + ' $, ' + (S.m === 'gruppo' ? 'tutto il gruppo' : 'solo ' + S.s);
+  $('nlegend').innerHTML = SERIES.filter(s => E.eq[s[0]]).map(([k, n, , col]) => `<button type="button" data-k="${k}" aria-pressed="${!S.hidden.has(k)}" title="Mostra o nascondi"><span class="chip" style="background:var(${col})"></span>${n}</button>`).join('');
+  const note = ['Capitale da ' + num(S.cap) + ' $ il ' + date(S.start) + '.'];
+  if (S.r >= 0) note.push(S.m === 'gruppo' ? 'Il portafoglio del gruppo contiene tutte le regole: per vedere solo la regola ' + (S.r + 1) + ' scegli «Solo questo strumento».' : 'Netta e lorda sono della sola regola ' + (S.r + 1) + (f.twin ? '; la gemella è la media di tutte le sue regole.' : '.'));
+  if (!f.twin) note.push('Questa strategia non usa la fase, quindi non ha una gemella.');
+  $('nnote').textContent = note.join(' ');
+}
+
+function hash(t0, t1) {
+  const q = new URLSearchParams({ gruppo: S.g, strumento: S.s, strategia: S.f, regola: S.r < 0 ? 'tutte' : S.r + 1, periodo: S.p, vista: S.m, capitale: S.cap, da: iso(t0), a: iso(t1), tema: S.theme === 'dark' ? 'scuro' : 'chiaro' });
+  if (S.shift) q.set('indietro', S.shift);
+  try { history.replaceState(null, '', '#' + q.toString().replace(/%3A/g, ':')); } catch (e) { /* the address is a convenience only */ }
+}
+
+/* ---------- control flow ---------- */
+function fill(el, list, value) { el.innerHTML = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); el.value = value; }
+function controls() {
+  fill($('group'), MON.groups.map(g => [g.id, g.label]), S.g); fill($('inst'), G.instruments.map(s => [s, s]), S.s); fill($('fam'), G.families.map(f => [f.id, f.label]), S.f);
+  fill($('rule'), [[-1, 'Tutte']].concat(Array.from({ length: nRules() }, (_, r) => [r, (r + 1) + (ruleText(r) ? ': ' + ruleText(r) : '')])), S.r); $('rule').title = S.r < 0 ? '' : ruleText(S.r);
+  $('period').querySelector('[value=vista]').hidden = S.p !== 'vista'; $('period').value = S.p; $('cap').value = S.cap;
+  $('mg').setAttribute('aria-pressed', S.m === 'gruppo'); $('ms').setAttribute('aria-pressed', S.m !== 'gruppo');
+  $('prev').disabled = !SPAN[S.p]; $('next').disabled = !SPAN[S.p] || !S.shift; $('theme').textContent = S.theme === 'dark' ? 'Tema chiaro' : 'Tema scuro';
+}
+function load(g, s) {
+  const key = g.id + '/' + s;
+  if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return Promise.resolve(v); }
+  return new Promise(done => {
+    const file = 'd_' + encodeURIComponent(g.id) + '_' + encodeURIComponent(s) + '.js', el = document.createElement('script');
+    const end = why => { el.remove(); let v; try { const raw = !why && window.MON_DATA && window.MON_DATA[key]; if (raw && raw.n > 0) { v = unpack(raw, g); delete window.MON_DATA[key]; cache.set(key, v); if (cache.size > 3) cache.delete(cache.keys().next().value); } else why = why || 'Il file ' + file + ' non contiene barre per ' + key + '.'; } catch (e) { why = 'Il file ' + file + ' non si può leggere: ' + e.message; } if (!v) { v = placeholder(g); v.why = why; } done(v); };
+    el.onload = () => end(''); el.onerror = () => end('Manca il file ' + file + '. Il portafoglio del gruppo resta visibile.'); el.src = file; document.head.appendChild(el);
+  });
+}
+// view: [from, to] in epoch seconds, or nothing for the whole period.
+async function show(view) {
+  const my = ++token; G = MON.groups.find(g => g.id === S.g) || MON.groups[0]; S.g = G.id;
+  if (!G.instruments.includes(S.s)) S.s = G.instruments[0]; if (!G.families.some(f => f.id === S.f)) S.f = G.families[0].id; if (S.r >= nRules()) S.r = -1;
+  controls(); if (!I || I.key !== S.g + '/' + S.s) { $('pmsg').textContent = 'Carico ' + S.s + '…'; const v = await load(G, S.s); if (my !== token) return; v.key = S.g + '/' + S.s; I = v; }
+  pick(); if (view && (view[1] <= bounds()[0] || view[0] >= bounds()[1])) { S.p = 'tutto'; controls(); }
+  build(view); S.page = 0; draw(); details();
+}
+const keep = () => I && E ? (S.v0 <= S.d0 + 1e-6 && S.v1 >= S.d1 - 1e-6 ? null : [timeOf(S.v0), timeOf(S.v1)]) : null;
+function theme() { document.documentElement.dataset.theme = S.theme; colors(); }
+function focusTrade(i) {
+  S.sel = i; const w = T.w, len = w.b[i] - w.a[i], pad = Math.max(15, len * .6); setView(w.a[i] - pad, w.b[i] + pad); details();
+  $('priceplot').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function parseHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), g = k => q.get(k), when = s => { if (!s) return NaN; if (/^\d{9,}$/.test(s)) return +s; return Date.parse(/T/.test(s) ? s + (/Z$/.test(s) ? '' : 'Z') : s + 'T00:00:00Z') / 1000; };
+  if (g('gruppo')) S.g = g('gruppo'); if (g('strumento')) S.s = g('strumento'); if (g('strategia')) S.f = g('strategia');
+  if (g('regola')) S.r = /^\d+$/.test(g('regola')) ? Math.max(-1, +g('regola') - 1) : -1;
+  if (g('periodo') && [...$('period').options].some(o => o.value === g('periodo'))) S.p = g('periodo'); if (g('vista')) S.m = g('vista') === 'strumento' ? 'strumento' : 'gruppo';
+  if (+g('capitale') > 0) S.cap = +g('capitale'); S.shift = Math.max(0, parseInt(g('indietro')) || 0); if (g('tema')) S.theme = g('tema') === 'scuro' ? 'dark' : 'light';
+  const a = when(g('da')), b = when(g('a')), view = a < b ? [a, b] : null; if (S.p === 'vista') { if (view) S.box = view; else S.p = 'dopo'; } return view;
+}
+
+function wire() {
+  const on = (id, f, ev = 'change') => $(id).addEventListener(ev, f), clear = () => { S.sel = -1; };
+  on('group', e => { S.g = e.target.value; S.s = null; S.shift = 0; if (S.p === 'vista') S.p = 'dopo'; clear(); show(); }); on('inst', e => { const v = keep(); S.s = e.target.value; clear(); show(v); });
+  on('fam', e => { const v = keep(); S.f = e.target.value; S.r = -1; clear(); show(v); }); on('rule', e => { const v = keep(); S.r = +e.target.value; clear(); show(v); });
+  on('period', e => { S.p = e.target.value; S.shift = 0; show(); }); on('prev', () => { const a = bounds()[0]; S.shift++; if (bounds()[0] === a) S.shift--; show(); }, 'click'); on('next', () => { S.shift = Math.max(0, S.shift - 1); show(); }, 'click');
+  on('cap', e => { const v = +e.target.value; if (v > 0) { S.cap = v; show(keep()); } else e.target.value = S.cap; });
+  on('mg', () => { const v = keep(); S.m = 'gruppo'; show(v); }, 'click'); on('ms', () => { const v = keep(); S.m = 'strumento'; show(v); }, 'click');
+  on('theme', () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; theme(); controls(); draw(); details(); }, 'click');
+  on('fromview', () => { S.box = [timeOf(S.v0), timeOf(S.v1)]; S.p = 'vista'; show(); }, 'click');
+  on('nlegend', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; S.hidden.has(k) ? S.hidden.delete(k) : S.hidden.add(k); draw(); legends(); }, 'click');
+  on('pgprev', () => { S.page--; table(); }, 'click'); on('pgnext', () => { S.page++; table(); }, 'click');
+  on('trades', e => { const h = e.target.closest('[data-sort]'), r = e.target.closest('tr[data-i]'); if (h) { const k = h.dataset.sort; S.dir = S.sort === k ? -S.dir : 1; S.sort = k; S.page = 0; details(); } else if (r) focusTrade(+r.dataset.i); }, 'click');
+  plots.forEach((p, k) => {
+    const o = p.over; let drag = null;
+    const at = e => { const r = o.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    o.addEventListener('wheel', e => { e.preventDefault(); if (!E) return; const u = e.deltaMode ? 30 : 1, W = p.w - L - R; if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const d = (e.deltaX || e.deltaY) * u / W * (S.v1 - S.v0); setView(S.v0 + d, S.v1 + d); } else zoom(Math.exp(Math.max(-300, Math.min(300, e.deltaY * u)) * .0018), Math.min(S.v1, Math.max(S.v0, iOf(at(e)[0])))); }, { passive: false });
+    o.addEventListener('pointerdown', e => { if (e.button || !E) return; drag = { x: e.clientX, v0: S.v0, v1: S.v1 }; o.setPointerCapture(e.pointerId); });
+    o.addEventListener('pointermove', e => {
+      if (!E) return; const [x, y] = at(e);
+      if (drag) { const d = (drag.x - e.clientX) / (p.w - L - R) * (drag.v1 - drag.v0); hover = null; o.style.cursor = 'grabbing'; let a = drag.v0 + d; a = Math.min(Math.max(a, S.d0), S.d1 - (drag.v1 - drag.v0)); setView(a, a + drag.v1 - drag.v0); return; }
+      hover = x >= L && x <= p.w - R ? { x, y, k } : null; overlay();
+    });
+    const up = () => { drag = null; o.style.cursor = ''; }; o.addEventListener('pointerup', up); o.addEventListener('pointercancel', up);
+    o.addEventListener('pointerleave', () => { if (!drag) { hover = null; if (E) overlay(); } }); o.addEventListener('dblclick', () => { if (E) setView(S.d0, S.d1); });
+  });
+  addEventListener('keydown', e => {
+    if (!E || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; const w = (S.v1 - S.v0) * .15;
+    const act = { ArrowLeft: () => setView(S.v0 - w, S.v1 - w), ArrowRight: () => setView(S.v0 + w, S.v1 + w), '+': () => zoom(.7), '=': () => zoom(.7), '-': () => zoom(1 / .7), Home: () => setView(S.d0, S.d1), Escape: () => { S.sel = -1; draw(); table(); } }[e.key];
+    if (act) { e.preventDefault(); act(); }
+  });
+  new ResizeObserver(() => { resize(); if (E) draw(); }).observe($('priceplot')); addEventListener('hashchange', () => { const v = parseHash(); theme(); show(v); });
+}
+
+// Small hook for checks: state, timing of the last redraw, repeated redraws at several zooms.
+const MONITOR = window.MONITOR = { S, last: 0, get data() { return { I, T, P, E, rows, drawn }; }, bench(n = 40) { const a = S.v0, b = S.v1, out = []; for (let k = 0; k < n; k++) { const w = (S.d1 - S.d0) * .8 ** (k % 20); S.v0 = S.d0 + (S.d1 - S.d0 - w) * .4; S.v1 = S.v0 + w; draw(); plots[0].c.getImageData(0, 0, 1, 1); out.push(this.last); } S.v0 = a; S.v1 = b; draw(); return out; } };
+
+if (!window.MON || !MON.groups || !MON.groups.length) { $('warn').textContent = window.MON_ERR ? 'Manca index.js accanto a questa pagina: esegui prima l\'esportatore dei dati.' : 'index.js non contiene gruppi.'; }
+else { S.cap = MON.capital || 10000; $('gen').textContent = 'Dati esportati il ' + stamp(Date.parse(MON.generated) / 1000) + ' UTC'; const v = parseHash(); theme(); resize(); wire(); show(v); }
+</script>
+</body>
+</html>
