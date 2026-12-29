@@ -1,0 +1,51 @@
+{
+ "code_sha256": "6db90816f2d06cea6084e5af49ea66693b2e4398f6ce03916284da242e3a5f58",
+ "groups": [
+  "crypto",
+  "intraday_commodity",
+  "intraday_crypto",
+  "intraday_forex",
+  "intraday_index"
+ ],
+ "members": [
+  [
+   "crypto",
+   "model",
+   "phase"
+  ],
+  [
+   "crypto",
+   "compression",
+   "phase"
+  ],
+  [
+   "crypto",
+   "mlp",
+   "strategy"
+  ],
+  [
+   "intraday_crypto",
+   "model",
+   "phase"
+  ],
+  [
+   "intraday_forex",
+   "model",
+   "phase"
+  ],
+  [
+   "intraday_commodity",
+   "model",
+   "phase"
+  ],
+  [
+   "intraday_index",
+   "model",
+   "phase"
+  ]
+ ],
+ "m": {
+  "phase": 6,
+  "strategy": 1
+ }
+}
