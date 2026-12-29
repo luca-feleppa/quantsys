@@ -107,3 +107,21 @@ def test_entry_rule_and_filter():
 def test_holm_counts_every_frozen_hypothesis():
     assert V.holm([.01, .04, .03], 3) == pytest.approx([.03, .06, .06])
     assert V.holm([.02], 3) == pytest.approx([.06])
+
+
+def test_a_twin_that_loses_its_fees_gives_no_alpha():
+    # No skill, both lose by trading: only the comparison with free trading stays quiet.
+    g, t = np.random.default_rng(8), pd.date_range("2022", periods=365, tz="UTC")
+    gross = pd.DataFrame(g.normal(0, .01, (365, 2)), index=t, columns=["long", "trend"])
+    gross["trend_phase"] = .8 * gross["trend"] + g.normal(0, .002, 365)
+    net = gross - pd.DataFrame({"long": 0., "trend": .004, "trend_phase": .0005}, index=t)
+    x = J.score_card(net, gross, "2022-01-01", "2023-01-01", 365, 1e-3)["trend_phase"]
+    assert x["t_alpha"] < 0 < J.alpha(net["trend_phase"].values, net[["trend", "long"]].values)[1]
+
+
+def test_no_reading_before_every_group_is_developed(tmp_path, monkeypatch):
+    monkeypatch.setattr(V, "OUT", tmp_path)
+    for g in V.GROUPS[:-1]:
+        V.file(g, "dev").write_text('{"enters": {"model": true}}', encoding="utf-8")
+    with pytest.raises(SystemExit, match="development still to compute"):
+        V.admitted()

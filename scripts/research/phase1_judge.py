@@ -15,6 +15,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 import phase1_engine as E                                               # noqa: E402
 import phase1_lib as L                                                  # noqa: E402
+import phase1_verdict as V                                              # noqa: E402
 
 DEV, VAL, TEST = "2023-01-01", "2024-01-01", "2026-10-22"
 KINDS = ("crypto", *L.GROUPS)
@@ -216,7 +217,7 @@ def score_card(R, G, start, end, year, fee) -> dict:
         out[c] = {"sharpe": float(E.sharpe(v, year)), "sharpe_gross": float(E.sharpe(g[c].values, year)), "yearly": float(v.mean() * year), "t": float(t_hac(v)),
                   "break_even_bp": 1e4 * fee * float(g[c].mean()) / paid if paid > 0 else None}
         if c in PAIRS:
-            a, t = alpha(v, x[[*PAIRS[c], "long"]].values)
+            a, t = alpha(v, g[[*PAIRS[c], "long"]].values)              # against free trading: selling a twin that loses only its fees is not skill
             out[c] |= {"against": [*PAIRS[c], "long"], "alpha_yearly": a * year, "t_alpha": t}
     return out
 
@@ -315,7 +316,7 @@ def main() -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
     t0, path = time.time(), OUT / f"phase1_{a.stage}_{a.kind}.json"
-    frozen, code = Path(f"data/phase1/frozen_{a.kind}.json"), digest(*(Path(__file__).parent / f"phase1_{n}.py" for n in ("judge", "lib", "engine", "nets")))
+    frozen, code = Path(f"data/phase1/frozen_{a.kind}.json"), digest(*(Path(__file__).parent / f"phase1_{n}.py" for n in ("judge", "lib", "engine", "nets", "verdict")))
     if a.stage == "dev":
         if list(OUT.glob("phase1_*val_*")):
             raise SystemExit("a validation was read: no group can be chosen again")
@@ -327,6 +328,7 @@ def main() -> int:
         inn = d["enters"]
         if not any(inn.values()):
             raise SystemExit("this group did not enter: closed on development")
+        V.admitted()                                                    # every group has its development before the first reading
         if d["frozen_sha256"] != digest(frozen):
             raise SystemExit("the frozen rules are not the published ones")
         if a.stage == "test":
