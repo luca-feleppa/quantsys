@@ -6,6 +6,12 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ---
 
+## 2027-01-02 — Double confirmation for strategies
+
+After a passed gate, a strategy must also pass on a second independent sample before it is declared profitable. THEORY §12.1, D-73.
+
+---
+
 ## 2026-12-29 — PHASE1, the phase is recognised but not shown to pay
 
 Trend and range phases: recognised on hourly crypto in 2024-2026 (D 0.112, p 0.002), not above the threshold in the other five cases; the only strategy that reached the test has net Sharpe 0.97, p 0.053. `scripts/research/phase1_*.py`, THEORY §12, D-72.

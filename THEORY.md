@@ -444,6 +444,8 @@ This section is the **synthesis of outcomes**, not the chronicle: every closed l
 4. **A negative outcome gets written down anyway.** Documented kills are the vaccine against involuntary re-testing.
 5. **After every sweep the production state is restored**: env cleared, sandboxes deleted, clean run.
 
+**Double confirmation for strategies (from 2027-01-02).** A strategy is declared profitable only if, after the gate, the same unchanged rule passes at 5% on a second independent sample, named in the pre-registration. With 50 independent gates at 5% the probability of at least one false PASS is 92%; with the confirmation it falls to about 12%. The yardstick is a 12-month Italian Treasury bill, net of costs and taxes (D-57, D-73).
+
 **Ex-ante count condition.** If a gate carries a minimum-sample condition (per regime, per expiry), verify it **before** spending GPU: if it is model-independent the outcome is predetermined, and the experiment returns "no conclusion" instead of a result. Two gates were closed this way without an hour of training.
 
 **Comparisons only at equal scaler.** A candidate must be judged against a **baseline retrained on the same dataset and scaler**, never against the incumbent model: scaler distribution shift produces QLIKE differences of order 4-5%, i.e. larger than the effect being measured.

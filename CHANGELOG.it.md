@@ -6,6 +6,12 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ---
 
+## 2027-01-02 — Doppia conferma per le strategie
+
+Dopo un gate superato, una strategia deve passare anche su un secondo campione indipendente prima di essere dichiarata profittevole. THEORY §12.1, D-73.
+
+---
+
 ## 2026-12-29 — PHASE1, la fase si riconosce ma non si dimostra che paghi
 
 Fasi di trend e range: riconosciute sulle cripto orarie nel 2024-2026 (D 0.112, p 0.002), non oltre soglia negli altri cinque casi; l'unica strategia arrivata al test ha Sharpe netto 0.97, p 0.053. `scripts/research/phase1_*.py`, THEORY §12, D-72.

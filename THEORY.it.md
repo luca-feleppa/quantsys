@@ -444,6 +444,8 @@ Questa sezione è la **sintesi degli esiti**, non la cronaca: ogni filone chiuso
 4. **Esito negativo = scritto comunque.** I kill documentati sono il vaccino contro il re-test involontario.
 5. **Dopo ogni sweep si ripristina lo stato di produzione**: env azzerati, sandbox eliminate, run pulito.
 
+**Doppia conferma per le strategie (dal 02/01/2027).** Una strategia si dichiara profittevole solo se, dopo il gate, la stessa regola senza modifiche passa al 5% su un secondo campione indipendente, indicato nella pre-registrazione. Con 50 gate indipendenti al 5% la probabilità di almeno un falso PASS è 92%; con la conferma scende a circa 12%. Il confronto è con un BOT a 12 mesi, al netto di costi e tasse (D-57, D-73).
+
 **Condizione di conteggio ex-ante.** Se un gate ha una condizione sul numero minimo di osservazioni (per regime, per expiry), va verificata **prima** di consumare GPU: se è model-independent l'esito è predeterminato, e l'esperimento restituisce "nessuna conclusione" invece di un risultato. Due gate sono stati chiusi così senza spendere un'ora di training.
 
 **Confronti solo a parità di scaler.** Un candidato va giudicato contro una **baseline riaddestrata sullo stesso dataset e scaler**, mai contro il modello in carica: il distribution shift dello scaler produce differenze dell'ordine del 4-5% in QLIKE, cioè più grandi dell'effetto che si sta misurando.
