@@ -8,7 +8,7 @@ Ordine cronologico inverso (la voce più recente in alto). Le "Iterazioni" 1-10 
 
 ## 2027-01-02 — Doppia conferma per le strategie
 
-Dopo un gate superato, una strategia deve passare anche su un secondo campione indipendente prima di essere dichiarata profittevole. THEORY §12.1, D-73.
+Dopo un gate superato, una strategia deve passare anche su un secondo campione indipendente prima di essere dichiarata profittevole. THEORY §12.1, D-73. `pyarrow` passa alla 26.0.1 per una falla critica, dati letti identici (D-74).
 
 ---
 

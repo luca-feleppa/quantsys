@@ -22,7 +22,7 @@ torch>=2.13.0,<3.0  # below 2.13 there are known vulnerabilities; in use: 2.14.1
 # ── Data & Numerical ──────────────────────────────────────────
 numpy>=1.26.0,<3.0
 pandas>=2.1.0,<4.0
-pyarrow>=14.0.0,<25.0    # Parquet I/O
+pyarrow>=26.0.1,<27.0    # Parquet I/O; below 26.0.1 a critical flaw in the Brotli decoder
 
 # ── Machine Learning ──────────────────────────────────────────
 scikit-learn>=1.4.0,<1.9  # the saved scalers are pickles written by 1.8

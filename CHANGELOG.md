@@ -8,7 +8,7 @@ Reverse chronological order (newest on top). "Iterations" 1-10 are the historica
 
 ## 2027-01-02 — Double confirmation for strategies
 
-After a passed gate, a strategy must also pass on a second independent sample before it is declared profitable. THEORY §12.1, D-73.
+After a passed gate, a strategy must also pass on a second independent sample before it is declared profitable. THEORY §12.1, D-73. `pyarrow` moves to 26.0.1 for a critical flaw, data read identically (D-74).
 
 ---
 
