@@ -5,28 +5,28 @@
 
 ---
 
-## ⏯️ Dove siamo — 2026-12-29 · Where we are — 2026-12-29
+## ⏯️ Dove siamo — 2027-01-02 · Where we are — 2027-01-02
 
 🇮🇹 **In breve.** La previsione della varianza a 30 ore su BTC funziona: −21.0% di QLIKE contro l'HAR-C giornaliero sul test (CM1), ma quasi tutto è calendario settimanale: contro un HAR-C corretto per l'ora della settimana il vantaggio non è dimostrato (0.984, p 0.37; D-56). Quella correzione nel 2020-2021 non è dimostrata (CAL20: 0.951, p 0.062): da ora un PASS deve reggere contro entrambe le baseline (D-61). **Su cripto nessuna strategia guadagna al netto dei costi:** 0 su 10 fra STRAT1 e STRAT2, direzione intraday e ordini passivi sulle opzioni chiusi. Fuori dalle cripto chiusi titoli di stato a fine mese (MEND1, non replicato da MEND2), dollaro dopo la Fed (FED1), OPA (OPA1) e terzo venerdì (TF1). **PHASE1 (chiuso il 29/12):** le fasi di trend e range si riconoscono sulle cripto orarie (D 0.112, p 0.002), ma nessuna strategia guadagna in modo dimostrato: la rete libera ha Sharpe netto 0.97 con p 0.053. **Metro di paragone:** un BOT a 12 mesi rende 2.6% netto (D-57). L'unico miglioramento confermato su due monete è la volatilità implicita a 30 ore, ma un HAR-C che la vede fa altrettanto (WF22).
 
 **Obiettivo.** Una strategia che guadagni al netto dei costi, su strumenti che un cliente retail può davvero negoziare. Prevedere meglio è un mezzo.
 
+**Direzione (02/01/2027).** La ricerca di strategie sulle cripto è chiusa. Da oggi si lavora solo su **forex, indici e materie prime**, con CFD al dettaglio come strumento probabile (D-75). Restano in calendario CONF1 e lo spegnimento del server.
+
 **Strade aperte.**
 | Strada | Stato | Prossimo passo |
 |---|---|---|
-| Approcci nuovi, chiesti dall'autore il 29/12 | in corso, su dati fino al 2022 | punti 0 e 1 qui sotto |
-| Strategie nuove | ricerche del 24, 25 e 29/12: nessuna merita un gate oggi (D-47 → D-71) | nessuna percorribile oggi senza un dato, una sede o un costo nuovi |
+| Costi veri dei CFD | da misurare su un conto di prova | spread per ora, swap e orari di cambi, indici, oro e petrolio |
+| Strategie su forex, indici, materie prime | ricerca del 02/01: nessuna idea merita un gate oggi (D-76) | riparte con i costi misurati |
 
 **Da fare, in ordine.**
-0. **Approcci nuovi:** filtro addestrato delle operazioni, rete che impara la politica di portafoglio, meta-modello sulle uscite di altri modelli, altre rappresentazioni dei dati. Sviluppo sul 2020-2021, una sola lettura del 2022 per approccio. Nessun numero vale come prova; il migliore, se c'è, avrà una pre-registrazione su dati mai letti.
-1. **VPB, livelli del profilo volume fra blocchi consecutivi:** idea dell'autore; schema e stato nella sezione subito sotto.
-2. Cercare fonti di premio nuove. DENS1 è sospeso: nessuna strategia userebbe quell'intervallo (D-58).
-3. Una nuova ricerca quando cambia un dato, una sede o un costo.
-4. A febbraio, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
+1. Misurare i costi sul conto di prova, in sola lettura. Chiarire se i termini del broker permettono di archiviare i prezzi.
+2. Con quei costi, scegliere orizzonte e strumenti, poi una nuova ricerca di idee.
+3. A febbraio, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
 
 **Scadenze.** `04b` ha registrato il settlement del 29/12 alle 08:01 UTC: riavvio senza conseguenze. **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; il **12** stop dei raccoglitori e verifica; entro il **10/02** chiavi e dati cancellati. Contratto disdetto: finisce il **13/02/2027** e quel giorno il fornitore cancella tutto (D-70). Tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **Gennaio 2027:** ripetere `conf1_guard.py rehearse` per vedere se i dati pubblici di Binance si scaricano ancora dall'Italia. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`, poi subito CONF1CAL con `scripts/vol/conf1_cal_judge.py read` (il vantaggio va oltre il calendario?).
 
-**In attesa di una decisione.** Binance chiude i conti italiani il 31/12/2026: se ne hai uno, controllalo oggi (D-69) · **30/12:** decidere la raccolta dopo il 14/01; consiglio di smettere (D-69) · Guardare a mano il funding dei perpetual su azioni di Kraken e OKX fra agosto e il 21/10/2026: sotto il 7.3% annuo la strada è chiusa (D-68) · Raccolta quotidiana dei prezzi di Borsa Italiana (Euronext): i termini sono accettati, ma quelli generali vietano i programmi automatici senza permesso scritto; decidere se chiederlo o scaricare a mano dal browser (D-63) · account gratuito Sparcero, prezzi europei dal settembre 2025 (D-57) · leggere «Buying Duration» su SSRN: che cosa fa il Bund dopo il 2020 (D-52) · aggiornare la descrizione del repository su GitHub, che parla ancora del 30% contro HAR-RV (D-56) · via libera ai passi di gennaio e revoca della chiave del testnet · indicare la licenza dei dati Binance (CC BY-NC-SA 4.0) prima di condividere pesi · file Bitstamp e permesso di Kraken (`data/long`, note in `data/wf22/notes`).
+**In attesa di una decisione.** Decidere la raccolta dopo il 14/01; consiglio di smettere (D-69) · Guardare a mano il funding dei perpetual su azioni di Kraken e OKX fra agosto e il 21/10/2026: sotto il 7.3% annuo la strada è chiusa (D-68) · Raccolta quotidiana dei prezzi di Borsa Italiana (Euronext): i termini sono accettati, ma quelli generali vietano i programmi automatici senza permesso scritto; decidere se chiederlo o scaricare a mano dal browser (D-63) · account gratuito Sparcero, prezzi europei dal settembre 2025 (D-57) · leggere «Buying Duration» su SSRN: che cosa fa il Bund dopo il 2020 (D-52) · aggiornare la descrizione del repository su GitHub, che parla ancora del 30% contro HAR-RV (D-56) · via libera ai passi di gennaio e revoca della chiave del testnet · indicare la licenza dei dati Binance (CC BY-NC-SA 4.0) prima di condividere pesi · file Bitstamp e permesso di Kraken (`data/long`, note in `data/wf22/notes`).
 
 **Difetti noti, non corretti.** Dataset e pesi di produzione hanno ancora 21 colonne macro in anticipo di un giorno (i corretti sono in `data/sandbox_cm1/pit`); la barra del 19/07/2026 14:00 UTC in `data/raw_candles.parquet` è parziale e non entra in nessuna etichetta.
 
@@ -34,19 +34,21 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Open roads.** New approaches asked by the author on 12-29, on data to 2022, under way (points 0 and 1 below). New strategies: the searches of 12-24, 12-25 and 12-29 found none that deserves a gate today (D-47 → D-71).
+**Direction (2027-01-02).** The search for crypto strategies is closed. From today the work is only on **forex, indices and commodities**, with retail CFDs as the likely instrument (D-75). CONF1 and the server shutdown stay on the calendar.
 
-**To do, in order.** (0) **New approaches:** a trained filter of trades, a network that learns the portfolio policy, a meta-model over other models' outputs, other representations of the data. Development on 2020-2021, one reading of 2022 per approach; no number is evidence, the best one, if any, gets a pre-registration on data never read. (1) **VPB, volume-profile levels across consecutive blocks:** the author's idea; scheme and state in the section right below. (2) Look for new sources of premium. DENS1 is suspended: no strategy would use that interval (D-58). (3) A new search when a fact, a venue or a cost changes. (4) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
+**Open roads.** Real costs of CFDs: to be measured on a demo account (spread by hour, swaps and trading hours of currencies, indices, gold and oil). Strategies on forex, indices and commodities: the search of 01-02 found no idea that deserves a gate today (D-76); it restarts with measured costs.
+
+**To do, in order.** (1) Measure the costs on the demo account, read-only, and clarify whether the broker's terms allow prices to be archived. (2) With those costs, choose horizon and instruments, then a new search for ideas. (3) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** `04b` recorded the settlement of 12-29 at 08:01 UTC: no consequences from the restart. **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; on the **12th** collectors stopped and check; keys and data deleted by **02-10**. Contract cancelled: it ends on **2027-02-13** and that day the provider deletes everything (D-70). Table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **January 2027:** repeat `conf1_guard.py rehearse` to see whether Binance's public data can still be downloaded from Italy. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`, then at once CONF1CAL with `scripts/vol/conf1_cal_judge.py read` (does the advantage go beyond the calendar?).
 
-**Waiting for a decision.** Binance closes Italian accounts on 2026-12-31: if you have one, check it today (D-69) · **12-30:** decide the collection after 01-14; the advice is to stop (D-69) · Looking by hand at the funding of the stock perpetuals of Kraken and OKX between August and 2026-10-21: below 7.3% a year the road is closed (D-68) · Daily collection of Borsa Italiana prices (Euronext): the terms are accepted, but the general ones forbid automated programs without written permission; decide whether to ask for it or to download by hand in the browser (D-63) · free Sparcero account, European prices since September 2025 (D-57) · reading "Buying Duration" on SSRN: what the Bund does after 2020 (D-52) · updating the description of the repository on GitHub, which still speaks of 30% against HAR-RV (D-56) · go-ahead for the January steps and revocation of the testnet key · stating the licence of the Binance data (CC BY-NC-SA 4.0) before sharing weights · Bitstamp file and Kraken's permission (`data/long`, notes in `data/wf22/notes`).
+**Waiting for a decision.** Decide the collection after 01-14; the advice is to stop (D-69) · Looking by hand at the funding of the stock perpetuals of Kraken and OKX between August and 2026-10-21: below 7.3% a year the road is closed (D-68) · Daily collection of Borsa Italiana prices (Euronext): the terms are accepted, but the general ones forbid automated programs without written permission; decide whether to ask for it or to download by hand in the browser (D-63) · free Sparcero account, European prices since September 2025 (D-57) · reading "Buying Duration" on SSRN: what the Bund does after 2020 (D-52) · updating the description of the repository on GitHub, which still speaks of 30% against HAR-RV (D-56) · go-ahead for the January steps and revocation of the testnet key · stating the licence of the Binance data (CC BY-NC-SA 4.0) before sharing weights · Bitstamp file and Kraken's permission (`data/long`, notes in `data/wf22/notes`).
 
 **Known defects, not corrected.** The production dataset and weights still carry 21 macro columns one day early (the corrected ones are in `data/sandbox_cm1/pit`); the bar of 2026-07-19 14:00 UTC in `data/raw_candles.parquet` is partial and enters no label.
 
 ---
 
-## VPB — livelli del profilo volume fra blocchi: schema · volume-profile levels across blocks: scheme · 2026-12-29 · esplorativo/exploratory
+## VPB — livelli del profilo volume fra blocchi: schema · volume-profile levels across blocks: scheme · 2026-12-29 · esplorativo/exploratory · **CHIUSO il 02/01/2027 con il filone cripto (D-75)**
 
 🇮🇹 **VPB, livelli del profilo volume fra blocchi consecutivi** (idea dell'autore, 29/12; esplorativo, dati fino al 2022). Schema fissato prima dei rendimenti:
    - *Blocchi:* 5 e 15 candele da 1 minuto, 12 e 48 da 5 minuti; profilo di ogni blocco dalle candele da 1 minuto; POC, VAH e VAL (70% del volume) in unità di volatilità. BTC, ETH, SOL, XRP; decisione a fine blocco, esecuzione un minuto dopo, 7 punti base per lato.
