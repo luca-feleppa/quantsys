@@ -11,17 +11,17 @@
 
 **Obiettivo.** Una strategia che guadagni al netto dei costi, su strumenti che un cliente retail può davvero negoziare. Prevedere meglio è un mezzo.
 
-**Direzione (02/01/2027).** La ricerca di strategie sulle cripto è chiusa. Da oggi si lavora solo su **forex, indici e materie prime**, con CFD al dettaglio come strumento probabile (D-75). Restano in calendario CONF1 e lo spegnimento del server.
+**Direzione (02/01/2027).** La ricerca di strategie sulle cripto è chiusa. Da oggi si lavora solo su **forex, indici e materie prime**, con CFD al dettaglio come strumento probabile (D-75), e **solo intraday**: posizioni chiuse in giornata (D-77). Restano in calendario CONF1 e lo spegnimento del server.
 
 **Strade aperte.**
 | Strada | Stato | Prossimo passo |
 |---|---|---|
-| Costi veri dei CFD | da misurare su un conto di prova | spread per ora, swap e orari di cambi, indici, oro e petrolio |
-| Strategie su forex, indici, materie prime | ricerca del 02/01: nessuna idea merita un gate oggi (D-76) | riparte con i costi misurati |
+| Costi dei CFD | misurati su un conto di prova (D-77) | rimisurarli sul broker vero prima di qualunque denaro reale |
+| Strategie su forex, indici, materie prime | prima ricerca: nessuna idea merita un gate (D-76) | ricerca di idee intraday in corso, con i costi misurati |
 
 **Da fare, in ordine.**
-1. Misurare i costi sul conto di prova, in sola lettura. Chiarire se i termini del broker permettono di archiviare i prezzi.
-2. Con quei costi, scegliere orizzonte e strumenti, poi una nuova ricerca di idee.
+1. Finire la ricerca di idee intraday su forex, indici e materie prime, con i costi misurati.
+2. Se un'idea supera costi e potenza: pre-registrazione, poi una lettura sola. La scelta del broker viene dopo.
 3. A febbraio, dopo la cancellazione del server, correggere le frasi al presente su forward test e collector (elenco in `deploy/vps/README.it.md`). La routine di casa è già pronta: dal 14/01 salta da sola pull e monitoraggio.
 
 **Scadenze.** `04b` ha registrato il settlement del 29/12 alle 08:01 UTC: riavvio senza conseguenze. **07/01/2027**: fermare `04b` con `scripts/vps/shutdown_vps.ps1`; il **12** stop dei raccoglitori e verifica; entro il **10/02** chiavi e dati cancellati. Contratto disdetto: finisce il **13/02/2027** e quel giorno il fornitore cancella tutto (D-70). Tabella in `deploy/vps/README.it.md`. Ogni passo sul server aspetta un'istruzione. **Gennaio 2027:** ripetere `conf1_guard.py rehearse` per vedere se i dati pubblici di Binance si scaricano ancora dall'Italia. **23/10/2027**: lettura unica di CONF1 con `scripts/vol/conf1_guard.py`, poi subito CONF1CAL con `scripts/vol/conf1_cal_judge.py read` (il vantaggio va oltre il calendario?).
@@ -34,11 +34,11 @@
 
 **Goal.** A strategy that earns money net of costs, on instruments a retail client can really trade. Better forecasts are a means.
 
-**Direction (2027-01-02).** The search for crypto strategies is closed. From today the work is only on **forex, indices and commodities**, with retail CFDs as the likely instrument (D-75). CONF1 and the server shutdown stay on the calendar.
+**Direction (2027-01-02).** The search for crypto strategies is closed. From today the work is only on **forex, indices and commodities**, with retail CFDs as the likely instrument (D-75), and **intraday only**: positions closed within the day (D-77). CONF1 and the server shutdown stay on the calendar.
 
-**Open roads.** Real costs of CFDs: to be measured on a demo account (spread by hour, swaps and trading hours of currencies, indices, gold and oil). Strategies on forex, indices and commodities: the search of 01-02 found no idea that deserves a gate today (D-76); it restarts with measured costs.
+**Open roads.** Costs of CFDs: measured on a demo account (D-77); to be measured again on the real broker before any real money. Strategies on forex, indices and commodities: the first search found no idea that deserves a gate (D-76); a search for intraday ideas is under way, with the measured costs.
 
-**To do, in order.** (1) Measure the costs on the demo account, read-only, and clarify whether the broker's terms allow prices to be archived. (2) With those costs, choose horizon and instruments, then a new search for ideas. (3) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
+**To do, in order.** (1) Finish the search for intraday ideas on forex, indices and commodities, with the measured costs. (2) If an idea clears costs and power: pre-registration, then a single reading. The choice of the broker comes after. (3) In February, after the server is deleted, correct the present-tense statements about forward test and collectors (list in `deploy/vps/README.md`). The home routine is ready: from 01-14 it skips pull and monitoring by itself.
 
 **Deadlines.** `04b` recorded the settlement of 12-29 at 08:01 UTC: no consequences from the restart. **2027-01-07**: stop `04b` with `scripts/vps/shutdown_vps.ps1`; on the **12th** collectors stopped and check; keys and data deleted by **02-10**. Contract cancelled: it ends on **2027-02-13** and that day the provider deletes everything (D-70). Table in `deploy/vps/README.md`. Every step on the server waits for an instruction. **January 2027:** repeat `conf1_guard.py rehearse` to see whether Binance's public data can still be downloaded from Italy. **2027-10-23**: single reading of CONF1 with `scripts/vol/conf1_guard.py`, then at once CONF1CAL with `scripts/vol/conf1_cal_judge.py read` (does the advantage go beyond the calendar?).
 
