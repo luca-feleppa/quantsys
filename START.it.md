@@ -35,7 +35,7 @@ python scripts/99_replay_live_vs_training.py         # diagnostica parity live �
 ### 0.2 Stato del sistema
 
 - **Production = linea vol-1h** (`features.target_type: log_rv`, iTransformer **5 membri** in `models/itransformer/`): l'unico target con gate superati fuori campione. Pesi e dati non sono nel repository.
-- **Braccio short-vol** in forward test su Deribit testnet via `04b_vol_paper.py` — servizio **systemd sul VPS 24/7**, non a casa (§5.3). Gate v1 (n=20) **FAIL 0/3 il 2026-07-18**; ⚠ Le previsioni registrate prima del fix del 22/12/2026 sono vecchie di 30 ore: non vanno mai unite a quelle successive.
+- **Braccio short-vol**: forward test su Deribit testnet via `04b_vol_paper.py`, **concluso il 02/01/2027** con lo spegnimento del VPS (§5.3bis). Gate v1 (n=20) **FAIL 0/3 il 2026-07-18**; ⚠ Le previsioni registrate prima del fix del 22/12/2026 sono vecchie di 30 ore: non vanno mai unite a quelle successive.
 - **Linea direzionale** (`target_type: ret`, `03_backtest.py`/`04_live_signals.py`): **nessun alpha OOS a nessun timeframe** — codice vivo e bit-invariato, tenuto come *negative-control* scientifico. Paper-only, nessun ordine reale.
 - **Invariante z-score:** ogni nuovo entry-point deve chiamare `PipelineState.denormalize_predictions(mu, sigma)` prima del trading layer; con target `log_rv` serve l'inversione completa `μ·IQR + centro`. Derivazione in `THEORY.it.md` (§ *Invariante critico*).
 - ⚠ **Stato corrente, gate aperti e "riparti da qui": `STATUS.md`** (periodo corrente + gate aperti; lo storico ante 2026-07-08 è in `docs/STATUS_ARCHIVE_2026H1.md`, read-only). Questa guida **non** tiene lo storico degli esperimenti.
@@ -149,7 +149,7 @@ La pipeline scarica e prepara i dati prima del training. Per il primo avvio lasc
 
 ### 2.2 Collector forward (dato non rigenerabile)
 
-Tre collector raccolgono **in avanti** storico non disponibile gratis altrove. Dal 2026-07-18 girano **solo sul VPS** (servizi systemd): a casa non va rilanciato nulla — routine di sessione in *5.3*, deploy in *5.3bis*. Il VPS always-on elimina i buchi PC-off (coverage IV misurata al 18.6% delle ore, 2026-06-12→07-14).
+Tre collector raccolgono **in avanti** storico non disponibile gratis altrove. **La raccolta è ferma dal 02/01/2027** (D-78); dal 2026-07-18 girava solo sul VPS (servizi systemd, *5.3bis*), che eliminava i buchi PC-off (coverage IV misurata al 18.6% delle ore, 2026-06-12→07-14).
 - **`01c_iv_poller.py`** — IV Deribit short-tenor → `data/iv/` (UNICO dato non rigenerabile).
 - **`01d_orderbook_recorder.py`** — order-book L2 Binance → `data/orderbook/` (Strada B1 microstruttura).
 - **`01e_trades_recorder.py`** — trade opzioni Deribit production → `data/deribit_trades/` (spread realizzati; retention API ~24h → solo forward).
@@ -323,7 +323,7 @@ Avviato da `run_all.py` (fase live, salvo `--skip-live`) o da `python scripts/04
 
 ### 5.3 Routine di sessione (lato casa)
 
-Dal 2026-07-18 il PC di casa è **passivo**: nessun processo residente locale — i collector `01c`/`01d`/`01e` e il vol-paper `04b` girano tutti come **servizi systemd sul VPS** (§5.3bis). **Unico comando a ogni sessione**, dalla root di progetto:
+**Dal 02/01/2027 il server è fermo** (D-78): la routine salta da sola pull e monitoraggio, e le parti di questa sezione che li descrivono valgono solo per un nuovo server. Nessun processo residente gira a casa. **Unico comando a ogni sessione**, dalla root di progetto:
 
 ```powershell
 .\avvio_sessione.ps1          # [-Days 7] [-SkipPull] [-SkipMonitor] [-RefreshCandles]
@@ -366,7 +366,7 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
 
 #### 5.3bis Collector 24/7 su VPS
 
-Quattro servizi **systemd** su un VPS EU always-on (deployato 2026-07-14): `quantsys-iv` (`01c`), `quantsys-ob` (`01d`), `quantsys-trades` (`01e`), `quantsys-volpaper` (`04b`). **Host/IP sono privati: SOLO in `config/secrets.yaml` → blocco `vps:`**, mai nel repo o nella doc. Deploy completo: `deploy/vps/README.it.md` (geo-test 451 Binance → deploy key → `setup_vps.sh` one-shot → verify). Comandi lato casa, dalla root di progetto:
+⚠ **Fermo dal 02/01/2027 (D-78).** Quel che segue descrive com'era e serve a rimontarlo. Quattro servizi **systemd** su un VPS EU always-on (deployato 2026-07-14): `quantsys-iv` (`01c`), `quantsys-ob` (`01d`), `quantsys-trades` (`01e`), `quantsys-volpaper` (`04b`). **Host/IP sono privati: SOLO in `config/secrets.yaml` → blocco `vps:`**, mai nel repo o nella doc. Deploy completo: `deploy/vps/README.it.md` (geo-test 451 Binance → deploy key → `setup_vps.sh` one-shot → verify). Comandi lato casa, dalla root di progetto:
 
 ```powershell
 .\avvio_sessione.ps1              # tutto-in-uno di sessione: pull+merge + check B7 + monitoraggio vol (§5.3)
@@ -386,7 +386,7 @@ Il merge (`scripts/vps/merge_vps_data.py`) deduplica i tick doppi e avvisa se l'
 
 #### Forward test vol-paper (NN-RV vs IV, testnet Deribit)
 
-⚠ **Gira come servizio sul VPS, NON a casa** (§5.3): due `--execute` gestirebbero la stessa posizione testnet. Invocazione di produzione (unit `deploy/vps/quantsys-volpaper.service`):
+⚠ **Concluso il 02/01/2027** (§5.3bis). Girava come servizio sul VPS, non a casa: due `--execute` gestirebbero la stessa posizione testnet. Invocazione di produzione (unit `deploy/vps/quantsys-volpaper.service`):
 
 ```bash
 python scripts/04b_vol_paper.py --execute

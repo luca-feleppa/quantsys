@@ -47,12 +47,12 @@ $Py = Join-Path $ProjRoot ".venv\Scripts\python.exe"
 # EN: fail-fast when the venv is missing (explicit path: avoids python->base ambiguity).
 if (-not (Test-Path $Py)) { throw "venv non trovato/not found: $Py" }
 
-# The collectors stop on 2027-01-12 (contract until 02-13): nothing new to pull, and block 4
+# Collectors and forward test were stopped on 2027-01-02: nothing new to pull, and block 4
 # only watches data that came from the server.
-if ((Get-Date) -ge [datetime]"2027-01-14") {
+if ((Get-Date) -ge [datetime]"2027-01-02") {
     $SkipPull = $true
     $SkipMonitor = $true
-    Write-Output "[sessione] raccolta sul server ferma dal 12/01/2027: niente pull ne' monitoraggio / collection stopped, no pull and no monitoring"
+    Write-Output "[sessione] raccolta sul server ferma dal 02/01/2027: niente pull ne' monitoraggio / collection stopped, no pull and no monitoring"
 }
 
 # --- 1. Pull + merge dal VPS / VPS pull + merge ------------------------------
